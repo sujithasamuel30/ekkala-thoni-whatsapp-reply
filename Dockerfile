@@ -27,7 +27,11 @@ RUN python3 -m venv /app/venv \
     && /app/venv/bin/pip install --no-cache-dir -r requirements.txt
 
 # Server code + template images.
-COPY server.js classify.js transcribe.py ./
+# NOTE (2026-12-01): excluded.json / excluded-full.json MUST be copied
+# too — the server reads them at runtime for the screenshot/full
+# exclusions (Sumathi). They were missing from this COPY before, so the
+# exclusion silently never fired on Render (empty set on missing file).
+COPY server.js classify.js transcribe.py excluded.json excluded-full.json ./
 COPY templates ./templates
 
 # The Whisper model (tiny, ~75 MB) is NOT baked in: it downloads once from
