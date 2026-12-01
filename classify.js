@@ -2,6 +2,7 @@
 // Shared by server.js and test-classifier.js.
 // Input: plain text (from a text message, or transcribed from a voice message).
 // Output: 'prayer' | 'offering' | 'joining' | 'zoom' | 'slot' | 'unclear'
+//         | 'done' (completion report — NO reply at all)
 //         | 'choice-1' | 'choice-2' | 'choice-3' | 'choice-4' | 'choice-5'
 //
 // Categories (in priority order):
@@ -20,11 +21,17 @@
 //  4. JOINING (strong phrases) — explicit request to join the group.
 //  5. SLOT — explicit slot-booking request. Checked before prayer so
 //     "I want to book a slot" gets the slot link, not a prayer reply.
-//  6. PRAYER.
-//  7. JOINING (weak: bare "join" / "சேர" only) — checked AFTER prayer and
+//  6. DONE — daily-practice completion report ("Bible reading done",
+//     "Prayer done", "Memory verse done", "Bible reading and prayer
+//     done"). Checked after slot and before prayer, so the word
+//     "prayer" in "Prayer done" does NOT trigger the prayer template.
+//     A real request overrides it: "Prayer done, please pray for my
+//     mother" stays prayer. Returns 'done'; the server sends nothing.
+//  7. PRAYER.
+//  8. JOINING (weak: bare "join" / "சேர" only) — checked AFTER prayer and
 //     offering, so a bare "join" stays a joining request only when nothing
 //     else matched.
-//  8. Neither -> 'unclear' (server asks the clarification question).
+//  9. Neither -> 'unclear' (server asks the clarification question).
 //
 // Notes on joining keywords:
 //  - Bare "new" and bare "member" are NOT keywords on their own:
@@ -88,6 +95,29 @@ const JOINING_STRONG = [
 // so "join the prayer meeting" stays a prayer request.
 const JOINING_WEAK = ['join', 'சேர'];
 
+// DONE = daily-practice completion report (Sujitha, 2026-11-30).
+// "Bible reading done", "Prayer done", "Memory verse done" and
+// "Bible reading and prayer done" must get NO automatic reply at all —
+// not the prayer template and not the clarification list. Needs BOTH a
+// "done" word AND a daily-practice word, so a bare "done" is still
+// unclear and a real request is still a request (see REQUEST_WORDS).
+const DONE_WORDS = [
+  'done',
+  'செய்தேன்', 'முடித்தேன்', 'செய்துவிட்டேன்', 'முடித்துவிட்டேன்',
+  'முடிந்தது', 'படித்தேன்',
+];
+const PRACTICE_WORDS = [
+  'bible reading', 'memory verse', 'prayer', 'pray',
+  'ஜெபம்', 'ஜெப', 'வேத வாசிப்பு', 'வேதவாசிப்பு',
+  'மனப்பாட வசனம்', 'மனன வசனம்',
+];
+// A real prayer request overrides "done": "Prayer done, please pray
+// for my mother" is a prayer request, not a completion report.
+const REQUEST_WORDS = [
+  'please pray', 'pray for', 'pray for me', 'pray for my',
+  'ஜெபியுங்கள்', 'ஜெபிக்கவும்', 'வேண்டுகோள்', 'வேண்டுதல்',
+];
+
 function score(text, words) {
   const lower = text.toLowerCase();
   let hits = [];
@@ -114,6 +144,9 @@ function classify(rawText) {
   const slotHits = score(text, SLOT_WORDS);
   const prayerHits = score(text, PRAYER_WORDS);
   const weakJoining = score(text, JOINING_WEAK);
+  const doneHits = score(text, DONE_WORDS);
+  const practiceHits = score(text, PRACTICE_WORDS);
+  const requestHits = score(text, REQUEST_WORDS);
 
   // Zoom first: "join the prayer meeting" beats generic "i want to join".
   if (zoomHits.length > 0) {
@@ -131,6 +164,11 @@ function classify(rawText) {
   }
   if (slotHits.length > 0) {
     return { kind: 'slot', reason: 'slot words: ' + slotHits.join(', ') };
+  }
+  // DONE — completion report: no reply at all (Sujitha, 2026-11-30).
+  // Needs a "done" word + a daily-practice word, and no request words.
+  if (doneHits.length > 0 && practiceHits.length > 0 && requestHits.length === 0) {
+    return { kind: 'done', reason: 'completion report: ' + doneHits.join(', ') + ' + ' + practiceHits.join(', ') };
   }
   if (prayerHits.length > 0) {
     return { kind: 'prayer', reason: 'prayer words: ' + prayerHits.join(', ') };
