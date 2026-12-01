@@ -6,8 +6,10 @@
  *  - Verifies Meta's webhook (GET /webhook).
  *  - Receives 1:1 incoming messages (POST /webhook): text + voice/audio.
  *  - Voice: downloads the audio, transcribes it locally with faster-whisper.
- *  - Classifies the text as prayer request, offering, or joining
- *    (new member wanting to join — see classify.js).
+ *  - Classifies the text as prayer request, offering, joining, Zoom
+ *    link, or slot booking (see classify.js). A daily-practice
+ *    completion report ("Bible reading done" / "Prayer done" /
+ *    "Memory verse done") gets NO reply at all (Sujitha, 2026-11-30).
  *  - Sends back the matching template IMAGE via the WhatsApp Cloud API.
  *  - Replies are DELAYED: they go out 2 hours after the member messages
  *    (REPLY_DELAY_HOURS, default 2), not immediately — Sujitha, 2026-11-21.
@@ -708,6 +710,15 @@ async function handleMessage(msg) {
       return;
     }
     queueReply(from, result.kind, result.reason);
+    return;
+  }
+
+  // Done report (Sujitha, 2026-11-30): "Bible reading done" / "Prayer
+  // done" / "Memory verse done" / "Bible reading and prayer done" get
+  // NO automatic reply at all — not a template, not the clarification
+  // list. Just log it; Sujitha sees the report herself.
+  if (result.kind === 'done') {
+    log({ event: 'done_no_reply', from, messageId, text: text.slice(0, 200), reason: result.reason });
     return;
   }
 
