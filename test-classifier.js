@@ -61,6 +61,20 @@ const SAMPLES = [
   ['Bible reading slot', 'slot'],
   // Zoom/slot must NOT steal prayer requests
   ['Please pray for the prayer meeting', 'prayer'],
+  // Done reports (Sujitha, 2026-11-30) — NO reply at all: not the
+  // prayer template, not the clarification list.
+  ['Bible reading done', 'done'],
+  ['Prayer done', 'done'],
+  ['Memory verse done', 'done'],
+  ['Bible reading and prayer done', 'done'],
+  ['Bible reading and prayer done by Sathiya Samuel', 'done'],
+  ['வேத வாசிப்பு முடிந்தது', 'done'],
+  ['ஜெபம் செய்தேன்', 'done'],
+  ['மனப்பாட வசனம் செய்துவிட்டேன்', 'done'],
+  // A real request overrides "done".
+  ['Prayer done, please pray for my mother', 'prayer'],
+  // Bare "done" alone is still unclear.
+  ['done', 'unclear'],
   // Clarification answers
   ['1', 'choice-1'],
   ['2', 'choice-2'],
@@ -99,6 +113,7 @@ for (const [text, expected] of SAMPLES) {
     : got.kind === 'choice-3' ? 'send joining-welcome.jpg (answered 3)'
     : got.kind === 'choice-4' ? 'send Zoom link text (answered 4)'
     : got.kind === 'choice-5' ? 'send slot website link text (answered 5)'
+    : got.kind === 'done' ? 'NO reply (completion report)'
     : 'send clarification LIST (6 options to tap)';
   console.log(`${ok ? 'PASS' : 'FAIL'}  [${JSON.stringify(text)}] -> ${got.kind} (expected ${expected}) — ${action} — ${got.reason}`);
 }
