@@ -606,13 +606,21 @@ function indiaToday() {
 }
 var today = indiaToday();
 var todayEl = null;
+var nextEl = null;
+function ymd(s) { var p = s.split('-'); return p[2] + p[1] + p[0]; }
 DAYS.forEach(function (d) {
   if (d.date === today) {
     var el = document.getElementById('day-' + d.day);
     if (el) { el.classList.add('today'); el.querySelector('.todaybadge').hidden = false; todayEl = el; }
+  } else if (!nextEl && today && ymd(d.date) > ymd(today)) {
+    // Today is not on the page (already done/removed): mark the next
+    // upcoming day as tomorrow, so the page is never highlight-less.
+    var el2 = document.getElementById('day-' + d.day);
+    if (el2) { el2.classList.add('today'); var b = el2.querySelector('.todaybadge'); b.textContent = 'நாளை'; b.hidden = false; nextEl = el2; }
   }
 });
-if (todayEl) { setTimeout(function () { todayEl.scrollIntoView({ block: 'start' }); }, 300); }
+var focusEl = todayEl || nextEl;
+if (focusEl) { setTimeout(function () { focusEl.scrollIntoView({ block: 'start' }); }, 300); }
 document.querySelectorAll('.copybtn').forEach(function (btn) {
   btn.addEventListener('click', function () {
     var dayNo = parseInt(btn.getAttribute('data-day'), 10);
