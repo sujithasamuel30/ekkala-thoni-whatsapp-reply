@@ -1,0 +1,105 @@
+<!DOCTYPE html>
+<html lang="ta"><head><meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>Family &amp; Kids Names — Ekkala Thoni Ministries</title>
+<style>
+*{box-sizing:border-box} body{margin:0;font-family:"Noto Serif Tamil","Noto Sans Tamil",system-ui,sans-serif;background:#fdf8ee;color:#222;padding:16px}
+.wrap{max-width:760px;margin:0 auto}
+h1{font-size:26px;text-align:center;margin:6px 0 2px;color:#7c4f02}
+.sub{text-align:center;color:#666;font-size:14px;margin:0 0 12px}
+.note{background:#fff8e1;border:1px solid #e8c96a;border-radius:10px;padding:10px 12px;font-size:15px;line-height:1.6;margin:0 0 12px}
+.note b{color:#7c4f02}
+.controls{display:flex;gap:8px;flex-wrap:wrap;align-items:center;margin:0 0 12px}
+.controls input[type=search]{flex:1;min-width:160px;padding:10px 12px;font-size:16px;border:1px solid #c9a227;border-radius:8px;background:#fff}
+button{padding:10px 14px;font-size:15px;border-radius:8px;border:1px solid #7c4f02;background:#7c4f02;color:#fff;cursor:pointer}
+button.ghost{background:#fff;color:#7c4f02}
+#counter{font-weight:bold;font-size:15px}
+table{width:100%;border-collapse:collapse;background:#fff;border-radius:10px;overflow:hidden;box-shadow:0 1px 4px rgba(0,0,0,.12)}
+th{background:#7c4f02;color:#fff;text-align:left;padding:10px 8px;font-size:15px}
+td{padding:9px 8px;border-top:1px solid #eee;font-size:16px;vertical-align:middle}
+td.nm{font-weight:700}
+input.tick{width:22px;height:22px;accent-color:#7c4f02;cursor:pointer}
+tr.removed td{color:#aaa} tr.removed td.nm{text-decoration:line-through}
+tr.used td.nm{color:#555}
+.pill{display:inline-block;padding:3px 9px;border-radius:20px;font-size:13px;font-weight:700;white-space:nowrap}
+.pill.used{background:#e8e8e8;color:#555} .pill.batch2{background:#dbeafe;color:#1d4ed8}
+.pill.later{background:#ffedd5;color:#9a3412} .pill.avail{background:#dcfce7;color:#166534}
+.pill.removed{background:#f3f4f6;color:#9ca3af}
+#copied{color:#166534;font-weight:700;display:none}
+.foot{text-align:center;color:#888;font-size:13px;margin:14px 0 4px}
+</style></head><body><div class="wrap">
+<h1>குடும்பம் &amp; சிறுவர் பெயர்கள்</h1>
+<p class="sub">Ekkala Thoni Ministries • Jeeva Appam</p>
+<p class="note">Use panna names-a <b>tick pannunga</b> — tick phone-la save aagum. <b>Used</b> = already use pannitaachu, <b>Batch 2</b> = Dec 10-ku reserved, <b>Later</b> = apparam use pannalam, <b>Available</b> = ippo use pannalam.</p>
+<div class="controls">
+<input type="search" id="q" placeholder="Search name... (பெயர் தேடுங்கள்)">
+<button id="copyBtn" type="button">Copy ticked names</button>
+<span id="copied">Copied ✓</span>
+<span id="counter"></span>
+</div>
+<table><thead><tr><th style="width:44px">✓</th><th>Family</th><th>Kids</th><th>Status</th></tr></thead>
+<tbody id="tbody">
+<tr class="used"><td><input type="checkbox" class="tick" data-pair="கலைவாணி / ஜெனி" checked ></td><td class="nm">கலைவாணி</td><td class="nm">ஜெனி</td><td><span class="pill used">Used</span></td></tr>
+<tr class="used"><td><input type="checkbox" class="tick" data-pair="டோரா / ஜெனோவா" checked ></td><td class="nm">டோரா</td><td class="nm">ஜெனோவா</td><td><span class="pill used">Used</span></td></tr>
+<tr class="used"><td><input type="checkbox" class="tick" data-pair="எஸ்தர் / ஜெய பிரதாப்" checked ></td><td class="nm">எஸ்தர்</td><td class="nm">ஜெய பிரதாப்</td><td><span class="pill used">Used</span></td></tr>
+<tr class="used"><td><input type="checkbox" class="tick" data-pair="ஹில்சியா / ஜெய்சன்" checked ></td><td class="nm">ஹில்சியா</td><td class="nm">ஜெய்சன்</td><td><span class="pill used">Used</span></td></tr>
+<tr class="used"><td><input type="checkbox" class="tick" data-pair="ஜோதி மாசிலாமணி / கிறிஸ்டினா" checked ></td><td class="nm">ஜோதி மாசிலாமணி</td><td class="nm">கிறிஸ்டினா</td><td><span class="pill used">Used</span></td></tr>
+<tr class="batch2"><td><input type="checkbox" class="tick" data-pair="ஜோஸ்பின் ஜான் / சாம் ஜோஷ்வா"  ></td><td class="nm">ஜோஸ்பின் ஜான்</td><td class="nm">சாம் ஜோஷ்வா</td><td><span class="pill batch2">Batch 2</span></td></tr>
+<tr class="used"><td><input type="checkbox" class="tick" data-pair="ஜெர்லின் / ஜெல்சியா" checked ></td><td class="nm">ஜெர்லின்</td><td class="nm">ஜெல்சியா</td><td><span class="pill used">Used</span></td></tr>
+<tr class="used"><td><input type="checkbox" class="tick" data-pair="ஜாய் திலகம் / ஓபேத் ஜோஸ்" checked ></td><td class="nm">ஜாய் திலகம்</td><td class="nm">ஓபேத் ஜோஸ்</td><td><span class="pill used">Used</span></td></tr>
+<tr class="removed"><td><input type="checkbox" class="tick" data-pair="ஜாலி கிறிஸ்டி / ஷெர்வின்"  disabled></td><td class="nm">ஜாலி கிறிஸ்டி</td><td class="nm">ஷெர்வின்</td><td><span class="pill removed">Removed</span></td></tr>
+<tr class="used"><td><input type="checkbox" class="tick" data-pair="ஜெப செல்வி / பெல்சியா" checked ></td><td class="nm">ஜெப செல்வி</td><td class="nm">பெல்சியா</td><td><span class="pill used">Used</span></td></tr>
+<tr class="used"><td><input type="checkbox" class="tick" data-pair="ஜுலி நெல்சன் / பிளஸ்ஸினா" checked ></td><td class="nm">ஜுலி நெல்சன்</td><td class="nm">பிளஸ்ஸினா</td><td><span class="pill used">Used</span></td></tr>
+<tr class="used"><td><input type="checkbox" class="tick" data-pair="மில்காள் / ஜோஸ்" checked ></td><td class="nm">மில்காள்</td><td class="nm">ஜோஸ்</td><td><span class="pill used">Used</span></td></tr>
+<tr class="used"><td><input type="checkbox" class="tick" data-pair="மிஸ்பா ஜெர்லின் / ஜோனத்தான்" checked ></td><td class="nm">மிஸ்பா ஜெர்லின்</td><td class="nm">ஜோனத்தான்</td><td><span class="pill used">Used</span></td></tr>
+<tr class="used"><td><input type="checkbox" class="tick" data-pair="மீனாகுமாரி / ஜேடன்" checked ></td><td class="nm">மீனாகுமாரி</td><td class="nm">ஜேடன்</td><td><span class="pill used">Used</span></td></tr>
+<tr class="used"><td><input type="checkbox" class="tick" data-pair="மங்களம் / ஜெஸ்வின்" checked ></td><td class="nm">மங்களம்</td><td class="nm">ஜெஸ்வின்</td><td><span class="pill used">Used</span></td></tr>
+<tr class="later"><td><input type="checkbox" class="tick" data-pair="மல்லிகா தயாளதாஸ் / ஜெனிஷா"  ></td><td class="nm">மல்லிகா தயாளதாஸ்</td><td class="nm">ஜெனிஷா</td><td><span class="pill later">Later</span></td></tr>
+<tr class="removed"><td><input type="checkbox" class="tick" data-pair="பிரியா ஜோயல் / ஜெனோஸ்"  disabled></td><td class="nm">பிரியா ஜோயல்</td><td class="nm">ஜெனோஸ்</td><td><span class="pill removed">Removed</span></td></tr>
+<tr class="used"><td><input type="checkbox" class="tick" data-pair="பெபேயாள் / ஜெலினா" checked ></td><td class="nm">பெபேயாள்</td><td class="nm">ஜெலினா</td><td><span class="pill used">Used</span></td></tr>
+<tr class="used"><td><input type="checkbox" class="tick" data-pair="ரஜூலா / ஜெனிட்டா மேரி" checked ></td><td class="nm">ரஜூலா</td><td class="nm">ஜெனிட்டா மேரி</td><td><span class="pill used">Used</span></td></tr>
+<tr class="used"><td><input type="checkbox" class="tick" data-pair="ரூபி அன்ன மேரி / ஜெஃபினா" checked ></td><td class="nm">ரூபி அன்ன மேரி</td><td class="nm">ஜெஃபினா</td><td><span class="pill used">Used</span></td></tr>
+<tr class="batch2"><td><input type="checkbox" class="tick" data-pair="ரோஸ்மேரி பிரான்ஸிஸ் / சாம்"  ></td><td class="nm">ரோஸ்மேரி பிரான்ஸிஸ்</td><td class="nm">சாம்</td><td><span class="pill batch2">Batch 2</span></td></tr>
+<tr class="used"><td><input type="checkbox" class="tick" data-pair="செல்வி கோரேஸ் / ஜெர்வின்" checked ></td><td class="nm">செல்வி கோரேஸ்</td><td class="nm">ஜெர்வின்</td><td><span class="pill used">Used</span></td></tr>
+<tr class="used"><td><input type="checkbox" class="tick" data-pair="ஸ்வீட்லின் / ஜெஸ்லின்" checked ></td><td class="nm">ஸ்வீட்லின்</td><td class="nm">ஜெஸ்லின்</td><td><span class="pill used">Used • Batch 2</span></td></tr>
+<tr class="batch2"><td><input type="checkbox" class="tick" data-pair="சோபியா ஷைனி / ஜியா ஏன்ஜலின்"  ></td><td class="nm">சோபியா ஷைனி</td><td class="nm">ஜியா ஏன்ஜலின்</td><td><span class="pill batch2">Batch 2</span></td></tr>
+<tr class="batch2"><td><input type="checkbox" class="tick" data-pair="சாந்தி சுரேஷ்பாபு / சாமூவேல்"  ></td><td class="nm">சாந்தி சுரேஷ்பாபு</td><td class="nm">சாமூவேல்</td><td><span class="pill batch2">Batch 2</span></td></tr>
+<tr class="batch2"><td><input type="checkbox" class="tick" data-pair="சத்யவாணி / ஜோனாஸ்"  ></td><td class="nm">சத்யவாணி</td><td class="nm">ஜோனாஸ்</td><td><span class="pill batch2">Batch 2</span></td></tr>
+<tr class="batch2"><td><input type="checkbox" class="tick" data-pair="செல்வமணி / ஜெர்சன் ஜோசுவா"  ></td><td class="nm">செல்வமணி</td><td class="nm">ஜெர்சன் ஜோசுவா</td><td><span class="pill batch2">Batch 2</span></td></tr>
+<tr class="batch2"><td><input type="checkbox" class="tick" data-pair="ஸ்டெல்லா மோசஸ் / ஜெஸ்பர்"  ></td><td class="nm">ஸ்டெல்லா மோசஸ்</td><td class="nm">ஜெஸ்பர்</td><td><span class="pill batch2">Batch 2</span></td></tr>
+<tr class="batch2"><td><input type="checkbox" class="tick" data-pair="வசந்தி ஜோசப் / ஸ்வீட்லின்"  ></td><td class="nm">வசந்தி ஜோசப்</td><td class="nm">ஸ்வீட்லின்</td><td><span class="pill batch2">Batch 2</span></td></tr>
+<tr class="batch2"><td><input type="checkbox" class="tick" data-pair="உமா ஹோலியா / பிளஸ்வின் ஆசா"  ></td><td class="nm">உமா ஹோலியா</td><td class="nm">பிளஸ்வின் ஆசா</td><td><span class="pill batch2">Batch 2</span></td></tr>
+<tr class="used"><td><input type="checkbox" class="tick" data-pair="கிருபாவதி / ஜோன்ஸ் ரெனால்டோ" checked ></td><td class="nm">கிருபாவதி</td><td class="nm">ஜோன்ஸ் ரெனால்டோ</td><td><span class="pill used">Used</span></td></tr>
+<tr class="used"><td><input type="checkbox" class="tick" data-pair="மெர்லின் / ஜெர்லின் ரக்சனா" checked ></td><td class="nm">மெர்லின்</td><td class="nm">ஜெர்லின் ரக்சனா</td><td><span class="pill used">Used</span></td></tr>
+<tr class="used"><td><input type="checkbox" class="tick" data-pair="ஸ்ரிலதா / ஜெரன்" checked ></td><td class="nm">ஸ்ரிலதா</td><td class="nm">ஜெரன்</td><td><span class="pill used">Used</span></td></tr>
+<tr class="used"><td><input type="checkbox" class="tick" data-pair="ஸ்டெல்லா கனகராஜ் / வர்ஷினி" checked ></td><td class="nm">ஸ்டெல்லா கனகராஜ்</td><td class="nm">வர்ஷினி</td><td><span class="pill used">Used</span></td></tr>
+<tr class="used"><td><input type="checkbox" class="tick" data-pair="ஹெலன் / கிரேஸ்லின் லதா" checked ></td><td class="nm">ஹெலன்</td><td class="nm">கிரேஸ்லின் லதா</td><td><span class="pill used">Used</span></td></tr>
+<tr class="used"><td><input type="checkbox" class="tick" data-pair="ருக்மணி பிரேம் / செலின் அன்னா" checked ></td><td class="nm">ருக்மணி பிரேம்</td><td class="nm">செலின் அன்னா</td><td><span class="pill used">Used</span></td></tr>
+<tr class="used"><td><input type="checkbox" class="tick" data-pair="ஜாய் திலகம் / ஜோஸ்னா" checked ></td><td class="nm">ஜாய் திலகம்</td><td class="nm">ஜோஸ்னா</td><td><span class="pill used">Used</span></td></tr>
+<tr class="used"><td><input type="checkbox" class="tick" data-pair="சகுந்தலா / பிளஸ்லின்" checked ></td><td class="nm">சகுந்தலா</td><td class="nm">பிளஸ்லின்</td><td><span class="pill used">Used</span></td></tr>
+</tbody></table>
+<p class="foot">Ekkala Thoni Ministries • Family &amp; Kids rota</p>
+</div>
+<script>
+const KEY="etm-family-kids-ticks-v1";
+const boxes=[...document.querySelectorAll(".tick")];
+const counter=document.getElementById("counter");
+function save(){localStorage.setItem(KEY,JSON.stringify(boxes.map(b=>b.checked)))}
+function count(){const t=boxes.filter(b=>b.checked).length;counter.textContent="Ticked: "+t+" / "+boxes.length}
+function load(){try{const s=JSON.parse(localStorage.getItem(KEY));if(Array.isArray(s)){boxes.forEach((b,i)=>{if(i<s.length)b.checked=!!s[i]})}}catch(e){}count()}
+boxes.forEach(b=>b.addEventListener("change",()=>{save();count()}));
+document.getElementById("q").addEventListener("input",e=>{
+  const q=e.target.value.trim().toLowerCase();
+  document.querySelectorAll("#tbody tr").forEach(tr=>{
+    tr.style.display=(!q||tr.textContent.toLowerCase().includes(q))?"":"none";
+  });
+});
+document.getElementById("copyBtn").addEventListener("click",()=>{
+  const lines=boxes.filter(b=>b.checked).map(b=>b.dataset.pair);
+  const text=lines.length?lines.join("\n"):"(no names ticked)";
+  const done=()=>{const c=document.getElementById("copied");c.style.display="inline";setTimeout(()=>c.style.display="none",2000)};
+  if(navigator.clipboard&&navigator.clipboard.writeText){navigator.clipboard.writeText(text).then(done).catch(()=>fallback())}else{fallback()}
+  function fallback(){const ta=document.createElement("textarea");ta.value=text;document.body.appendChild(ta);ta.select();try{document.execCommand("copy")}catch(e){}document.body.removeChild(ta);done()}
+});
+load();
+</script></body></html>
