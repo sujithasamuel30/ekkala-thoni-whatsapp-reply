@@ -86,14 +86,47 @@ const REPLIES_FILE = path.join(__dirname, 'pending-replies.json');
 //  - "prayer": Chain Prayer (every day) — "Chain Prayer done by [name]".
 //  - "nation": Nation Prayer Done (Mondays only, for the Monday Nation
 //    Prayer 7:30-10:00 PM) — "Nation Prayer done by [name]".
+//  - "names": custom names typed in by members whose name is not in the
+//    fixed 23 (Sujitha, 2026-12-04). Shared between both lists, and they
+//    NEVER clear — a typed name stays a tappable option on every page,
+//    every day, while only the daily done lists clear at 6:30 AM IST.
 // The GitHub Pages prayer-done.html page reads them (GET /api/prayer-done)
 // and toggles names (POST {name, type}) so every member's phone sees the
 // same lists. Stored keyed by prayer-day date (YYYY-MM-DD, day starts
 // 6:30 AM India time); when the stored date is not today's prayer day,
-// the lists reset to empty. Render's free-tier filesystem is ephemeral, so a container restart also resets the day's
+// the lists reset to empty (but "names" is kept). Render's free-tier
+// filesystem is ephemeral, so a container restart also resets the day's
 // lists — acceptable, since the lists are per-day anyway.
 const PRAYER_DONE_FILE = path.join(__dirname, 'prayer-done.json');
-const PRAYER_DONE_NAMES = ['மல்லிகா ஜெயசிங்', 'கிருபா முனுசாமி', 'ஹெப்சி மோசஸ்', 'ஜேனட் செல்வின்', 'சுஜிதா', 'அனிதா D', 'ரூபி', 'சுபா', 'மங்களம்', 'தியாக ஜோதி', 'கிருபாவதி', 'ஜூலி நெல்சன்', 'ஜெர்லின்', 'செல்வகுமாரி', 'ரஜூலா', 'ஜாய்தாசன்', 'வசந்தா', 'ஜோஸ்பின் அணி', 'ஹில்சியா', 'ரோஸ்மேரி பிரான்சிஸ்', 'சாந்தி சுரேஷ்', 'ஸ்ரீலதா', 'ஸ்டெல்லா எஸ்தர்'];
+const PRAYER_DONE_NAMES = ['மல்லிகா ஜெயசிங்', 'கிருபா முனுசாமி', 'ஹெப்சி மோசஸ்', 'ஜேனட் செல்வின்', 'சுஜிதா', 'அனிதா D', 'ரூபி', 'சுபா', 'மங்களம்', 'தியாக ஜோதி', 'கிருபாவதி', 'ஜூலி நெல்சன்', 'ஜெர்லின்', 'செல்வகுமாரி', 'ரஜூலா', 'ஜாய்தாசன்', 'வசந்தா', 'ஜோஸ்பின் அணி', 'ஹில்சியா', 'ரோஸ்மேரி பிரான்சிஸ்', 'சாந்தி சுரேஷ்', 'ஸ்ரீலதா', , 'ஸ்டெல்லா கனகராஜ்', 'ஜாய் திலகம்', 'ஹெலன்', 'கஸ்தூரி', 'டோரா', 'அணி', 'சுமதி'];
+const MAX_CUSTOM_NAMES = 200;
+const MAX_NAME_LEN = 60;
+function normName(n) { return String(n || '').trim().replace(/\s+/g, ' ').toLowerCase(); }
+function cleanName(n) { return String(n || '').trim().replace(/\s+/g, ' '); }
+function validCustomNames(a) {
+  if (!Array.isArray(a)) return [];
+  const seen = new Set(PRAYER_DONE_NAMES.map(normName));
+  const out = [];
+  for (const n of a) {
+    const c = cleanName(n);
+    if (!c || c.length > MAX_NAME_LEN) continue;
+    const k = normName(c);
+    if (seen.has(k)) continue;
+    seen.add(k);
+    out.push(c);
+    if (out.length >= MAX_CUSTOM_NAMES) break;
+  }
+  return out;
+}
+// Canonical spelling of a name: the fixed-23 or custom spelling if the
+// name is already known (case/whitespace-insensitive), else null.
+function canonicalName(input, names) {
+  const k = normName(input);
+  for (const n of PRAYER_DONE_NAMES.concat(names || [])) {
+    if (normName(n) === k) return n;
+  }
+  return null;
+}
 function indiaDateStr(d) {
   const ist = new Date((d || new Date()).getTime() + 5.5 * 3600000);
   return ist.toISOString().slice(0, 10);
@@ -107,22 +140,28 @@ function prayerDayStr(d) {
 }
 function loadPrayerDone() {
   const today = prayerDayStr();
-  try {
-    const s = JSON.parse(fs.readFileSync(PRAYER_DONE_FILE, 'utf8'));
-    if (s && s.date === today) {
-      // New shape: {date, prayer: [], nation: []}. Old shape {date, done: []}
-      // (single list) migrates into the Chain Prayer list.
-      const prayer = Array.isArray(s.prayer) ? s.prayer
-        : Array.isArray(s.done) ? s.done : [];
-      const nation = Array.isArray(s.nation) ? s.nation : [];
-      return {
-        date: today,
-        prayer: prayer.filter((n) => PRAYER_DONE_NAMES.includes(n)),
-        nation: nation.filter((n) => PRAYER_DONE_NAMES.includes(n)),
-      };
+  let stored = null;
+  try { stored = JSON.parse(fs.readFileSync(PRAYER_DONE_FILE, 'utf8')); } catch { /* missing or bad file — start fresh */ }
+  // Custom names survive a day rollover; only prayer/nation clear.
+  const names = validCustomNames(stored && stored.names);
+  const cleanList = (a) => {
+    if (!Array.isArray(a)) return [];
+    const out = [];
+    for (const n of a) {
+      const canon = canonicalName(n, names);
+      if (canon && out.indexOf(canon) < 0) out.push(canon);
     }
-  } catch { /* missing or bad file — start fresh */ }
-  return { date: today, prayer: [], nation: [] };
+    return out;
+  };
+  if (stored && stored.date === today) {
+    // New shape: {date, prayer: [], nation: [], names: []}. Old shape
+    // {date, done: []} (single list) migrates into the Chain Prayer list.
+    const prayer = Array.isArray(stored.prayer) ? stored.prayer
+      : Array.isArray(stored.done) ? stored.done : [];
+    const nation = Array.isArray(stored.nation) ? stored.nation : [];
+    return { date: today, prayer: cleanList(prayer), nation: cleanList(nation), names };
+  }
+  return { date: today, prayer: [], nation: [], names };
 }
 function savePrayerDone(state) {
   try { fs.writeFileSync(PRAYER_DONE_FILE, JSON.stringify(state, null, 2)); }
@@ -843,10 +882,15 @@ const server = http.createServer((req, res) => {
   }
 
   // Prayer Done shared lists (Jeba Veerargal, Sujitha 2026-12-04).
-  // GET returns today's lists {date, prayer, nation}; POST {name, type}
-  // toggles one name in one list (type "prayer" = Chain Prayer, default;
-  // "nation" = Nation Prayer Done, Mondays only), POST {clear:true}
-  // empties the day's list(s) (add type to clear one list only).
+  // GET returns today's lists {date, prayer, nation, names}; POST
+  // {name, type} toggles one name in one list (type "prayer" = Chain
+  // Prayer, default; "nation" = Nation Prayer Done, Mondays only).
+  // A name not in the fixed 23 is added to the permanent custom "names"
+  // list (shared by both pages, never cleared) and then toggled done.
+  // POST {name, type, typed:true} (typed in the input, not a name-button
+  // tap) puts a newly-done name at the TOP of the done list.
+  // POST {clear:true} empties the day's list(s) (add type to clear one
+  // list only); clearing never removes custom names.
   // CORS is open (*) because the page is hosted on GitHub Pages
   // (a different origin).
   if (url.pathname === '/api/prayer-done') {
@@ -869,23 +913,38 @@ const server = http.createServer((req, res) => {
         const type = payload.type === 'nation' ? 'nation' : 'prayer';
         if (payload.clear === true) {
           if (payload.type === 'prayer' || payload.type === 'nation') state[type] = [];
-          else state = { date: prayerDayStr(), prayer: [], nation: [] };
+          else state = { date: prayerDayStr(), prayer: [], nation: [], names: state.names || [] };
         } else if (typeof payload.name === 'string') {
-          const name = payload.name.trim();
-          if (!PRAYER_DONE_NAMES.includes(name)) {
+          const raw = cleanName(payload.name);
+          if (!raw || raw.length > MAX_NAME_LEN) {
             res.writeHead(400, { 'Content-Type': 'application/json' });
-            res.end(JSON.stringify({ error: 'unknown name' }));
+            res.end(JSON.stringify({ error: 'name required' }));
             return;
           }
-          const i = state[type].indexOf(name);
-          if (i >= 0) state[type].splice(i, 1); else state[type].push(name);
+          // Known name (fixed 23 or custom) → toggle with its stored
+          // spelling. New name → add it to the permanent custom list
+          // first (it stays an option on both pages, every day), then
+          // toggle it done for today.
+          let name = canonicalName(raw, state.names);
+          if (!name) {
+            name = raw;
+            state.names.push(name);
+            if (state.names.length > MAX_CUSTOM_NAMES) state.names = state.names.slice(0, MAX_CUSTOM_NAMES);
+          }
+          const list = state[type];
+          const i = list.findIndex((n) => normName(n) === normName(name));
+          if (i >= 0) list.splice(i, 1);
+          // Typed name (not a name-button tap): newest done goes to the
+          // TOP of the done list so the member sees their own line at once.
+          else if (payload.typed === true) list.unshift(name);
+          else list.push(name);
         } else {
           res.writeHead(400, { 'Content-Type': 'application/json' });
           res.end(JSON.stringify({ error: 'name or clear required' }));
           return;
         }
         savePrayerDone(state);
-        log({ event: 'prayer_done', date: state.date, prayer: state.prayer.length, nation: state.nation.length });
+        log({ event: 'prayer_done', date: state.date, prayer: state.prayer.length, nation: state.nation.length, names: state.names.length });
         res.writeHead(200, { 'Content-Type': 'application/json' });
         res.end(JSON.stringify(state));
       });
