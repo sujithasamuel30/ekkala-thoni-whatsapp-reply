@@ -88,18 +88,25 @@ const REPLIES_FILE = path.join(__dirname, 'pending-replies.json');
 //    Prayer 7:30-10:00 PM) — "Nation Prayer done by [name]".
 // The GitHub Pages prayer-done.html page reads them (GET /api/prayer-done)
 // and toggles names (POST {name, type}) so every member's phone sees the
-// same lists. Stored keyed by India date (YYYY-MM-DD); when the stored
-// date is not today (India), the lists reset to empty. Render's free-tier
-// filesystem is ephemeral, so a container restart also resets the day's
+// same lists. Stored keyed by prayer-day date (YYYY-MM-DD, day starts
+// 6:30 AM India time); when the stored date is not today's prayer day,
+// the lists reset to empty. Render's free-tier filesystem is ephemeral, so a container restart also resets the day's
 // lists — acceptable, since the lists are per-day anyway.
 const PRAYER_DONE_FILE = path.join(__dirname, 'prayer-done.json');
-const PRAYER_DONE_NAMES = ['மல்லிகா ஜெயசிங்', 'கிருபா முனுசாமி', 'ஹெப்சி மோசஸ்', 'ஜேனட் செல்வின்', 'சுஜிதா', 'அனிதா D', 'ரூபி', 'சுபா', 'மங்களம்', 'தியாக ஜோதி', 'கிருபாவதி', 'ஜூலி நெல்சன்', 'ஜெர்லின்', 'செல்வகுமாரி', 'ரஜூலா', 'ஜாய்தாசன்', 'வசந்தா', 'ஜோஸ்பின் அணி', 'ஹில்சியா', 'ரோஸ்மேரி பிரான்சிஸ்'];
+const PRAYER_DONE_NAMES = ['மல்லிகா ஜெயசிங்', 'கிருபா முனுசாமி', 'ஹெப்சி மோசஸ்', 'ஜேனட் செல்வின்', 'சுஜிதா', 'அனிதா D', 'ரூபி', 'சுபா', 'மங்களம்', 'தியாக ஜோதி', 'கிருபாவதி', 'ஜூலி நெல்சன்', 'ஜெர்லின்', 'செல்வகுமாரி', 'ரஜூலா', 'ஜாய்தாசன்', 'வசந்தா', 'ஜோஸ்பின் அணி', 'ஹில்சியா', 'ரோஸ்மேரி பிரான்சிஸ்', 'சாந்தி சுரேஷ்', 'ஸ்ரீலதா', 'ஸ்டெல்லா எஸ்தர்'];
 function indiaDateStr(d) {
   const ist = new Date((d || new Date()).getTime() + 5.5 * 3600000);
   return ist.toISOString().slice(0, 10);
 }
+// Prayer day starts at 6:30 AM India time (Sujitha, 2026-12-04): the
+// done lists clear every day at 6:30 AM IST, not at midnight. So the
+// "day" for the lists is the IST date after shifting back 6h30m.
+function prayerDayStr(d) {
+  const t = new Date((d || new Date()).getTime() + 5.5 * 3600000 - 6.5 * 3600000);
+  return t.toISOString().slice(0, 10);
+}
 function loadPrayerDone() {
-  const today = indiaDateStr();
+  const today = prayerDayStr();
   try {
     const s = JSON.parse(fs.readFileSync(PRAYER_DONE_FILE, 'utf8'));
     if (s && s.date === today) {
@@ -862,7 +869,7 @@ const server = http.createServer((req, res) => {
         const type = payload.type === 'nation' ? 'nation' : 'prayer';
         if (payload.clear === true) {
           if (payload.type === 'prayer' || payload.type === 'nation') state[type] = [];
-          else state = { date: indiaDateStr(), prayer: [], nation: [] };
+          else state = { date: prayerDayStr(), prayer: [], nation: [] };
         } else if (typeof payload.name === 'string') {
           const name = payload.name.trim();
           if (!PRAYER_DONE_NAMES.includes(name)) {
