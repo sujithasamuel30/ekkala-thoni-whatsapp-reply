@@ -32,6 +32,7 @@ header .date { font-size: 15px; opacity: 0.95; }
 .closed .tick { width: 72px; height: 72px; border-radius: 50%; background: #2e7d32; color: #fff; font-size: 40px; line-height: 72px; margin: 0 auto 16px; }
 .closed h2 { font-size: 24px; margin: 0 0 10px; }
 .closed p { font-size: 17px; line-height: 1.6; color: #333; margin: 8px 0; }
+.closed .goback { margin-top: 18px; padding: 12px 20px; font-family: inherit; font-size: 17px; font-weight: 700; color: #fff; background: #2e7d32; border: 2px solid #2e7d32; border-radius: 999px; cursor: pointer; display: block; width: 100%; }
 .closed .reopen { margin-top: 18px; padding: 12px 20px; font-family: inherit; font-size: 17px; font-weight: 700; color: #333; background: #fff; border: 2px solid #999; border-radius: 999px; cursor: pointer; }
 .note { text-align: center; color: #888; font-size: 13px; margin-top: 16px; }
 .offline { text-align: center; color: #b26a00; font-size: 14px; margin-top: 10px; }
@@ -52,7 +53,7 @@ footer { text-align: center; color: #888; font-size: 14px; margin-top: 20px; fon
 <div id="doneList"><div class="empty">இன்னும் யாரும் chain prayer done பண்ணல.</div></div>
 </div>
 <div class="names" id="names"></div>
-<button class="clearbtn" id="clearBtn">Clear all</button>
+
 
 <div class="offline" id="offlineNote" hidden>Offline — taps show on this phone only. Internet வந்ததும் shared list வரும்.</div>
 <div class="note">Ekkala Thoni Ministries &bull; ஜெப வீரர்கள்</div>
@@ -62,14 +63,15 @@ footer { text-align: center; color: #888; font-size: 14px; margin-top: 20px; fon
 <div class="closed" id="closedOverlay"><div class="card">
 <div class="tick">✓</div>
 <h2>முடிந்தது — Page Closed</h2>
-<p>இந்த page close ஆகிவிட்டது. WhatsApp group-க்கு திரும்ப, மேலே இடது பக்கம் உள்ள ← arrow-ஐ touch பண்ணுங்கள்.</p>
-<p>Tap the ← arrow at the top-left of the screen to go back to your WhatsApp group.</p>
+<p>இந்த page close ஆகிவிட்டது.</p>
+<button class="goback" id="goBackBtn">← WhatsApp-க்கு திரும்ப</button>
+<p>Button வேலை செய்யலைன்னா, phone-இன் back button-ஐ touch பண்ணுங்கள்.</p>
 <button class="reopen" id="reopenBtn">Page-ஐ மீண்டும் திறக்க</button>
 </div></div>
 
 <script>
 var API = 'https://ekkala-thoni-whatsapp-reply.onrender.com/api/prayer-done';
-var NAMES = ["மல்லிகா ஜெயசிங்","கிருபா முனுசாமி","ஹெப்சி மோசஸ்","ஜேனட் செல்வின்","சுஜிதா","அனிதா D","ரூபி","சுபா","மங்களம்","தியாக ஜோதி","கிருபாவதி","ஜூலி நெல்சன்","ஜெர்லின்","செல்வகுமாரி","ரஜூலா","ஜாய்தாசன்","வசந்தா","ஜோஸ்பின் அணி","ஹில்சியா","ரோஸ்மேரி பிரான்சிஸ்"];
+var NAMES = ["மல்லிகா ஜெயசிங்","கிருபா முனுசாமி","ஹெப்சி மோசஸ்","ஜேனட் செல்வின்","சுஜிதா","அனிதா D","ரூபி","சுபா","மங்களம்","தியாக ஜோதி","கிருபாவதி","ஜூலி நெல்சன்","ஜெர்லின்","செல்வகுமாரி","ரஜூலா","ஜாய்தாசன்","வசந்தா","ஜோஸ்பின் அணி","ஹில்சியா","ரோஸ்மேரி பிரான்சிஸ்","சாந்தி சுரேஷ்","ஸ்ரீலதா","ஸ்டெல்லா எஸ்தர்"];
 var done = [];
 var apiOK = false;
 var LOCAL_KEY = 'prayer-done-local';
@@ -144,35 +146,27 @@ function toggleName(name) {
   }
 }
 
-document.getElementById('clearBtn').onclick = function(){
-  if (!done.length) return;
-  if (!confirm('Clear all? எல்லா chain prayer done-ம் clear ஆகும்.')) return;
-  if (apiOK) {
-    fetch(API, { method: 'POST', headers: { 'Content-Type': 'application/json' }, body: JSON.stringify({ clear: true, type: 'prayer' }) })
-      .then(function(r){ if (!r.ok) throw new Error('http ' + r.status); return r.json(); })
-      .then(function(s){ applyServerState(s); render(); })
-      .catch(function(){ apiOK = false; done = []; saveLocal(done); render(); });
-  } else {
-    done = [];
-    saveLocal(done);
-    render();
-  }
-};
-
 render();
 refreshFromServer();
 setInterval(refreshFromServer, 30000);
 
-// Close only shows the closed screen — a page opened from a link cannot
-// close its own window, so no window.close()/history.back() here.
+// Close: go back to WhatsApp if the browser has history (live page in
+// Chrome); if still here after a moment, show the closed screen.
 function closePage() {
-  document.getElementById('closedOverlay').classList.add('show');
-  window.scrollTo(0, 0);
+  try { history.back(); } catch (e) {}
+  setTimeout(function(){
+    document.getElementById('closedOverlay').classList.add('show');
+    window.scrollTo(0, 0);
+  }, 600);
+}
+function goBack() {
+  try { history.back(); } catch (e) {}
 }
 function reopenPage() {
   document.getElementById('closedOverlay').classList.remove('show');
 }
 document.getElementById('closeBtn').onclick = closePage;
+document.getElementById('goBackBtn').onclick = goBack;
 document.getElementById('reopenBtn').onclick = reopenPage;
 </script>
 </body></html>
