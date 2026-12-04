@@ -23,6 +23,11 @@
  *    (event 'joining_no_template') and NOT auto-replied until Sujitha
  *    sends joining-welcome.jpg. No welcome wording is invented.
  *  - Logs every message, classification and reply to logs/replies.log.
+ *  - Prayer Done shared lists (Jeba Veerargal): GET/POST /api/prayer-done
+ *    — two shared lists per India day, stored in prayer-done.json:
+ *    "Chain Prayer" (every day) and "Nation Prayer Done" (Mondays only,
+ *    for the Monday Nation Prayer 7:30-10:00 PM). The GitHub Pages
+ *    prayer-done.html page uses them.
  *
  * It NEVER touches groups: it only replies to 1:1 messages that arrive
  * at this webhook. It sends no daily reminders.
@@ -75,6 +80,47 @@ const LOG_DIR = path.join(__dirname, 'logs');
 const LOG_FILE = path.join(LOG_DIR, 'replies.log');
 const PENDING_FILE = path.join(__dirname, 'pending.json');
 const REPLIES_FILE = path.join(__dirname, 'pending-replies.json');
+
+// ---- Prayer Done shared lists (Jeba Veerargal, Sujitha 2026-12-04) ----
+// Two shared lists per India day, stored in prayer-done.json:
+//  - "prayer": Chain Prayer (every day) — "Chain Prayer done by [name]".
+//  - "nation": Nation Prayer Done (Mondays only, for the Monday Nation
+//    Prayer 7:30-10:00 PM) — "Nation Prayer done by [name]".
+// The GitHub Pages prayer-done.html page reads them (GET /api/prayer-done)
+// and toggles names (POST {name, type}) so every member's phone sees the
+// same lists. Stored keyed by India date (YYYY-MM-DD); when the stored
+// date is not today (India), the lists reset to empty. Render's free-tier
+// filesystem is ephemeral, so a container restart also resets the day's
+// lists — acceptable, since the lists are per-day anyway.
+const PRAYER_DONE_FILE = path.join(__dirname, 'prayer-done.json');
+const PRAYER_DONE_NAMES = ['மல்லிகா ஜெயசிங்', 'கிருபா முனுசாமி', 'ஹெப்சி மோசஸ்', 'ஜேனட் செல்வின்', 'சுஜிதா', 'அனிதா D', 'ரூபி', 'சுபா', 'மங்களம்', 'தியாக ஜோதி', 'கிருபாவதி', 'ஜூலி நெல்சன்', 'ஜெர்லின்', 'செல்வகுமாரி', 'ரஜூலா', 'ஜாய்தாசன்', 'வசந்தா', 'ஜோஸ்பின் அணி', 'ஹில்சியா', 'ரோஸ்மேரி பிரான்சிஸ்'];
+function indiaDateStr(d) {
+  const ist = new Date((d || new Date()).getTime() + 5.5 * 3600000);
+  return ist.toISOString().slice(0, 10);
+}
+function loadPrayerDone() {
+  const today = indiaDateStr();
+  try {
+    const s = JSON.parse(fs.readFileSync(PRAYER_DONE_FILE, 'utf8'));
+    if (s && s.date === today) {
+      // New shape: {date, prayer: [], nation: []}. Old shape {date, done: []}
+      // (single list) migrates into the Chain Prayer list.
+      const prayer = Array.isArray(s.prayer) ? s.prayer
+        : Array.isArray(s.done) ? s.done : [];
+      const nation = Array.isArray(s.nation) ? s.nation : [];
+      return {
+        date: today,
+        prayer: prayer.filter((n) => PRAYER_DONE_NAMES.includes(n)),
+        nation: nation.filter((n) => PRAYER_DONE_NAMES.includes(n)),
+      };
+    }
+  } catch { /* missing or bad file — start fresh */ }
+  return { date: today, prayer: [], nation: [] };
+}
+function savePrayerDone(state) {
+  try { fs.writeFileSync(PRAYER_DONE_FILE, JSON.stringify(state, null, 2)); }
+  catch (e) { log({ event: 'prayer_done_save_error', error: String(e).slice(0, 200) }); }
+}
 const DRY_RUN = process.env.DRY_RUN === '1' || !PHONE_NUMBER_ID || !ACCESS_TOKEN;
 // Reply delay: the auto-reply goes out this long AFTER the member messages,
 // not immediately (Sujitha, 2026-11-21 — "two hours"). Change with
@@ -784,7 +830,62 @@ const server = http.createServer((req, res) => {
       },
       verifyTokenSet: VERIFY_TOKEN !== 'ekkala-thoni-verify',
       credentialsPresent: Boolean(PHONE_NUMBER_ID && ACCESS_TOKEN),
+      prayerDone: loadPrayerDone(),
     }));
+    return;
+  }
+
+  // Prayer Done shared lists (Jeba Veerargal, Sujitha 2026-12-04).
+  // GET returns today's lists {date, prayer, nation}; POST {name, type}
+  // toggles one name in one list (type "prayer" = Chain Prayer, default;
+  // "nation" = Nation Prayer Done, Mondays only), POST {clear:true}
+  // empties the day's list(s) (add type to clear one list only).
+  // CORS is open (*) because the page is hosted on GitHub Pages
+  // (a different origin).
+  if (url.pathname === '/api/prayer-done') {
+    res.setHeader('Access-Control-Allow-Origin', '*');
+    res.setHeader('Access-Control-Allow-Methods', 'GET, POST, OPTIONS');
+    res.setHeader('Access-Control-Allow-Headers', 'Content-Type');
+    if (req.method === 'OPTIONS') { res.writeHead(204); res.end(); return; }
+    if (req.method === 'GET') {
+      res.writeHead(200, { 'Content-Type': 'application/json' });
+      res.end(JSON.stringify(loadPrayerDone()));
+      return;
+    }
+    if (req.method === 'POST') {
+      let body = '';
+      req.on('data', (chunk) => { body += chunk; if (body.length > 10000) req.destroy(); });
+      req.on('end', () => {
+        let state = loadPrayerDone();
+        let payload = {};
+        try { payload = JSON.parse(body || '{}'); } catch { /* bad json */ }
+        const type = payload.type === 'nation' ? 'nation' : 'prayer';
+        if (payload.clear === true) {
+          if (payload.type === 'prayer' || payload.type === 'nation') state[type] = [];
+          else state = { date: indiaDateStr(), prayer: [], nation: [] };
+        } else if (typeof payload.name === 'string') {
+          const name = payload.name.trim();
+          if (!PRAYER_DONE_NAMES.includes(name)) {
+            res.writeHead(400, { 'Content-Type': 'application/json' });
+            res.end(JSON.stringify({ error: 'unknown name' }));
+            return;
+          }
+          const i = state[type].indexOf(name);
+          if (i >= 0) state[type].splice(i, 1); else state[type].push(name);
+        } else {
+          res.writeHead(400, { 'Content-Type': 'application/json' });
+          res.end(JSON.stringify({ error: 'name or clear required' }));
+          return;
+        }
+        savePrayerDone(state);
+        log({ event: 'prayer_done', date: state.date, prayer: state.prayer.length, nation: state.nation.length });
+        res.writeHead(200, { 'Content-Type': 'application/json' });
+        res.end(JSON.stringify(state));
+      });
+      return;
+    }
+    res.writeHead(405, { 'Content-Type': 'application/json' });
+    res.end(JSON.stringify({ error: 'method not allowed' }));
     return;
   }
 
