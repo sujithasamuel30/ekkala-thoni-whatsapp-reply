@@ -160,10 +160,10 @@ function closePage() {
   }, 600);
 }
 function goBack() {
-  try { history.back(); } catch (e) {}
-  // Fresh tab from WhatsApp has no history, so history.back() does
-  // nothing — fall back to opening WhatsApp itself.
-  setTimeout(function(){ window.location.href = 'https://wa.me/'; }, 800);
+  // One tap, immediate: open WhatsApp itself. A wa.me link WITH a number
+  // is a real App Link that opens the app; bare wa.me/ only loads a
+  // webpage and needed several taps. No history.back() and no delay.
+  window.location.href = 'https://wa.me/15519986764';
 }
 function reopenPage() {
   document.getElementById('closedOverlay').classList.remove('show');
