@@ -1,0 +1,200 @@
+<!DOCTYPE html>
+<html lang="ta"><head><meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>தேசத்திற்கான ஜெப குறிப்புகள் - Ekkala Thoni Ministries</title>
+<link rel="preconnect" href="https://fonts.googleapis.com">
+<link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+<link href="https://fonts.googleapis.com/css2?family=Noto+Sans+Tamil:wght@400;700&display=swap" rel="stylesheet">
+<style>
+* { box-sizing: border-box; }
+body { font-family: 'Noto Sans Tamil', sans-serif; margin: 0; background: #fdf8ec; color: #111; }
+.wrap { max-width: 640px; margin: 0 auto; padding: 16px 12px 40px; }
+header { text-align: center; background: #7a5c00; color: #fff; border-radius: 14px; padding: 16px 10px 14px; }
+header h1 { font-size: 26px; margin: 0 0 4px; }
+header .date { font-size: 15px; opacity: 0.95; }
+.sectitle { text-align: center; font-size: 22px; font-weight: 700; margin: 24px 0 4px; }
+.pointsbox { background: #fff; border: 2px solid #d4af37; border-radius: 12px; padding: 14px 16px; margin-top: 16px; }
+.pointsbox .point { font-size: 18px; font-weight: 400; line-height: 1.7; margin: 12px 0; }
+.pointsbox .point .num { color: #7a5c00; font-weight: 700; }
+.pointsbox .point .place { color: #d40000; font-weight: 700; }
+.pointsbox .empty { font-size: 17px; color: #555; line-height: 1.6; }
+.doneopt { display: block; width: 100%; margin-top: 20px; padding: 16px; font-family: inherit; font-size: 20px; font-weight: 700; color: #fff; background: #2e7d32; border: 2px solid #2e7d32; border-radius: 12px; cursor: pointer; }
+.count { text-align: center; font-size: 24px; font-weight: 700; margin: 10px 0 8px; }
+.bar { height: 14px; background: #e8e0c8; border-radius: 8px; overflow: hidden; }
+.bar > div { height: 100%; background: #b8860b; width: 0%; transition: width 0.3s; }
+.donebox { background: #e8f5e9; border: 2px solid #4caf50; border-radius: 12px; padding: 12px 14px; margin-top: 16px; }
+.donebox h2 { font-size: 18px; color: #2e7d32; margin: 0 0 8px; }
+.donebox .line { font-size: 19px; font-weight: 700; color: #2e7d32; line-height: 1.6; }
+.donebox .empty { font-size: 16px; color: #555; }
+.names { display: grid; grid-template-columns: 1fr 1fr; gap: 10px; margin-top: 16px; }
+.namebtn { padding: 14px 8px; font-family: inherit; font-size: 18px; font-weight: 700; color: #111; background: #fff; border: 2px solid #d4af37; border-radius: 12px; cursor: pointer; }
+.namebtn.done { background: #c8e6c9; border-color: #4caf50; color: #2e7d32; }
+.toprow { display: flex; justify-content: flex-end; margin-bottom: 10px; }
+.closebtn { padding: 10px 18px; font-family: inherit; font-size: 16px; font-weight: 700; color: #333; background: #fff; border: 2px solid #999; border-radius: 999px; cursor: pointer; }
+.closed { position: fixed; inset: 0; background: #fdf8ec; display: none; align-items: center; justify-content: center; padding: 20px; z-index: 50; }
+.closed.show { display: flex; }
+.closed .card { background: #fff; border-radius: 16px; padding: 28px 22px; max-width: 480px; text-align: center; box-shadow: 0 4px 24px rgba(0,0,0,0.12); }
+.closed .tick { width: 72px; height: 72px; border-radius: 50%; background: #2e7d32; color: #fff; font-size: 40px; line-height: 72px; margin: 0 auto 16px; }
+.closed h2 { font-size: 24px; margin: 0 0 10px; }
+.closed p { font-size: 17px; line-height: 1.6; color: #333; margin: 8px 0; }
+.closed .goback { margin-top: 18px; padding: 12px 20px; font-family: inherit; font-size: 17px; font-weight: 700; color: #fff; background: #2e7d32; border: 2px solid #2e7d32; border-radius: 999px; cursor: pointer; display: block; width: 100%; }
+.closed .reopen { margin-top: 18px; padding: 12px 20px; font-family: inherit; font-size: 17px; font-weight: 700; color: #333; background: #fff; border: 2px solid #999; border-radius: 999px; cursor: pointer; }
+.note { text-align: center; color: #888; font-size: 13px; margin-top: 16px; }
+.offline { text-align: center; color: #b26a00; font-size: 14px; margin-top: 10px; }
+footer { text-align: center; color: #888; font-size: 14px; margin-top: 20px; font-style: italic; }
+</style></head><body>
+<div class="wrap">
+<div class="toprow"><button class="closebtn" id="closeBtn">✕ Close</button></div>
+<header>
+<h1>🌍 தேசத்திற்கான ஜெப குறிப்புகள்</h1>
+<div class="date" id="todayDate"></div>
+</header>
+
+<div class="sectitle">🙏 இந்த வார ஜெப குறிப்புகள்</div>
+<div class="pointsbox" id="pointsBox">
+<div class="point"><span class="num">1.</span> <span class="place">இந்தியா</span> — நாடாளுமன்றத்தில் முக்கிய முடிவுகள் எடுக்கப்படுகிற இந்த நாட்களில், தலைவர்களுக்கு ஞானமும் ஒற்றுமையும் கிடைக்க — ஜெபிப்போம்.</div>
+<div class="point"><span class="num">2.</span> <span class="place">அமெரிக்கா</span> — விலைவாசி உயர்வால் அநேக குடும்பங்கள் சிரமப்படுகிறார்கள். எல்லோருக்கும் தேவையானவை கிடைக்கவும் நிம்மதியாக வாழவும் — ஜெபிப்போம்.</div>
+<div class="point"><span class="num">3.</span> <span class="place">சீனா</span> — மக்கள் பொருட்கள் வாங்குவது குறைந்ததால் தொழிற்சாலைகள் மந்தமாகி அநேக தொழிலாளர்களும் குடும்பங்களும் சிரமப்படுகிறார்கள். எல்லோருக்கும் வேலையும் வாழ்வாதாரமும் கிடைக்க — ஜெபிப்போம்.</div>
+<div class="point"><span class="num">4.</span> <span class="place">தமிழ்நாடு</span> — சென்னையில் சிறு குழந்தைகளுக்கு சளி காய்ச்சல் அதிகமாகி பள்ளிக்கு வர முடியாமல் இருக்கிறார்கள். எல்லா குழந்தைகளும் சுகமாகவும் பாதுகாப்பாகவும் இருக்க — ஜெபிப்போம்.</div>
+<div class="point"><span class="num">5.</span> <span class="place">மும்பை</span> — மழை இல்லாததால் ஏரிகளில் தண்ணீர் வற்றிப்போன சூழ்நிலையில் அநேகர் தண்ணீர் தட்டுப்பாட்டால் சிரமப்படுகிறார்கள். எல்லோருக்கும் தேவையான தண்ணீர் கிடைக்க — ஜெபிப்போம்.</div>
+<div class="point"><span class="num">6.</span> <span class="place">பெங்களூர்</span> — புதிய மெட்ரோ பாதை திறக்கப்பட்டு அநேகர் பயணம் செய்கிறார்கள். எல்லோரும் பாதுகாப்பாக பயணம் செய்ய — ஜெபிப்போம்.</div>
+<div class="point"><span class="num">7.</span> <span class="place">மேற்கு வங்காளம்</span> — வாக்காளர் பட்டியலில் அநேகருடைய பெயர்கள் நீக்கப்பட்டு மீண்டும் சேர்க்க காத்திருக்கிறார்கள். எல்லோருடைய பெயரும் சரியாக இருக்கவும் அமைதி நிலவவும் — ஜெபிப்போம்.</div>
+</div>
+
+<button class="doneopt" id="doneOptBtn">🌍 Nation Prayer Done</button>
+<div id="doneSection" hidden>
+
+<div class="sectitle">🌍 Nation Prayer Done</div>
+<div class="count" id="count">0 / 23 done</div>
+<div class="bar"><div id="bar"></div></div>
+<div class="donebox">
+<h2>✓ Nation Prayer done by</h2>
+<div id="doneList"><div class="empty">இன்னும் யாரும் nation prayer done பண்ணல.</div></div>
+</div>
+<div class="names" id="names"></div>
+</div>
+
+<div class="offline" id="offlineNote" hidden>Offline — taps show on this phone only. Internet வந்ததும் shared list வரும்.</div>
+<div class="note">Ekkala Thoni Ministries &bull; ஜெப வீரர்கள்</div>
+<footer>ஜெபித்த பிறகு உங்கள் பெயரை touch செய்யுங்கள்.</footer>
+</div>
+
+<div class="closed" id="closedOverlay"><div class="card">
+<div class="tick">✓</div>
+<h2>முடிந்தது — Page Closed</h2>
+<p>இந்த page close ஆகிவிட்டது.</p>
+<button class="goback" id="goBackBtn">← WhatsApp-க்கு திரும்ப</button>
+<p>Button வேலை செய்யலைன்னா, phone-இன் back button-ஐ touch பண்ணுங்கள்.</p>
+<button class="reopen" id="reopenBtn">Page-ஐ மீண்டும் திறக்க</button>
+</div></div>
+
+<script>
+var API = 'https://ekkala-thoni-whatsapp-reply.onrender.com/api/prayer-done';
+var NAMES = ["மல்லிகா ஜெயசிங்","கிருபா முனுசாமி","ஹெப்சி மோசஸ்","ஜேனட் செல்வின்","சுஜிதா","அனிதா D","ரூபி","சுபா","மங்களம்","தியாக ஜோதி","கிருபாவதி","ஜூலி நெல்சன்","ஜெர்லின்","செல்வகுமாரி","ரஜூலா","ஜாய்தாசன்","வசந்தா","ஜோஸ்பின் அணி","ஹில்சியா","ரோஸ்மேரி பிரான்சிஸ்","சாந்தி சுரேஷ்","ஸ்ரீலதா","ஸ்டெல்லா எஸ்தர்"];
+var done = [];
+var apiOK = false;
+var LOCAL_KEY = 'prayer-done-local-nation';
+
+// India date for the header.
+try {
+  var weekday = new Intl.DateTimeFormat('ta-IN', { timeZone: 'Asia/Kolkata', weekday: 'long' }).format(new Date());
+  var dstr = new Intl.DateTimeFormat('en-GB', { timeZone: 'Asia/Kolkata', day: '2-digit', month: '2-digit', year: 'numeric' }).format(new Date()).replace(/\//g, '-');
+  document.getElementById('todayDate').textContent = weekday + ' ' + dstr;
+} catch (e) {
+  document.getElementById('todayDate').textContent = '';
+}
+
+function validList(a) { return Array.isArray(a) ? a.filter(function(n){ return NAMES.indexOf(n) >= 0; }) : []; }
+function loadLocal() { try { return validList(JSON.parse(localStorage.getItem(LOCAL_KEY) || '[]')); } catch (e) { return []; } }
+function saveLocal(arr) { try { localStorage.setItem(LOCAL_KEY, JSON.stringify(arr)); } catch (e) {} }
+
+function applyServerState(s) {
+  if (!s) return;
+  if (Array.isArray(s.nation)) done = validList(s.nation);
+}
+
+function render() {
+  document.getElementById('count').textContent = done.length + ' / ' + NAMES.length + ' done';
+  document.getElementById('bar').style.width = (done.length / NAMES.length * 100) + '%';
+  var box = document.getElementById('doneList');
+  if (done.length) {
+    box.innerHTML = done.map(function(n, i){ return '<div class="line">' + (i + 1) + '. Nation Prayer done by ' + n + '</div>'; }).join('');
+  } else {
+    box.innerHTML = '<div class="empty">இன்னும் யாரும் nation prayer done பண்ணல.</div>';
+  }
+  var wrap = document.getElementById('names');
+  wrap.innerHTML = '';
+  NAMES.forEach(function(n){
+    var b = document.createElement('button');
+    b.className = 'namebtn' + (done.indexOf(n) >= 0 ? ' done' : '');
+    b.textContent = (done.indexOf(n) >= 0 ? '✓ ' : '') + n;
+    b.onclick = function(){ toggleName(n); };
+    wrap.appendChild(b);
+  });
+  document.getElementById('offlineNote').hidden = apiOK;
+}
+
+function refreshFromServer() {
+  return fetch(API).then(function(r){ if (!r.ok) throw new Error('http ' + r.status); return r.json(); }).then(function(s){
+    apiOK = true;
+    applyServerState(s);
+    render();
+  }).catch(function(){
+    apiOK = false;
+    done = loadLocal();
+    render();
+  });
+}
+
+function localToggle(name) {
+  var i = done.indexOf(name);
+  if (i >= 0) done.splice(i, 1); else done.push(name);
+  saveLocal(done);
+}
+
+function toggleName(name) {
+  if (apiOK) {
+    fetch(API, { method: 'POST', headers: { 'Content-Type': 'application/json' }, body: JSON.stringify({ name: name, type: 'nation' }) })
+      .then(function(r){ if (!r.ok) throw new Error('http ' + r.status); return r.json(); })
+      .then(function(s){ applyServerState(s); render(); })
+      .catch(function(){ apiOK = false; localToggle(name); render(); });
+  } else {
+    localToggle(name);
+    render();
+  }
+}
+
+render();
+refreshFromServer();
+setInterval(refreshFromServer, 30000);
+
+// "Nation Prayer Done" option: tap it to reveal the done box with names.
+document.getElementById('doneOptBtn').onclick = function(){
+  document.getElementById('doneSection').hidden = false;
+  document.getElementById('doneOptBtn').hidden = true;
+  refreshFromServer();
+};
+
+// Close: go back to WhatsApp if the browser has history (live page in
+// Chrome); if still here after a moment, show the closed screen.
+function closePage() {
+  try { history.back(); } catch (e) {}
+  setTimeout(function(){
+    document.getElementById('closedOverlay').classList.add('show');
+    window.scrollTo(0, 0);
+  }, 600);
+}
+function goBack() {
+  try { history.back(); } catch (e) {}
+  // Fresh tab from WhatsApp has no history, so history.back() does
+  // nothing — fall back to opening WhatsApp itself.
+  setTimeout(function(){ window.location.href = 'https://wa.me/'; }, 800);
+}
+function reopenPage() {
+  document.getElementById('closedOverlay').classList.remove('show');
+}
+document.getElementById('closeBtn').onclick = closePage;
+document.getElementById('goBackBtn').onclick = goBack;
+document.getElementById('reopenBtn').onclick = reopenPage;
+</script>
+</body></html>
