@@ -50,6 +50,18 @@ footer { text-align: center; color: #888; font-size: 14px; margin-top: 20px; fon
 <div class="date" id="todayDate"></div>
 </header>
 
+<div id="doneSection" hidden>
+
+<div class="sectitle">🌍 Nation Prayer Done</div>
+<div class="count" id="count">0 / 23 done</div>
+<div class="bar"><div id="bar"></div></div>
+<div class="donebox">
+<h2>✓ Nation Prayer done by</h2>
+<div id="doneList"><div class="empty">இன்னும் யாரும் nation prayer done பண்ணல.</div></div>
+</div>
+<div class="names" id="names"></div>
+</div>
+
 <div class="sectitle">🙏 இந்த வார ஜெப குறிப்புகள்</div>
 <div class="pointsbox" id="pointsBox">
 <div class="point"><span class="num">1.</span> <span class="place">இந்தியா</span> — நாடாளுமன்றத்தில் முக்கிய முடிவுகள் எடுக்கப்படுகிற இந்த நாட்களில், தலைவர்களுக்கு ஞானமும் ஒற்றுமையும் கிடைக்க — ஜெபிப்போம்.</div>
@@ -62,17 +74,6 @@ footer { text-align: center; color: #888; font-size: 14px; margin-top: 20px; fon
 </div>
 
 <button class="doneopt" id="doneOptBtn">🌍 Nation Prayer Done</button>
-<div id="doneSection" hidden>
-
-<div class="sectitle">🌍 Nation Prayer Done</div>
-<div class="count" id="count">0 / 23 done</div>
-<div class="bar"><div id="bar"></div></div>
-<div class="donebox">
-<h2>✓ Nation Prayer done by</h2>
-<div id="doneList"><div class="empty">இன்னும் யாரும் nation prayer done பண்ணல.</div></div>
-</div>
-<div class="names" id="names"></div>
-</div>
 
 <div class="offline" id="offlineNote" hidden>Offline — taps show on this phone only. Internet வந்ததும் shared list வரும்.</div>
 <div class="note">Ekkala Thoni Ministries &bull; ஜெப வீரர்கள்</div>
@@ -168,11 +169,13 @@ render();
 refreshFromServer();
 setInterval(refreshFromServer, 30000);
 
-// "Nation Prayer Done" option: tap it to reveal the done box with names.
+// "Nation Prayer Done" option: tap it to reveal the name box above the
+// prayer points, and scroll up to it so it is visible at once.
 document.getElementById('doneOptBtn').onclick = function(){
   document.getElementById('doneSection').hidden = false;
   document.getElementById('doneOptBtn').hidden = true;
   refreshFromServer();
+  document.getElementById('doneSection').scrollIntoView();
 };
 
 // Close: go back to WhatsApp if the browser has history (live page in
@@ -185,10 +188,10 @@ function closePage() {
   }, 600);
 }
 function goBack() {
-  try { history.back(); } catch (e) {}
-  // Fresh tab from WhatsApp has no history, so history.back() does
-  // nothing — fall back to opening WhatsApp itself.
-  setTimeout(function(){ window.location.href = 'https://wa.me/'; }, 800);
+  // One tap, immediate: open WhatsApp itself. A wa.me link WITH a number
+  // is a real App Link that opens the app; bare wa.me/ only loads a
+  // webpage and needed several taps. No history.back() and no delay.
+  window.location.href = 'https://wa.me/15519986764';
 }
 function reopenPage() {
   document.getElementById('closedOverlay').classList.remove('show');
