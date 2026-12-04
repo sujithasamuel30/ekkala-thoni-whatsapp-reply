@@ -19,6 +19,7 @@ header .date { font-size: 15px; opacity: 0.95; }
 .pointsbox .point .place { color: #d40000; font-weight: 700; }
 .pointsbox .empty { font-size: 17px; color: #555; line-height: 1.6; }
 .doneopt { display: block; width: 100%; margin-top: 20px; padding: 16px; font-family: inherit; font-size: 20px; font-weight: 700; color: #fff; background: #2e7d32; border: 2px solid #2e7d32; border-radius: 12px; cursor: pointer; }
+.donehint { background: #fff8e1; border: 2px solid #d4af37; border-radius: 12px; padding: 14px 16px; margin-top: 20px; font-size: 19px; font-weight: 700; line-height: 1.6; text-align: center; }
 .count { text-align: center; font-size: 24px; font-weight: 700; margin: 10px 0 8px; }
 .bar { height: 14px; background: #e8e0c8; border-radius: 8px; overflow: hidden; }
 .bar > div { height: 100%; background: #b8860b; width: 0%; transition: width 0.3s; }
@@ -29,6 +30,12 @@ header .date { font-size: 15px; opacity: 0.95; }
 .names { display: grid; grid-template-columns: 1fr 1fr; gap: 10px; margin-top: 16px; }
 .namebtn { padding: 14px 8px; font-family: inherit; font-size: 18px; font-weight: 700; color: #111; background: #fff; border: 2px solid #d4af37; border-radius: 12px; cursor: pointer; }
 .namebtn.done { background: #c8e6c9; border-color: #4caf50; color: #2e7d32; }
+.typename { background: #fff8e1; border: 2px solid #d4af37; border-radius: 12px; padding: 14px; margin-top: 16px; }
+.typelabel { font-size: 17px; font-weight: 700; line-height: 1.5; margin-bottom: 10px; }
+.typerow { display: flex; gap: 10px; }
+.typename input { flex: 1; min-width: 0; font-family: inherit; font-size: 18px; padding: 12px; border: 2px solid #d4af37; border-radius: 10px; }
+.typename button { font-family: inherit; font-size: 18px; font-weight: 700; color: #fff; background: #2e7d32; border: 2px solid #2e7d32; border-radius: 10px; padding: 12px 20px; cursor: pointer; }
+.typeerr { color: #d40000; font-size: 15px; font-weight: 700; margin-top: 8px; }
 .toprow { display: flex; justify-content: flex-end; margin-bottom: 10px; }
 .closebtn { padding: 10px 18px; font-family: inherit; font-size: 16px; font-weight: 700; color: #333; background: #fff; border: 2px solid #999; border-radius: 999px; cursor: pointer; }
 .closed { position: fixed; inset: 0; background: #fdf8ec; display: none; align-items: center; justify-content: center; padding: 20px; z-index: 50; }
@@ -51,6 +58,11 @@ footer { text-align: center; color: #888; font-size: 14px; margin-top: 20px; fon
 </header>
 
 <div id="doneSection" hidden>
+<div class="typename">
+<div class="typelabel">உங்கள் பெயர் இங்கே உள்ள பாக்ஸில் எங்கேயும் இல்லை என்றால், இங்கே உங்களது பெயரை டைப் செய்து Done என்ற பட்டனை அழுத்தவும்.</div>
+<div class="typerow"><input id="nameInput" type="text" placeholder="உங்கள் பெயர்" autocomplete="off"><button id="nameDoneBtn" type="button">Done</button></div>
+<div class="typeerr" id="typeErr" hidden>முயற்சிக்கவும் — இணையம் இல்லை</div>
+</div>
 
 <div class="sectitle">🌍 Nation Prayer Done</div>
 <div class="count" id="count">0 / 23 done</div>
@@ -73,6 +85,7 @@ footer { text-align: center; color: #888; font-size: 14px; margin-top: 20px; fon
 <div class="point"><span class="num">7.</span> <span class="place">மேற்கு வங்காளம்</span> — வாக்காளர் பட்டியலில் அநேகருடைய பெயர்கள் நீக்கப்பட்டு மீண்டும் சேர்க்க காத்திருக்கிறார்கள். எல்லோருடைய பெயரும் சரியாக இருக்கவும் அமைதி நிலவவும் — ஜெபிப்போம்.</div>
 </div>
 
+<div class="donehint">நீங்கள் தேசத்திற்கான ஜெபக் குறிப்புகளுக்கு ஜெபித்த பிறகு, Nation Prayer Done என்று போட கீழே உள்ள பச்சை கலர் button-ஐ அழுத்தவும்.</div>
 <button class="doneopt" id="doneOptBtn">🌍 Nation Prayer Done</button>
 
 <div class="offline" id="offlineNote" hidden>Offline — taps show on this phone only. Internet வந்ததும் shared list வரும்.</div>
@@ -91,8 +104,10 @@ footer { text-align: center; color: #888; font-size: 14px; margin-top: 20px; fon
 
 <script>
 var API = 'https://ekkala-thoni-whatsapp-reply.onrender.com/api/prayer-done';
-var NAMES = ["மல்லிகா ஜெயசிங்","கிருபா முனுசாமி","ஹெப்சி மோசஸ்","ஜேனட் செல்வின்","சுஜிதா","அனிதா D","ரூபி","சுபா","மங்களம்","தியாக ஜோதி","கிருபாவதி","ஜூலி நெல்சன்","ஜெர்லின்","செல்வகுமாரி","ரஜூலா","ஜாய்தாசன்","வசந்தா","ஜோஸ்பின் அணி","ஹில்சியா","ரோஸ்மேரி பிரான்சிஸ்","சாந்தி சுரேஷ்","ஸ்ரீலதா","ஸ்டெல்லா எஸ்தர்"];
+var NAMES = ["மல்லிகா ஜெயசிங்","கிருபா முனுசாமி","ஹெப்சி மோசஸ்","ஜேனட் செல்வின்","சுஜிதா","அனிதா D","ரூபி","சுபா","மங்களம்","தியாக ஜோதி","கிருபாவதி","ஜூலி நெல்சன்","ஜெர்லின்","செல்வகுமாரி","ரஜூலா","ஜாய்தாசன்","வசந்தா","ஜோஸ்பின் அணி","ஹில்சியா","ரோஸ்மேரி பிரான்சிஸ்","சாந்தி சுரேஷ்","ஸ்ரீலதா",, "ஸ்டெல்லா கனகராஜ்", "ஜாய் திலகம்", "ஹெலன்", "கஸ்தூரி", "டோரா", "அணி", "சுமதி"];
 var done = [];
+var TYPE = 'nation';
+var extraNames = [];
 var apiOK = false;
 var LOCAL_KEY = 'prayer-done-local-nation';
 
@@ -105,18 +120,40 @@ try {
   document.getElementById('todayDate').textContent = '';
 }
 
-function validList(a) { return Array.isArray(a) ? a.filter(function(n){ return NAMES.indexOf(n) >= 0; }) : []; }
+function allNames() {
+  var out = NAMES.slice();
+  var seen = {};
+  NAMES.forEach(function(n){ seen[n.trim().toLowerCase()] = true; });
+  extraNames.forEach(function(n){
+    var k = (n || '').trim().toLowerCase();
+    if (n && !seen[k]) { seen[k] = true; out.push(n); }
+  });
+  return out;
+}
+function validList(a) {
+  var lower = {};
+  allNames().forEach(function(n){ lower[n.trim().toLowerCase()] = n; });
+  if (!Array.isArray(a)) return [];
+  var out = [];
+  a.forEach(function(n){
+    var canon = lower[(n || '').trim().toLowerCase()];
+    if (canon && out.indexOf(canon) < 0) out.push(canon);
+  });
+  return out;
+}
 function loadLocal() { try { return validList(JSON.parse(localStorage.getItem(LOCAL_KEY) || '[]')); } catch (e) { return []; } }
 function saveLocal(arr) { try { localStorage.setItem(LOCAL_KEY, JSON.stringify(arr)); } catch (e) {} }
 
 function applyServerState(s) {
   if (!s) return;
+  if (Array.isArray(s.names)) extraNames = s.names.filter(function(n){ return typeof n === 'string' && n.trim(); });
   if (Array.isArray(s.nation)) done = validList(s.nation);
 }
 
 function render() {
-  document.getElementById('count').textContent = done.length + ' / ' + NAMES.length + ' done';
-  document.getElementById('bar').style.width = (done.length / NAMES.length * 100) + '%';
+  var all = allNames();
+  document.getElementById('count').textContent = done.length + ' / ' + all.length + ' done';
+  document.getElementById('bar').style.width = (all.length ? done.length / all.length * 100 : 0) + '%';
   var box = document.getElementById('doneList');
   if (done.length) {
     box.innerHTML = done.map(function(n, i){ return '<div class="line">' + (i + 1) + '. Nation Prayer done by ' + n + '</div>'; }).join('');
@@ -125,7 +162,7 @@ function render() {
   }
   var wrap = document.getElementById('names');
   wrap.innerHTML = '';
-  NAMES.forEach(function(n){
+  all.forEach(function(n){
     var b = document.createElement('button');
     b.className = 'namebtn' + (done.indexOf(n) >= 0 ? ' done' : '');
     b.textContent = (done.indexOf(n) >= 0 ? '✓ ' : '') + n;
@@ -155,7 +192,7 @@ function localToggle(name) {
 
 function toggleName(name) {
   if (apiOK) {
-    fetch(API, { method: 'POST', headers: { 'Content-Type': 'application/json' }, body: JSON.stringify({ name: name, type: 'nation' }) })
+    fetch(API, { method: 'POST', headers: { 'Content-Type': 'application/json' }, body: JSON.stringify({ name: name, type: TYPE }) })
       .then(function(r){ if (!r.ok) throw new Error('http ' + r.status); return r.json(); })
       .then(function(s){ applyServerState(s); render(); })
       .catch(function(){ apiOK = false; localToggle(name); render(); });
@@ -164,6 +201,25 @@ function toggleName(name) {
     render();
   }
 }
+
+// "Type your name" (Sujitha, 2026-12-04): member whose name is not in the
+// box types it here and presses Done. The server adds it to the permanent
+// custom-names list (stays an option on both pages, every day) and marks
+// it done for today, at the TOP of the done list. If the POST fails, show
+// the error and do NOT add the name.
+function submitTypedName() {
+  var input = document.getElementById('nameInput');
+  var name = (input.value || '').trim();
+  if (!name) return;
+  var err = document.getElementById('typeErr');
+  err.hidden = true;
+  fetch(API, { method: 'POST', headers: { 'Content-Type': 'application/json' }, body: JSON.stringify({ name: name, type: TYPE, typed: true }) })
+    .then(function(r){ if (!r.ok) throw new Error('http ' + r.status); return r.json(); })
+    .then(function(s){ applyServerState(s); input.value = ''; render(); document.querySelector('.donebox').scrollIntoView(); })
+    .catch(function(){ err.hidden = false; });
+}
+document.getElementById('nameDoneBtn').onclick = submitTypedName;
+document.getElementById('nameInput').addEventListener('keydown', function(e){ if (e.key === 'Enter') submitTypedName(); });
 
 render();
 refreshFromServer();
