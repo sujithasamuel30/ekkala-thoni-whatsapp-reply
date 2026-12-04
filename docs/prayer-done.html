@@ -1,0 +1,139 @@
+<!DOCTYPE html>
+<html lang="ta"><head><meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>Prayer Done - Ekkala Thoni Ministries</title>
+<link rel="preconnect" href="https://fonts.googleapis.com">
+<link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+<link href="https://fonts.googleapis.com/css2?family=Noto+Sans+Tamil:wght@400;700&display=swap" rel="stylesheet">
+<style>
+* { box-sizing: border-box; }
+body { font-family: 'Noto Sans Tamil', sans-serif; margin: 0; background: #fdf8ec; color: #111; }
+.wrap { max-width: 640px; margin: 0 auto; padding: 16px 12px 40px; }
+header { text-align: center; background: #7a5c00; color: #fff; border-radius: 14px; padding: 16px 10px 14px; }
+header h1 { font-size: 26px; margin: 0 0 4px; }
+header .date { font-size: 15px; opacity: 0.95; }
+.count { text-align: center; font-size: 24px; font-weight: 700; margin: 16px 0 8px; }
+.bar { height: 14px; background: #e8e0c8; border-radius: 8px; overflow: hidden; }
+.bar > div { height: 100%; background: #b8860b; width: 0%; transition: width 0.3s; }
+.donebox { background: #e8f5e9; border: 2px solid #4caf50; border-radius: 12px; padding: 12px 14px; margin-top: 16px; }
+.donebox h2 { font-size: 18px; color: #2e7d32; margin: 0 0 8px; }
+.donebox .line { font-size: 19px; font-weight: 700; color: #2e7d32; line-height: 1.6; }
+.donebox .empty { font-size: 16px; color: #555; }
+.names { display: grid; grid-template-columns: 1fr 1fr; gap: 10px; margin-top: 16px; }
+.namebtn { padding: 14px 8px; font-family: inherit; font-size: 18px; font-weight: 700; color: #111; background: #fff; border: 2px solid #d4af37; border-radius: 12px; cursor: pointer; }
+.namebtn.done { background: #c8e6c9; border-color: #4caf50; color: #2e7d32; }
+.clearbtn { display: block; width: 100%; margin-top: 18px; padding: 12px; font-family: inherit; font-size: 16px; font-weight: 700; color: #666; background: #fff; border: 2px solid #ccc; border-radius: 10px; cursor: pointer; }
+.note { text-align: center; color: #888; font-size: 13px; margin-top: 16px; }
+.offline { text-align: center; color: #b26a00; font-size: 14px; margin-top: 10px; }
+footer { text-align: center; color: #888; font-size: 14px; margin-top: 20px; font-style: italic; }
+</style></head><body>
+<div class="wrap">
+<header>
+<h1>🙏 Prayer Done</h1>
+<div class="date" id="todayDate"></div>
+</header>
+
+<div class="count" id="countText">0 / 20 done</div>
+<div class="bar"><div id="barFill"></div></div>
+
+<div class="donebox">
+<h2>✓ Prayer done by</h2>
+<div id="doneList"><div class="empty">இன்னும் யாரும் prayer done பண்ணல.</div></div>
+</div>
+
+<div class="names" id="names"></div>
+
+<button class="clearbtn" id="clearBtn">Clear all</button>
+<div class="offline" id="offlineNote" hidden>Offline — taps show on this phone only. Internet வந்ததும் shared list வரும்.</div>
+<div class="note">Ekkala Thoni Ministries &bull; ஜெப வீரர்கள்</div>
+<footer>ஜெபம் செய்த பிறகு உங்கள் பெயரை touch செய்யுங்கள்.</footer>
+</div>
+
+<script>
+var API = 'https://ekkala-thoni-whatsapp-reply.onrender.com/api/prayer-done';
+var NAMES = ["மல்லிகா ஜெயசிங்","கிருபா முனுசாமி","ஹெப்சி மோசஸ்","ஜேனட் செல்வின்","சுஜிதா","அனிதா D","ரூபி","சுபா","மங்களம்","தியாக ஜோதி","கிருபாவதி","ஜூலி நெல்சன்","ஜெர்லின்","செல்வகுமாரி","ரஜூலா","ஜாய்தாசன்","வசந்தா","ஜோஸ்பின் அணி","ஹில்சியா","ரோஸ்மேரி பிரான்சிஸ்"];
+var done = [];
+var apiOK = false;
+var LOCAL_KEY = 'prayer-done-local';
+
+// India date for the header.
+try {
+  var weekday = new Intl.DateTimeFormat('ta-IN', { timeZone: 'Asia/Kolkata', weekday: 'long' }).format(new Date());
+  var dstr = new Intl.DateTimeFormat('en-GB', { timeZone: 'Asia/Kolkata', day: '2-digit', month: '2-digit', year: 'numeric' }).format(new Date()).replace(/\//g, '-');
+  document.getElementById('todayDate').textContent = weekday + ' ' + dstr;
+} catch (e) {
+  document.getElementById('todayDate').textContent = '';
+}
+
+function loadLocal() {
+  try { var a = JSON.parse(localStorage.getItem(LOCAL_KEY) || '[]'); return Array.isArray(a) ? a.filter(function(n){ return NAMES.indexOf(n) >= 0; }) : []; } catch (e) { return []; }
+}
+function saveLocal() { try { localStorage.setItem(LOCAL_KEY, JSON.stringify(done)); } catch (e) {} }
+
+function render() {
+  document.getElementById('countText').textContent = done.length + ' / ' + NAMES.length + ' done';
+  document.getElementById('barFill').style.width = (done.length / NAMES.length * 100) + '%';
+  var list = document.getElementById('doneList');
+  if (done.length) {
+    list.innerHTML = done.map(function(n){ return '<div class="line">✓ Prayer done by ' + n + '</div>'; }).join('');
+  } else {
+    list.innerHTML = '<div class="empty">இன்னும் யாரும் prayer done பண்ணல.</div>';
+  }
+  var wrap = document.getElementById('names');
+  wrap.innerHTML = '';
+  NAMES.forEach(function(n){
+    var b = document.createElement('button');
+    b.className = 'namebtn' + (done.indexOf(n) >= 0 ? ' done' : '');
+    b.textContent = (done.indexOf(n) >= 0 ? '✓ ' : '') + n;
+    b.onclick = function(){ toggleName(n); };
+    wrap.appendChild(b);
+  });
+  document.getElementById('offlineNote').hidden = apiOK;
+}
+
+function refreshFromServer() {
+  return fetch(API).then(function(r){ if (!r.ok) throw new Error('http ' + r.status); return r.json(); }).then(function(s){
+    apiOK = true;
+    if (s && Array.isArray(s.done)) { done = s.done.filter(function(n){ return NAMES.indexOf(n) >= 0; }); }
+    render();
+  }).catch(function(){
+    apiOK = false;
+    done = loadLocal();
+    render();
+  });
+}
+
+function toggleName(name) {
+  if (apiOK) {
+    fetch(API, { method: 'POST', headers: { 'Content-Type': 'application/json' }, body: JSON.stringify({ name: name }) })
+      .then(function(r){ if (!r.ok) throw new Error('http ' + r.status); return r.json(); })
+      .then(function(s){ if (s && Array.isArray(s.done)) { done = s.done.filter(function(n){ return NAMES.indexOf(n) >= 0; }); } render(); })
+      .catch(function(){ apiOK = false; var i = done.indexOf(name); if (i >= 0) done.splice(i, 1); else done.push(name); saveLocal(); render(); });
+  } else {
+    var i = done.indexOf(name);
+    if (i >= 0) done.splice(i, 1); else done.push(name);
+    saveLocal();
+    render();
+  }
+}
+
+document.getElementById('clearBtn').onclick = function(){
+  if (!done.length) return;
+  if (!confirm('Clear all? எல்லா prayer done-ம் clear ஆகும்.')) return;
+  if (apiOK) {
+    fetch(API, { method: 'POST', headers: { 'Content-Type': 'application/json' }, body: JSON.stringify({ clear: true }) })
+      .then(function(r){ if (!r.ok) throw new Error('http ' + r.status); return r.json(); })
+      .then(function(s){ done = (s && Array.isArray(s.done)) ? s.done : []; render(); })
+      .catch(function(){ apiOK = false; done = []; saveLocal(); render(); });
+  } else {
+    done = [];
+    saveLocal();
+    render();
+  }
+};
+
+render();
+refreshFromServer();
+setInterval(refreshFromServer, 30000);
+</script>
+</body></html>
