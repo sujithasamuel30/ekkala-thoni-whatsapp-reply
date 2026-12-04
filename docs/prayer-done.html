@@ -12,7 +12,8 @@ body { font-family: 'Noto Sans Tamil', sans-serif; margin: 0; background: #fdf8e
 header { text-align: center; background: #7a5c00; color: #fff; border-radius: 14px; padding: 16px 10px 14px; }
 header h1 { font-size: 26px; margin: 0 0 4px; }
 header .date { font-size: 15px; opacity: 0.95; }
-.count { text-align: center; font-size: 24px; font-weight: 700; margin: 16px 0 8px; }
+.sectitle { text-align: center; font-size: 22px; font-weight: 700; margin: 24px 0 4px; }
+.count { text-align: center; font-size: 24px; font-weight: 700; margin: 10px 0 8px; }
 .bar { height: 14px; background: #e8e0c8; border-radius: 8px; overflow: hidden; }
 .bar > div { height: 100%; background: #b8860b; width: 0%; transition: width 0.3s; }
 .donebox { background: #e8f5e9; border: 2px solid #4caf50; border-radius: 12px; padding: 12px 14px; margin-top: 16px; }
@@ -33,17 +34,30 @@ footer { text-align: center; color: #888; font-size: 14px; margin-top: 20px; fon
 <div class="date" id="todayDate"></div>
 </header>
 
-<div class="count" id="countText">0 / 20 done</div>
-<div class="bar"><div id="barFill"></div></div>
-
+<section id="prayerSection">
+<div class="sectitle">🙏 Chain Prayer</div>
+<div class="count" id="countPrayer">0 / 20 done</div>
+<div class="bar"><div id="barPrayer"></div></div>
 <div class="donebox">
-<h2>✓ Prayer done by</h2>
-<div id="doneList"><div class="empty">இன்னும் யாரும் prayer done பண்ணல.</div></div>
+<h2>✓ Chain Prayer done by</h2>
+<div id="doneListPrayer"><div class="empty">இன்னும் யாரும் chain prayer done பண்ணல.</div></div>
 </div>
+<div class="names" id="namesPrayer"></div>
+<button class="clearbtn" id="clearPrayer">Clear all</button>
+</section>
 
-<div class="names" id="names"></div>
+<section id="nationSection" hidden>
+<div class="sectitle">🌍 Nation Prayer Done</div>
+<div class="count" id="countNation">0 / 20 done</div>
+<div class="bar"><div id="barNation"></div></div>
+<div class="donebox">
+<h2>✓ Nation Prayer done by</h2>
+<div id="doneListNation"><div class="empty">இன்னும் யாரும் nation prayer done பண்ணல.</div></div>
+</div>
+<div class="names" id="namesNation"></div>
+<button class="clearbtn" id="clearNation">Clear all</button>
+</section>
 
-<button class="clearbtn" id="clearBtn">Clear all</button>
 <div class="offline" id="offlineNote" hidden>Offline — taps show on this phone only. Internet வந்ததும் shared list வரும்.</div>
 <div class="note">Ekkala Thoni Ministries &bull; ஜெப வீரர்கள்</div>
 <footer>ஜெபம் செய்த பிறகு உங்கள் பெயரை touch செய்யுங்கள்.</footer>
@@ -52,85 +66,113 @@ footer { text-align: center; color: #888; font-size: 14px; margin-top: 20px; fon
 <script>
 var API = 'https://ekkala-thoni-whatsapp-reply.onrender.com/api/prayer-done';
 var NAMES = ["மல்லிகா ஜெயசிங்","கிருபா முனுசாமி","ஹெப்சி மோசஸ்","ஜேனட் செல்வின்","சுஜிதா","அனிதா D","ரூபி","சுபா","மங்களம்","தியாக ஜோதி","கிருபாவதி","ஜூலி நெல்சன்","ஜெர்லின்","செல்வகுமாரி","ரஜூலா","ஜாய்தாசன்","வசந்தா","ஜோஸ்பின் அணி","ஹில்சியா","ரோஸ்மேரி பிரான்சிஸ்"];
-var done = [];
+var done = { prayer: [], nation: [] };
 var apiOK = false;
-var LOCAL_KEY = 'prayer-done-local';
+var LOCAL_PRAYER = 'prayer-done-local';
+var LOCAL_NATION = 'prayer-done-local-nation';
 
-// India date for the header.
+// India date for the header, and Monday check (Nation Prayer is Monday only).
+var isMonday = false;
 try {
+  var weekdayShort = new Intl.DateTimeFormat('en-US', { timeZone: 'Asia/Kolkata', weekday: 'short' }).format(new Date());
+  isMonday = (weekdayShort === 'Mon');
   var weekday = new Intl.DateTimeFormat('ta-IN', { timeZone: 'Asia/Kolkata', weekday: 'long' }).format(new Date());
   var dstr = new Intl.DateTimeFormat('en-GB', { timeZone: 'Asia/Kolkata', day: '2-digit', month: '2-digit', year: 'numeric' }).format(new Date()).replace(/\//g, '-');
   document.getElementById('todayDate').textContent = weekday + ' ' + dstr;
 } catch (e) {
   document.getElementById('todayDate').textContent = '';
 }
+document.getElementById('nationSection').hidden = !isMonday;
 
-function loadLocal() {
-  try { var a = JSON.parse(localStorage.getItem(LOCAL_KEY) || '[]'); return Array.isArray(a) ? a.filter(function(n){ return NAMES.indexOf(n) >= 0; }) : []; } catch (e) { return []; }
+function validList(a) { return Array.isArray(a) ? a.filter(function(n){ return NAMES.indexOf(n) >= 0; }) : []; }
+function loadLocal(key) { try { return validList(JSON.parse(localStorage.getItem(key) || '[]')); } catch (e) { return []; } }
+function saveLocal(key, arr) { try { localStorage.setItem(key, JSON.stringify(arr)); } catch (e) {} }
+function localKey(type) { return type === 'prayer' ? LOCAL_PRAYER : LOCAL_NATION; }
+
+function applyServerState(s) {
+  if (!s) return;
+  if (Array.isArray(s.prayer)) done.prayer = validList(s.prayer);
+  else if (Array.isArray(s.done)) done.prayer = validList(s.done); // old single-list shape
+  if (Array.isArray(s.nation)) done.nation = validList(s.nation);
 }
-function saveLocal() { try { localStorage.setItem(LOCAL_KEY, JSON.stringify(done)); } catch (e) {} }
 
-function render() {
-  document.getElementById('countText').textContent = done.length + ' / ' + NAMES.length + ' done';
-  document.getElementById('barFill').style.width = (done.length / NAMES.length * 100) + '%';
-  var list = document.getElementById('doneList');
-  if (done.length) {
-    list.innerHTML = done.map(function(n){ return '<div class="line">✓ Prayer done by ' + n + '</div>'; }).join('');
+function renderSection(type, label) {
+  var list = done[type];
+  var cap = type === 'prayer' ? 'Prayer' : 'Nation';
+  document.getElementById('count' + cap).textContent = list.length + ' / ' + NAMES.length + ' done';
+  document.getElementById('bar' + cap).style.width = (list.length / NAMES.length * 100) + '%';
+  var box = document.getElementById('doneList' + cap);
+  if (list.length) {
+    box.innerHTML = list.map(function(n){ return '<div class="line">✓ ' + label + ' done by ' + n + '</div>'; }).join('');
   } else {
-    list.innerHTML = '<div class="empty">இன்னும் யாரும் prayer done பண்ணல.</div>';
+    box.innerHTML = '<div class="empty">இன்னும் யாரும் ' + label.toLowerCase() + ' done பண்ணல.</div>';
   }
-  var wrap = document.getElementById('names');
+  var wrap = document.getElementById('names' + cap);
   wrap.innerHTML = '';
   NAMES.forEach(function(n){
     var b = document.createElement('button');
-    b.className = 'namebtn' + (done.indexOf(n) >= 0 ? ' done' : '');
-    b.textContent = (done.indexOf(n) >= 0 ? '✓ ' : '') + n;
-    b.onclick = function(){ toggleName(n); };
+    b.className = 'namebtn' + (list.indexOf(n) >= 0 ? ' done' : '');
+    b.textContent = (list.indexOf(n) >= 0 ? '✓ ' : '') + n;
+    b.onclick = function(){ toggleName(n, type); };
     wrap.appendChild(b);
   });
+}
+
+function render() {
+  renderSection('prayer', 'Chain Prayer');
+  if (isMonday) renderSection('nation', 'Nation Prayer');
   document.getElementById('offlineNote').hidden = apiOK;
 }
 
 function refreshFromServer() {
   return fetch(API).then(function(r){ if (!r.ok) throw new Error('http ' + r.status); return r.json(); }).then(function(s){
     apiOK = true;
-    if (s && Array.isArray(s.done)) { done = s.done.filter(function(n){ return NAMES.indexOf(n) >= 0; }); }
+    applyServerState(s);
     render();
   }).catch(function(){
     apiOK = false;
-    done = loadLocal();
+    done.prayer = loadLocal(LOCAL_PRAYER);
+    done.nation = loadLocal(LOCAL_NATION);
     render();
   });
 }
 
-function toggleName(name) {
+function localToggle(name, type) {
+  var list = done[type];
+  var i = list.indexOf(name);
+  if (i >= 0) list.splice(i, 1); else list.push(name);
+  saveLocal(localKey(type), list);
+}
+
+function toggleName(name, type) {
   if (apiOK) {
-    fetch(API, { method: 'POST', headers: { 'Content-Type': 'application/json' }, body: JSON.stringify({ name: name }) })
+    fetch(API, { method: 'POST', headers: { 'Content-Type': 'application/json' }, body: JSON.stringify({ name: name, type: type }) })
       .then(function(r){ if (!r.ok) throw new Error('http ' + r.status); return r.json(); })
-      .then(function(s){ if (s && Array.isArray(s.done)) { done = s.done.filter(function(n){ return NAMES.indexOf(n) >= 0; }); } render(); })
-      .catch(function(){ apiOK = false; var i = done.indexOf(name); if (i >= 0) done.splice(i, 1); else done.push(name); saveLocal(); render(); });
+      .then(function(s){ applyServerState(s); render(); })
+      .catch(function(){ apiOK = false; localToggle(name, type); render(); });
   } else {
-    var i = done.indexOf(name);
-    if (i >= 0) done.splice(i, 1); else done.push(name);
-    saveLocal();
+    localToggle(name, type);
     render();
   }
 }
 
-document.getElementById('clearBtn').onclick = function(){
-  if (!done.length) return;
-  if (!confirm('Clear all? எல்லா prayer done-ம் clear ஆகும்.')) return;
+function clearList(type, label) {
+  if (!done[type].length) return;
+  if (!confirm('Clear all? எல்லா ' + label.toLowerCase() + ' done-ம் clear ஆகும்.')) return;
   if (apiOK) {
-    fetch(API, { method: 'POST', headers: { 'Content-Type': 'application/json' }, body: JSON.stringify({ clear: true }) })
+    fetch(API, { method: 'POST', headers: { 'Content-Type': 'application/json' }, body: JSON.stringify({ clear: true, type: type }) })
       .then(function(r){ if (!r.ok) throw new Error('http ' + r.status); return r.json(); })
-      .then(function(s){ done = (s && Array.isArray(s.done)) ? s.done : []; render(); })
-      .catch(function(){ apiOK = false; done = []; saveLocal(); render(); });
+      .then(function(s){ applyServerState(s); render(); })
+      .catch(function(){ apiOK = false; done[type] = []; saveLocal(localKey(type), []); render(); });
   } else {
-    done = [];
-    saveLocal();
+    done[type] = [];
+    saveLocal(localKey(type), []);
     render();
   }
-};
+}
+
+document.getElementById('clearPrayer').onclick = function(){ clearList('prayer', 'Chain Prayer'); };
+document.getElementById('clearNation').onclick = function(){ clearList('nation', 'Nation Prayer'); };
 
 render();
 refreshFromServer();
