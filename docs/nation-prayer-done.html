@@ -160,6 +160,9 @@ function closePage() {
 }
 function goBack() {
   try { history.back(); } catch (e) {}
+  // Fresh tab from WhatsApp has no history, so history.back() does
+  // nothing — fall back to opening WhatsApp itself.
+  setTimeout(function(){ window.location.href = 'https://wa.me/'; }, 800);
 }
 function reopenPage() {
   document.getElementById('closedOverlay').classList.remove('show');
