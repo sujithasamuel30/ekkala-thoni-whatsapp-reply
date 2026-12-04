@@ -24,103 +24,93 @@ header .date { font-size: 15px; opacity: 0.95; }
 .namebtn { padding: 14px 8px; font-family: inherit; font-size: 18px; font-weight: 700; color: #111; background: #fff; border: 2px solid #d4af37; border-radius: 12px; cursor: pointer; }
 .namebtn.done { background: #c8e6c9; border-color: #4caf50; color: #2e7d32; }
 .clearbtn { display: block; width: 100%; margin-top: 18px; padding: 12px; font-family: inherit; font-size: 16px; font-weight: 700; color: #666; background: #fff; border: 2px solid #ccc; border-radius: 10px; cursor: pointer; }
+.toprow { display: flex; justify-content: flex-end; margin-bottom: 10px; }
+.closebtn { padding: 10px 18px; font-family: inherit; font-size: 16px; font-weight: 700; color: #333; background: #fff; border: 2px solid #999; border-radius: 999px; cursor: pointer; }
+.closed { position: fixed; inset: 0; background: #fdf8ec; display: none; align-items: center; justify-content: center; padding: 20px; z-index: 50; }
+.closed.show { display: flex; }
+.closed .card { background: #fff; border-radius: 16px; padding: 28px 22px; max-width: 480px; text-align: center; box-shadow: 0 4px 24px rgba(0,0,0,0.12); }
+.closed .tick { width: 72px; height: 72px; border-radius: 50%; background: #2e7d32; color: #fff; font-size: 40px; line-height: 72px; margin: 0 auto 16px; }
+.closed h2 { font-size: 24px; margin: 0 0 10px; }
+.closed p { font-size: 17px; line-height: 1.6; color: #333; margin: 8px 0; }
+.closed .reopen { margin-top: 18px; padding: 12px 20px; font-family: inherit; font-size: 17px; font-weight: 700; color: #333; background: #fff; border: 2px solid #999; border-radius: 999px; cursor: pointer; }
 .note { text-align: center; color: #888; font-size: 13px; margin-top: 16px; }
 .offline { text-align: center; color: #b26a00; font-size: 14px; margin-top: 10px; }
 footer { text-align: center; color: #888; font-size: 14px; margin-top: 20px; font-style: italic; }
 </style></head><body>
 <div class="wrap">
+<div class="toprow"><button class="closebtn" id="closeBtn">✕ Close</button></div>
 <header>
 <h1>🙏 Prayer Done</h1>
 <div class="date" id="todayDate"></div>
 </header>
 
-<section id="prayerSection">
-<div class="sectitle">🙏 Chain Prayer</div>
-<div class="count" id="countPrayer">0 / 20 done</div>
-<div class="bar"><div id="barPrayer"></div></div>
+<div class="sectitle">🙏 Chain Prayer Done</div>
+<div class="count" id="count">0 / 20 done</div>
+<div class="bar"><div id="bar"></div></div>
 <div class="donebox">
 <h2>✓ Chain Prayer done by</h2>
-<div id="doneListPrayer"><div class="empty">இன்னும் யாரும் chain prayer done பண்ணல.</div></div>
+<div id="doneList"><div class="empty">இன்னும் யாரும் chain prayer done பண்ணல.</div></div>
 </div>
-<div class="names" id="namesPrayer"></div>
-<button class="clearbtn" id="clearPrayer">Clear all</button>
-</section>
-
-<section id="nationSection" hidden>
-<div class="sectitle">🌍 Nation Prayer Done</div>
-<div class="count" id="countNation">0 / 20 done</div>
-<div class="bar"><div id="barNation"></div></div>
-<div class="donebox">
-<h2>✓ Nation Prayer done by</h2>
-<div id="doneListNation"><div class="empty">இன்னும் யாரும் nation prayer done பண்ணல.</div></div>
-</div>
-<div class="names" id="namesNation"></div>
-<button class="clearbtn" id="clearNation">Clear all</button>
-</section>
+<div class="names" id="names"></div>
+<button class="clearbtn" id="clearBtn">Clear all</button>
 
 <div class="offline" id="offlineNote" hidden>Offline — taps show on this phone only. Internet வந்ததும் shared list வரும்.</div>
 <div class="note">Ekkala Thoni Ministries &bull; ஜெப வீரர்கள்</div>
 <footer>ஜெபம் செய்த பிறகு உங்கள் பெயரை touch செய்யுங்கள்.</footer>
 </div>
 
+<div class="closed" id="closedOverlay"><div class="card">
+<div class="tick">✓</div>
+<h2>முடிந்தது — Page Closed</h2>
+<p>இந்த page close ஆகிவிட்டது. WhatsApp group-க்கு திரும்ப, மேலே இடது பக்கம் உள்ள ← arrow-ஐ touch பண்ணுங்கள்.</p>
+<p>Tap the ← arrow at the top-left of the screen to go back to your WhatsApp group.</p>
+<button class="reopen" id="reopenBtn">Page-ஐ மீண்டும் திறக்க</button>
+</div></div>
+
 <script>
 var API = 'https://ekkala-thoni-whatsapp-reply.onrender.com/api/prayer-done';
 var NAMES = ["மல்லிகா ஜெயசிங்","கிருபா முனுசாமி","ஹெப்சி மோசஸ்","ஜேனட் செல்வின்","சுஜிதா","அனிதா D","ரூபி","சுபா","மங்களம்","தியாக ஜோதி","கிருபாவதி","ஜூலி நெல்சன்","ஜெர்லின்","செல்வகுமாரி","ரஜூலா","ஜாய்தாசன்","வசந்தா","ஜோஸ்பின் அணி","ஹில்சியா","ரோஸ்மேரி பிரான்சிஸ்"];
-var done = { prayer: [], nation: [] };
+var done = [];
 var apiOK = false;
-var LOCAL_PRAYER = 'prayer-done-local';
-var LOCAL_NATION = 'prayer-done-local-nation';
+var LOCAL_KEY = 'prayer-done-local';
 
-// India date for the header, and Monday check (Nation Prayer is Monday only).
-var isMonday = false;
+// India date for the header.
 try {
-  var weekdayShort = new Intl.DateTimeFormat('en-US', { timeZone: 'Asia/Kolkata', weekday: 'short' }).format(new Date());
-  isMonday = (weekdayShort === 'Mon');
   var weekday = new Intl.DateTimeFormat('ta-IN', { timeZone: 'Asia/Kolkata', weekday: 'long' }).format(new Date());
   var dstr = new Intl.DateTimeFormat('en-GB', { timeZone: 'Asia/Kolkata', day: '2-digit', month: '2-digit', year: 'numeric' }).format(new Date()).replace(/\//g, '-');
   document.getElementById('todayDate').textContent = weekday + ' ' + dstr;
 } catch (e) {
   document.getElementById('todayDate').textContent = '';
 }
-document.getElementById('nationSection').hidden = !isMonday;
 
 function validList(a) { return Array.isArray(a) ? a.filter(function(n){ return NAMES.indexOf(n) >= 0; }) : []; }
-function loadLocal(key) { try { return validList(JSON.parse(localStorage.getItem(key) || '[]')); } catch (e) { return []; } }
-function saveLocal(key, arr) { try { localStorage.setItem(key, JSON.stringify(arr)); } catch (e) {} }
-function localKey(type) { return type === 'prayer' ? LOCAL_PRAYER : LOCAL_NATION; }
+function loadLocal() { try { return validList(JSON.parse(localStorage.getItem(LOCAL_KEY) || '[]')); } catch (e) { return []; } }
+function saveLocal(arr) { try { localStorage.setItem(LOCAL_KEY, JSON.stringify(arr)); } catch (e) {} }
 
 function applyServerState(s) {
   if (!s) return;
-  if (Array.isArray(s.prayer)) done.prayer = validList(s.prayer);
-  else if (Array.isArray(s.done)) done.prayer = validList(s.done); // old single-list shape
-  if (Array.isArray(s.nation)) done.nation = validList(s.nation);
-}
-
-function renderSection(type, label) {
-  var list = done[type];
-  var cap = type === 'prayer' ? 'Prayer' : 'Nation';
-  document.getElementById('count' + cap).textContent = list.length + ' / ' + NAMES.length + ' done';
-  document.getElementById('bar' + cap).style.width = (list.length / NAMES.length * 100) + '%';
-  var box = document.getElementById('doneList' + cap);
-  if (list.length) {
-    box.innerHTML = list.map(function(n){ return '<div class="line">✓ ' + label + ' done by ' + n + '</div>'; }).join('');
-  } else {
-    box.innerHTML = '<div class="empty">இன்னும் யாரும் ' + label.toLowerCase() + ' done பண்ணல.</div>';
-  }
-  var wrap = document.getElementById('names' + cap);
-  wrap.innerHTML = '';
-  NAMES.forEach(function(n){
-    var b = document.createElement('button');
-    b.className = 'namebtn' + (list.indexOf(n) >= 0 ? ' done' : '');
-    b.textContent = (list.indexOf(n) >= 0 ? '✓ ' : '') + n;
-    b.onclick = function(){ toggleName(n, type); };
-    wrap.appendChild(b);
-  });
+  if (Array.isArray(s.prayer)) done = validList(s.prayer);
+  else if (Array.isArray(s.done)) done = validList(s.done); // old single-list shape
 }
 
 function render() {
-  renderSection('prayer', 'Chain Prayer');
-  if (isMonday) renderSection('nation', 'Nation Prayer');
+  document.getElementById('count').textContent = done.length + ' / ' + NAMES.length + ' done';
+  document.getElementById('bar').style.width = (done.length / NAMES.length * 100) + '%';
+  var box = document.getElementById('doneList');
+  if (done.length) {
+    box.innerHTML = done.map(function(n, i){ return '<div class="line">' + (i + 1) + '. Chain Prayer done by ' + n + '</div>'; }).join('');
+  } else {
+    box.innerHTML = '<div class="empty">இன்னும் யாரும் chain prayer done பண்ணல.</div>';
+  }
+  var wrap = document.getElementById('names');
+  wrap.innerHTML = '';
+  NAMES.forEach(function(n){
+    var b = document.createElement('button');
+    b.className = 'namebtn' + (done.indexOf(n) >= 0 ? ' done' : '');
+    b.textContent = (done.indexOf(n) >= 0 ? '✓ ' : '') + n;
+    b.onclick = function(){ toggleName(n); };
+    wrap.appendChild(b);
+  });
   document.getElementById('offlineNote').hidden = apiOK;
 }
 
@@ -131,51 +121,58 @@ function refreshFromServer() {
     render();
   }).catch(function(){
     apiOK = false;
-    done.prayer = loadLocal(LOCAL_PRAYER);
-    done.nation = loadLocal(LOCAL_NATION);
+    done = loadLocal();
     render();
   });
 }
 
-function localToggle(name, type) {
-  var list = done[type];
-  var i = list.indexOf(name);
-  if (i >= 0) list.splice(i, 1); else list.push(name);
-  saveLocal(localKey(type), list);
+function localToggle(name) {
+  var i = done.indexOf(name);
+  if (i >= 0) done.splice(i, 1); else done.push(name);
+  saveLocal(done);
 }
 
-function toggleName(name, type) {
+function toggleName(name) {
   if (apiOK) {
-    fetch(API, { method: 'POST', headers: { 'Content-Type': 'application/json' }, body: JSON.stringify({ name: name, type: type }) })
+    fetch(API, { method: 'POST', headers: { 'Content-Type': 'application/json' }, body: JSON.stringify({ name: name, type: 'prayer' }) })
       .then(function(r){ if (!r.ok) throw new Error('http ' + r.status); return r.json(); })
       .then(function(s){ applyServerState(s); render(); })
-      .catch(function(){ apiOK = false; localToggle(name, type); render(); });
+      .catch(function(){ apiOK = false; localToggle(name); render(); });
   } else {
-    localToggle(name, type);
+    localToggle(name);
     render();
   }
 }
 
-function clearList(type, label) {
-  if (!done[type].length) return;
-  if (!confirm('Clear all? எல்லா ' + label.toLowerCase() + ' done-ம் clear ஆகும்.')) return;
+document.getElementById('clearBtn').onclick = function(){
+  if (!done.length) return;
+  if (!confirm('Clear all? எல்லா chain prayer done-ம் clear ஆகும்.')) return;
   if (apiOK) {
-    fetch(API, { method: 'POST', headers: { 'Content-Type': 'application/json' }, body: JSON.stringify({ clear: true, type: type }) })
+    fetch(API, { method: 'POST', headers: { 'Content-Type': 'application/json' }, body: JSON.stringify({ clear: true, type: 'prayer' }) })
       .then(function(r){ if (!r.ok) throw new Error('http ' + r.status); return r.json(); })
       .then(function(s){ applyServerState(s); render(); })
-      .catch(function(){ apiOK = false; done[type] = []; saveLocal(localKey(type), []); render(); });
+      .catch(function(){ apiOK = false; done = []; saveLocal(done); render(); });
   } else {
-    done[type] = [];
-    saveLocal(localKey(type), []);
+    done = [];
+    saveLocal(done);
     render();
   }
-}
-
-document.getElementById('clearPrayer').onclick = function(){ clearList('prayer', 'Chain Prayer'); };
-document.getElementById('clearNation').onclick = function(){ clearList('nation', 'Nation Prayer'); };
+};
 
 render();
 refreshFromServer();
 setInterval(refreshFromServer, 30000);
+
+// Close only shows the closed screen — a page opened from a link cannot
+// close its own window, so no window.close()/history.back() here.
+function closePage() {
+  document.getElementById('closedOverlay').classList.add('show');
+  window.scrollTo(0, 0);
+}
+function reopenPage() {
+  document.getElementById('closedOverlay').classList.remove('show');
+}
+document.getElementById('closeBtn').onclick = closePage;
+document.getElementById('reopenBtn').onclick = reopenPage;
 </script>
 </body></html>
