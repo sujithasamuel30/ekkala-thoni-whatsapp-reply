@@ -102,7 +102,7 @@ const REPLIES_FILE = path.join(__dirname, 'pending-replies.json');
 // filesystem is ephemeral, so a container restart also resets the day's
 // lists — acceptable, since the lists are per-day anyway.
 const PRAYER_DONE_FILE = path.join(__dirname, 'prayer-done.json');
-const PRAYER_DONE_NAMES = ['Sis. மல்லிகா ஜெயசிங்', 'Sis. கிருபா முனுசாமி', 'Sis. ஹெப்சி மோசஸ்', 'Sis. ஜேனட் செல்வின்', 'Sis. சுஜிதா', 'Sis. அனிதா D', 'Sis. ரூபி', 'Sis. சுபா', 'Sis. மங்களம்', 'Sis. தியாக ஜோதி', 'Sis. கிருபாவதி', 'Sis. ஜூலி நெல்சன்', 'Sis. ஜெர்லின்', 'Sis. செல்வகுமாரி', 'Sis. ரஜூலா', 'Sis. ஜாய்தாசன்', 'Sis. வசந்தா', 'Sis. ஜோஸ்பின் அணி', 'Sis. ஹில்சியா', 'Sis. ரோஸ்மேரி பிரான்சிஸ்', 'Sis. சாந்தி சுரேஷ்', 'Sis. ஸ்ரீலதா', 'Sis. ஸ்டெல்லா எஸ்தர்', 'Sis. ஸ்டெல்லா கனகராஜ்', 'Sis. ஜாய் திலகம்', 'Sis. ஹெலன்', 'Sis. கஸ்தூரி', 'Sis. டோரா', 'Sis. அணி', 'Sis. சுமதி'];
+const PRAYER_DONE_NAMES = ['Sis. மல்லிகா ஜெயசிங்', 'Sis. கிருபா முனுசாமி', 'Sis. ஹெப்சி மோசஸ்', 'Sis. ஜேனட் செல்வின்', 'Sis. சுஜிதா', 'Sis. அனிதா D', 'Sis. ரூபி', 'Sis. சுபா', 'Sis. மங்களம்', 'Sis. தியாக ஜோதி', 'Sis. கிருபாவதி', 'Sis. ஜூலி நெல்சன்', 'Sis. ஜெர்லின்', 'Sis. செல்வகுமாரி', 'Sis. ரஜூலா', 'Sis. ஜாய்தாசன்', 'Sis. வசந்தா', 'Sis. ஜோஸ்பின் அணி', 'Sis. ஹில்சியா', 'Sis. ரோஸ்மேரி பிரான்சிஸ்', 'Sis. சாந்தி சுரேஷ்', 'Sis. ஸ்ரீலதா', 'Sis. ஸ்டெல்லா எஸ்தர்', 'Sis. கஸ்தூரி'];
 const MAX_CUSTOM_NAMES = 200;
 const MAX_NAME_LEN = 60;
 function normName(n) { return String(n || '').trim().replace(/\s+/g, ' ').replace(/^sis\.\s*/i, '').toLowerCase(); }
@@ -1107,12 +1107,14 @@ const server = http.createServer((req, res) => {
   // GET /api/voice-prayer-points — list, newest first
   //   { points: [{ id, prayerDay, receivedAt, size, ext, url }] }.
   // GET /api/voice-prayer-points/<id> — streams one audio file.
+  // DELETE /api/voice-prayer-points/<id> — removes the audio file and
+  // its metadata entry (Sujitha's listen page). Returns { ok: true, id }.
   // CORS is open (*) because the pages are hosted on GitHub Pages.
   // Audio files live in voice-points/ on the container — ephemeral
   // on Render, same as the daily done lists (see the note above).
   if (url.pathname === '/api/voice-prayer-points' || url.pathname.startsWith('/api/voice-prayer-points/')) {
     res.setHeader('Access-Control-Allow-Origin', '*');
-    res.setHeader('Access-Control-Allow-Methods', 'GET, POST, OPTIONS');
+    res.setHeader('Access-Control-Allow-Methods', 'GET, POST, DELETE, OPTIONS');
     res.setHeader('Access-Control-Allow-Headers', 'Content-Type');
     if (req.method === 'OPTIONS') { res.writeHead(204); res.end(); return; }
     if (req.method === 'GET' && url.pathname === '/api/voice-prayer-points') {
@@ -1131,6 +1133,21 @@ const server = http.createServer((req, res) => {
       if (!fs.existsSync(file)) { res.writeHead(404, { 'Content-Type': 'text/plain' }); res.end('audio missing'); return; }
       res.writeHead(200, { 'Content-Type': voiceMime(entry.ext), 'Content-Length': fs.statSync(file).size });
       fs.createReadStream(file).pipe(res);
+      return;
+    }
+    if (req.method === 'DELETE') {
+      const id = url.pathname.split('/').pop();
+      if (!/^[A-Za-z0-9_-]+$/.test(id || '')) { res.writeHead(400, { 'Content-Type': 'text/plain' }); res.end('bad id'); return; }
+      const list = loadVoicePoints();
+      const idx = list.findIndex((p) => p.id === id);
+      if (idx < 0) { res.writeHead(404, { 'Content-Type': 'text/plain' }); res.end('not found'); return; }
+      const entry = list[idx];
+      list.splice(idx, 1);
+      saveVoicePoints(list);
+      try { fs.unlinkSync(path.join(VOICE_POINTS_DIR, entry.file)); } catch { /* already gone */ }
+      log({ event: 'voice_prayer_point_deleted', id });
+      res.writeHead(200, { 'Content-Type': 'application/json' });
+      res.end(JSON.stringify({ ok: true, id }));
       return;
     }
     if (req.method === 'POST' && url.pathname === '/api/voice-prayer-points') {
