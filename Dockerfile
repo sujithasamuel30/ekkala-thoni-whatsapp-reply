@@ -31,7 +31,7 @@ RUN python3 -m venv /app/venv \
 # too — the server reads them at runtime for the screenshot/full
 # exclusions (Sumathi). They were missing from this COPY before, so the
 # exclusion silently never fired on Render (empty set on missing file).
-COPY server.js classify.js transcribe.py excluded.json excluded-full.json prayer-done.json ./
+COPY server.js classify.js transcribe.py excluded.json excluded-full.json prayer-done.json voice-points.json ./
 COPY templates ./templates
 
 # The Whisper model (tiny, ~75 MB) is NOT baked in: it downloads once from
