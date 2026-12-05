@@ -104,7 +104,8 @@ footer { text-align: center; color: #888; font-size: 14px; margin-top: 20px; fon
 
 <script>
 var API = 'https://ekkala-thoni-whatsapp-reply.onrender.com/api/prayer-done';
-var NAMES = ["மல்லிகா ஜெயசிங்","கிருபா முனுசாமி","ஹெப்சி மோசஸ்","ஜேனட் செல்வின்","சுஜிதா","அனிதா D","ரூபி","சுபா","மங்களம்","தியாக ஜோதி","கிருபாவதி","ஜூலி நெல்சன்","ஜெர்லின்","செல்வகுமாரி","ரஜூலா","ஜாய்தாசன்","வசந்தா","ஜோஸ்பின் அணி","ஹில்சியா","ரோஸ்மேரி பிரான்சிஸ்","சாந்தி சுரேஷ்","ஸ்ரீலதா",, "ஸ்டெல்லா கனகராஜ்", "ஜாய் திலகம்", "ஹெலன்", "கஸ்தூரி", "டோரா", "அணி", "சுமதி"];
+var NAMES = ["Sis. மல்லிகா ஜெயசிங்", "Sis. கிருபா முனுசாமி", "Sis. ஹெப்சி மோசஸ்", "Sis. ஜேனட் செல்வின்", "Sis. சுஜிதா", "Sis. அனிதா D", "Sis. ரூபி", "Sis. சுபா", "Sis. மங்களம்", "Sis. தியாக ஜோதி", "Sis. கிருபாவதி", "Sis. ஜூலி நெல்சன்", "Sis. ஜெர்லின்", "Sis. செல்வகுமாரி", "Sis. ரஜூலா", "Sis. ஜாய்தாசன்", "Sis. வசந்தா", "Sis. ஜோஸ்பின் அணி", "Sis. ஹில்சியா", "Sis. ரோஸ்மேரி பிரான்சிஸ்", "Sis. சாந்தி சுரேஷ்", "Sis. ஸ்ரீலதா", "Sis. ஸ்டெல்லா எஸ்தர்", "Sis. ஸ்டெல்லா கனகராஜ்", "Sis. ஜாய் திலகம்", "Sis. ஹெலன்", "Sis. கஸ்தூரி", "Sis. டோரா", "Sis. அணி", "Sis. சுமதி"];
+function normN(n){ return String(n || '').trim().replace(/\s+/g, ' ').replace(/^sis\.\s*/i, '').toLowerCase(); }
 var done = [];
 var TYPE = 'nation';
 var extraNames = [];
@@ -123,20 +124,20 @@ try {
 function allNames() {
   var out = NAMES.slice();
   var seen = {};
-  NAMES.forEach(function(n){ seen[n.trim().toLowerCase()] = true; });
+  NAMES.forEach(function(n){ seen[normN(n)] = true; });
   extraNames.forEach(function(n){
-    var k = (n || '').trim().toLowerCase();
+    var k = normN(n);
     if (n && !seen[k]) { seen[k] = true; out.push(n); }
   });
   return out;
 }
 function validList(a) {
   var lower = {};
-  allNames().forEach(function(n){ lower[n.trim().toLowerCase()] = n; });
+  allNames().forEach(function(n){ lower[normN(n)] = n; });
   if (!Array.isArray(a)) return [];
   var out = [];
   a.forEach(function(n){
-    var canon = lower[(n || '').trim().toLowerCase()];
+    var canon = lower[normN(n)];
     if (canon && out.indexOf(canon) < 0) out.push(canon);
   });
   return out;
