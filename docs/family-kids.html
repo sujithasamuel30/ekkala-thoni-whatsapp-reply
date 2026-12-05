@@ -62,7 +62,7 @@ tr.used td.nm{color:#555}
 <tr class="batch2"><td><input type="checkbox" class="tick" data-pair="ரோஸ்மேரி பிரான்ஸிஸ் / சாம்"  ></td><td class="nm">ரோஸ்மேரி பிரான்ஸிஸ்</td><td class="nm">சாம்</td><td><span class="pill batch2">Batch 2</span></td></tr>
 <tr class="used"><td><input type="checkbox" class="tick" data-pair="செல்வி கோரேஸ் / ஜெர்வின்" checked ></td><td class="nm">செல்வி கோரேஸ்</td><td class="nm">ஜெர்வின்</td><td><span class="pill used">Used</span></td></tr>
 <tr class="used"><td><input type="checkbox" class="tick" data-pair="ஸ்வீட்லின் / ஜெஸ்லின்" checked ></td><td class="nm">ஸ்வீட்லின்</td><td class="nm">ஜெஸ்லின்</td><td><span class="pill used">Used • Batch 2</span></td></tr>
-<tr class="batch2"><td><input type="checkbox" class="tick" data-pair="சோபியா ஷைனி / ஜியா ஏன்ஜலின்"  ></td><td class="nm">சோபியா ஷைனி</td><td class="nm">ஜியா ஏன்ஜலின்</td><td><span class="pill batch2">Batch 2</span></td></tr>
+<tr class="used"><td><input type="checkbox" class="tick" data-pair="சோபியா ஷைனி / ஜியா ஏன்ஜலின்" checked ></td><td class="nm">சோபியா ஷைனி</td><td class="nm">ஜியா ஏன்ஜலின்</td><td><span class="pill used">Used • Batch 2</span></td></tr>
 <tr class="batch2"><td><input type="checkbox" class="tick" data-pair="சாந்தி சுரேஷ்பாபு / சாமூவேல்"  ></td><td class="nm">சாந்தி சுரேஷ்பாபு</td><td class="nm">சாமூவேல்</td><td><span class="pill batch2">Batch 2</span></td></tr>
 <tr class="batch2"><td><input type="checkbox" class="tick" data-pair="சத்யவாணி / ஜோனாஸ்"  ></td><td class="nm">சத்யவாணி</td><td class="nm">ஜோனாஸ்</td><td><span class="pill batch2">Batch 2</span></td></tr>
 <tr class="batch2"><td><input type="checkbox" class="tick" data-pair="செல்வமணி / ஜெர்சன் ஜோசுவா"  ></td><td class="nm">செல்வமணி</td><td class="nm">ஜெர்சன் ஜோசுவா</td><td><span class="pill batch2">Batch 2</span></td></tr>
@@ -81,7 +81,7 @@ tr.used td.nm{color:#555}
 <p class="foot">Ekkala Thoni Ministries • Family &amp; Kids rota</p>
 </div>
 <script>
-const KEY="etm-family-kids-ticks-v1";
+const KEY="etm-family-kids-ticks-v5";
 const boxes=[...document.querySelectorAll(".tick")];
 const counter=document.getElementById("counter");
 function save(){localStorage.setItem(KEY,JSON.stringify(boxes.map(b=>b.checked)))}
