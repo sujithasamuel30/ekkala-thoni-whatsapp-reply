@@ -59,7 +59,7 @@ function fmtReceived(iso) {
 // removes the item from the list.
 function deletePoint(id, itemEl, btn) {
   btn.disabled = true;
-  btn.textContent = 'நீக்குகிறது…';
+  btn.textContent = 'Deleting…';
   fetch(API + '/' + id, { method: 'DELETE' }).then(function(r){ if (!r.ok) throw new Error('http ' + r.status); return r.json(); }).then(function(){
     itemEl.remove();
     var note = document.getElementById('delNote');
@@ -70,7 +70,7 @@ function deletePoint(id, itemEl, btn) {
     }
   }).catch(function(){
     btn.disabled = false;
-    btn.textContent = '🗑️ நீக்கு';
+    btn.textContent = '🗑️ delete';
     var note = document.getElementById('delNote');
     note.textContent = 'நீக்க முடியவில்லை — முயற்சிக்கவும்.';
     note.className = 'delnote err';
@@ -100,7 +100,7 @@ function load() {
       var del = document.createElement('button');
       del.type = 'button';
       del.className = 'delbtn';
-      del.textContent = '🗑️ நீக்கு';
+      del.textContent = '🗑️ delete';
       del.onclick = function(){ deletePoint(p.id, div, del); };
       div.appendChild(del);
       box.appendChild(div);
