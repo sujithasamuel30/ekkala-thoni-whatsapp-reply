@@ -90,6 +90,10 @@ const REPLIES_FILE = path.join(__dirname, 'pending-replies.json');
 //    fixed 23 (Sujitha, 2026-12-04). Shared between both lists, and they
 //    NEVER clear — a typed name stays a tappable option on every page,
 //    every day, while only the daily done lists clear at 6:30 AM IST.
+//  - "week": this week's Chain Prayer lists, {prayer-day date: [names]}
+//    (Sujitha, 2026-12-05). Powers the Mon–Fri "perfect" list on
+//    prayer-done.html: only members who tapped every day Monday..today.
+//    Pruned to the current week on load; Saturday/Sunday never count.
 // The GitHub Pages prayer-done.html page reads them (GET /api/prayer-done)
 // and toggles names (POST {name, type}) so every member's phone sees the
 // same lists. Stored keyed by prayer-day date (YYYY-MM-DD, day starts
@@ -140,6 +144,64 @@ function prayerDayStr(d) {
   const t = new Date((d || new Date()).getTime() + 5.5 * 3600000 - 6.5 * 3600000);
   return t.toISOString().slice(0, 10);
 }
+
+// ---- Monday–Friday "perfect" list (Sujitha, 2026-12-05) ----
+// A box on the Chain Prayer Done page shows the members who tapped
+// Chain Prayer Done on EVERY day from Monday through today (India
+// prayer day). Strict: miss even one day and the name does not appear.
+// Saturday/Sunday are NOT part of it and do not change the list; the
+// week resets on Monday. The daily lists still clear at 6:30 AM IST
+// exactly as before — the weekly record below only remembers each
+// day's Chain Prayer list so the intersection can be computed.
+function weekdayOf(dateStr) { // 0=Sun .. 6=Sat, for a YYYY-MM-DD date
+  return new Date(dateStr + 'T12:00:00Z').getUTCDay();
+}
+function addDays(dateStr, n) {
+  const d = new Date(dateStr + 'T12:00:00Z');
+  d.setUTCDate(d.getUTCDate() + n);
+  return d.toISOString().slice(0, 10);
+}
+function mondayOfWeek(dateStr) {
+  return addDays(dateStr, -((weekdayOf(dateStr) + 6) % 7));
+}
+// Intersection of the Chain Prayer lists for Monday..today (or
+// Monday..Friday on Sat/Sun). `week` is {date: [canonical names]}.
+// A missing day counts as an empty list (nobody prayed that day, so
+// nobody has prayed every day through today). Order follows the
+// Monday list (tap order), which is stable all week.
+function computePerfect(week, today) {
+  const monday = mondayOfWeek(today);
+  const friday = addDays(monday, 4);
+  const through = today <= friday ? today : friday;
+  const days = [];
+  for (let d = monday; d <= through; d = addDays(d, 1)) days.push(d);
+  let list = null;
+  for (const d of days) {
+    const names = Array.isArray(week[d]) ? week[d] : [];
+    if (list === null) list = names.slice();
+    else {
+      const set = new Set(names.map(normName));
+      list = list.filter((n) => set.has(normName(n)));
+    }
+  }
+  return { list: list || [], days: days.length, from: monday, through };
+}
+// Public API shape: the stored state plus the computed Mon–Fri perfect
+// list (Chain Prayer only). The raw `week` record stays server-side so
+// the response stays small.
+function publicState(state) {
+  const perfect = computePerfect(state.week || {}, state.date);
+  return {
+    date: state.date,
+    prayer: state.prayer,
+    nation: state.nation,
+    names: state.names,
+    perfect: perfect.list,
+    perfectDays: perfect.days,
+    perfectFrom: perfect.from,
+    perfectThrough: perfect.through,
+  };
+}
 function loadPrayerDone() {
   const today = prayerDayStr();
   let stored = null;
@@ -155,19 +217,65 @@ function loadPrayerDone() {
     }
     return out;
   };
+  // Weekly record for the Mon–Fri perfect list: {prayer-day date:
+  // [that day's Chain Prayer names]}. Pruned to this week (Monday..
+  // today) so last week's names never leak into this week's list.
+  // A day with no taps simply has no entry (counts as empty).
+  const monday = mondayOfWeek(today);
+  const week = {};
+  const rawWeek = stored && stored.week && typeof stored.week === 'object' ? stored.week : {};
+  for (const d of Object.keys(rawWeek)) {
+    if (d >= monday && d <= today) week[d] = cleanList(rawWeek[d]);
+  }
   if (stored && stored.date === today) {
     // New shape: {date, prayer: [], nation: [], names: []}. Old shape
     // {date, done: []} (single list) migrates into the Chain Prayer list.
     const prayer = Array.isArray(stored.prayer) ? stored.prayer
       : Array.isArray(stored.done) ? stored.done : [];
     const nation = Array.isArray(stored.nation) ? stored.nation : [];
-    return { date: today, prayer: cleanList(prayer), nation: cleanList(nation), names };
+    const state = { date: today, prayer: cleanList(prayer), nation: cleanList(nation), names, week };
+    state.week[today] = state.prayer.slice(); // keep today in sync
+    return state;
   }
-  return { date: today, prayer: [], nation: [], names };
+  return { date: today, prayer: [], nation: [], names, week };
 }
 function savePrayerDone(state) {
   try { fs.writeFileSync(PRAYER_DONE_FILE, JSON.stringify(state, null, 2)); }
   catch (e) { log({ event: 'prayer_done_save_error', error: String(e).slice(0, 200) }); }
+}
+
+// ---- Voice prayer points (Sujitha, 2026-12-05) ----
+// Members send a NEW prayer point as a voice message from the Chain
+// Prayer Done page (heading "புதிய ஜெப குறிப்புகளை தெரிவிக்க").
+// The audio is stored AS-IS — no transcription, no text conversion —
+// and Sujitha listens to it on the listen page
+// (voice-prayer-points.html). Metadata lives in voice-points.json,
+// audio files in voice-points/<id>.<ext>.
+// NOTE: Render's free-tier filesystem is ephemeral — a container
+// restart wipes the audio files and the list, just like the daily
+// done lists. Voice points are short-lived by design (they show on
+// the page for 2 days), so this is acceptable.
+const VOICE_POINTS_DIR = path.join(__dirname, 'voice-points');
+const VOICE_POINTS_FILE = path.join(__dirname, 'voice-points.json');
+const MAX_VOICE_BYTES = 10 * 1024 * 1024; // 10 MB
+const MAX_VOICE_ENTRIES = 200;
+function voiceExt(mime) {
+  const m = String(mime || '').toLowerCase();
+  if (m.includes('ogg')) return 'ogg';
+  if (m.includes('mp4') || m.includes('m4a')) return 'm4a';
+  if (m.includes('mpeg') || m.includes('mp3')) return 'mp3';
+  if (m.includes('wav')) return 'wav';
+  return 'webm';
+}
+function voiceMime(ext) {
+  return { webm: 'audio/webm', ogg: 'audio/ogg', m4a: 'audio/mp4', mp3: 'audio/mpeg', wav: 'audio/wav' }[ext] || 'audio/webm';
+}
+function loadVoicePoints() {
+  try { const a = JSON.parse(fs.readFileSync(VOICE_POINTS_FILE, 'utf8')); return Array.isArray(a) ? a : []; } catch { return []; }
+}
+function saveVoicePoints(list) {
+  try { fs.writeFileSync(VOICE_POINTS_FILE, JSON.stringify(list, null, 2)); }
+  catch (e) { log({ event: 'voice_points_save_error', error: String(e).slice(0, 200) }); }
 }
 const DRY_RUN = process.env.DRY_RUN === '1' || !PHONE_NUMBER_ID || !ACCESS_TOKEN;
 // Reply delay: the auto-reply goes out this long AFTER the member messages,
@@ -878,7 +986,7 @@ const server = http.createServer((req, res) => {
       },
       verifyTokenSet: VERIFY_TOKEN !== 'ekkala-thoni-verify',
       credentialsPresent: Boolean(PHONE_NUMBER_ID && ACCESS_TOKEN),
-      prayerDone: loadPrayerDone(),
+      prayerDone: publicState(loadPrayerDone()),
     }));
     return;
   }
@@ -891,6 +999,14 @@ const server = http.createServer((req, res) => {
   // list (shared by both pages, never cleared) and then toggled done.
   // POST {name, type, typed:true} (typed in the input, not a name-button
   // tap) puts a newly-done name at the TOP of the done list.
+  // POST {name, type, join:true} (the "Join" box, Sujitha 2026-12-05)
+  // adds a new member's name to the permanent custom list WITHOUT
+  // marking it done for today; a name already in the list comes back
+  // as already:true and is not duplicated.
+  // POST {name, type, join:true} ("Join" box for new members, Sujitha
+  // 2026-12-05) adds the name to the permanent custom list WITHOUT
+  // marking it done for today; response adds {joined: "added"|"exists",
+  // joinedName}. A name already in the list is never duplicated.
   // POST {clear:true} empties the day's list(s) (add type to clear one
   // list only); clearing never removes custom names.
   // CORS is open (*) because the page is hosted on GitHub Pages
@@ -902,7 +1018,7 @@ const server = http.createServer((req, res) => {
     if (req.method === 'OPTIONS') { res.writeHead(204); res.end(); return; }
     if (req.method === 'GET') {
       res.writeHead(200, { 'Content-Type': 'application/json' });
-      res.end(JSON.stringify(loadPrayerDone()));
+      res.end(JSON.stringify(publicState(loadPrayerDone())));
       return;
     }
     if (req.method === 'POST') {
@@ -915,12 +1031,33 @@ const server = http.createServer((req, res) => {
         const type = payload.type === 'nation' ? 'nation' : 'prayer';
         if (payload.clear === true) {
           if (payload.type === 'prayer' || payload.type === 'nation') state[type] = [];
-          else state = { date: prayerDayStr(), prayer: [], nation: [], names: state.names || [] };
+          else state = { date: prayerDayStr(), prayer: [], nation: [], names: state.names || [], week: state.week || {} };
         } else if (typeof payload.name === 'string') {
           const raw = cleanName(payload.name);
           if (!raw || raw.length > MAX_NAME_LEN) {
             res.writeHead(400, { 'Content-Type': 'application/json' });
             res.end(JSON.stringify({ error: 'name required' }));
+            return;
+          }
+          // Join-only (Sujitha, 2026-12-05): a new member joining the
+          // group types their name and taps Join. Add it to the
+          // permanent custom list (stays a tappable option) WITHOUT
+          // marking it done for today — joining is not praying. A name
+          // already in the list is reported back, not duplicated.
+          if (payload.join === true) {
+            let name = canonicalName(raw, state.names);
+            if (name) {
+              res.writeHead(200, { 'Content-Type': 'application/json' });
+              res.end(JSON.stringify({ ...publicState(state), joined: false, already: true, name }));
+              return;
+            }
+            name = withSis(raw);
+            state.names.push(name);
+            if (state.names.length > MAX_CUSTOM_NAMES) state.names = state.names.slice(0, MAX_CUSTOM_NAMES);
+            savePrayerDone(state);
+            log({ event: 'prayer_join', date: state.date, name, names: state.names.length });
+            res.writeHead(200, { 'Content-Type': 'application/json' });
+            res.end(JSON.stringify({ ...publicState(state), joined: true, name }));
             return;
           }
           // Known name (fixed 23 or custom) → toggle with its stored
@@ -945,10 +1082,94 @@ const server = http.createServer((req, res) => {
           res.end(JSON.stringify({ error: 'name or clear required' }));
           return;
         }
+        // Keep this week's record in sync: today's Chain Prayer list is
+        // today's entry, so the Mon–Fri perfect list stays correct.
+        // (A nation-only toggle leaves the prayer list unchanged, so
+        // this is a no-op for it.)
+        state.week = state.week || {};
+        state.week[state.date] = state.prayer.slice();
         savePrayerDone(state);
         log({ event: 'prayer_done', date: state.date, prayer: state.prayer.length, nation: state.nation.length, names: state.names.length });
         res.writeHead(200, { 'Content-Type': 'application/json' });
-        res.end(JSON.stringify(state));
+        res.end(JSON.stringify(publicState(state)));
+      });
+      return;
+    }
+    res.writeHead(405, { 'Content-Type': 'application/json' });
+    res.end(JSON.stringify({ error: 'method not allowed' }));
+    return;
+  }
+
+  // Voice prayer points (Sujitha, 2026-12-05): members send a NEW
+  // prayer point as a voice message from the Chain Prayer Done page.
+  // POST /api/voice-prayer-points — raw audio body (any audio/*
+  // content type), saved as-is; returns { ok: true, id }.
+  // GET /api/voice-prayer-points — list, newest first
+  //   { points: [{ id, prayerDay, receivedAt, size, ext, url }] }.
+  // GET /api/voice-prayer-points/<id> — streams one audio file.
+  // CORS is open (*) because the pages are hosted on GitHub Pages.
+  // Audio files live in voice-points/ on the container — ephemeral
+  // on Render, same as the daily done lists (see the note above).
+  if (url.pathname === '/api/voice-prayer-points' || url.pathname.startsWith('/api/voice-prayer-points/')) {
+    res.setHeader('Access-Control-Allow-Origin', '*');
+    res.setHeader('Access-Control-Allow-Methods', 'GET, POST, OPTIONS');
+    res.setHeader('Access-Control-Allow-Headers', 'Content-Type');
+    if (req.method === 'OPTIONS') { res.writeHead(204); res.end(); return; }
+    if (req.method === 'GET' && url.pathname === '/api/voice-prayer-points') {
+      const list = loadVoicePoints().slice()
+        .sort((a, b) => String(b.receivedAt || '').localeCompare(String(a.receivedAt || '')));
+      res.writeHead(200, { 'Content-Type': 'application/json' });
+      res.end(JSON.stringify({ points: list.map((p) => ({ id: p.id, prayerDay: p.prayerDay, receivedAt: p.receivedAt, size: p.size, ext: p.ext, url: '/api/voice-prayer-points/' + p.id })) }));
+      return;
+    }
+    if (req.method === 'GET') {
+      const id = url.pathname.split('/').pop();
+      if (!/^[A-Za-z0-9_-]+$/.test(id || '')) { res.writeHead(400, { 'Content-Type': 'text/plain' }); res.end('bad id'); return; }
+      const entry = loadVoicePoints().find((p) => p.id === id);
+      if (!entry) { res.writeHead(404, { 'Content-Type': 'text/plain' }); res.end('not found'); return; }
+      const file = path.join(VOICE_POINTS_DIR, entry.file);
+      if (!fs.existsSync(file)) { res.writeHead(404, { 'Content-Type': 'text/plain' }); res.end('audio missing'); return; }
+      res.writeHead(200, { 'Content-Type': voiceMime(entry.ext), 'Content-Length': fs.statSync(file).size });
+      fs.createReadStream(file).pipe(res);
+      return;
+    }
+    if (req.method === 'POST' && url.pathname === '/api/voice-prayer-points') {
+      const chunks = [];
+      let size = 0;
+      let tooBig = false;
+      req.on('data', (chunk) => {
+        if (tooBig) return;
+        size += chunk.length;
+        if (size > MAX_VOICE_BYTES) {
+          tooBig = true;
+          res.writeHead(413, { 'Content-Type': 'application/json' });
+          res.end(JSON.stringify({ error: 'audio too large' }));
+          req.destroy();
+        } else chunks.push(chunk);
+      });
+      req.on('end', () => {
+        if (tooBig) return;
+        const buf = Buffer.concat(chunks);
+        if (!buf.length) {
+          res.writeHead(400, { 'Content-Type': 'application/json' });
+          res.end(JSON.stringify({ error: 'empty audio' }));
+          return;
+        }
+        const ext = voiceExt(req.headers['content-type'] || 'audio/webm');
+        const id = Date.now().toString(36) + '-' + Math.random().toString(36).slice(2, 8);
+        fs.mkdirSync(VOICE_POINTS_DIR, { recursive: true });
+        const file = id + '.' + ext;
+        fs.writeFileSync(path.join(VOICE_POINTS_DIR, file), buf);
+        const list = loadVoicePoints();
+        list.push({ id, file, ext, size: buf.length, prayerDay: prayerDayStr(), receivedAt: new Date().toISOString() });
+        while (list.length > MAX_VOICE_ENTRIES) {
+          const old = list.shift();
+          try { fs.unlinkSync(path.join(VOICE_POINTS_DIR, old.file)); } catch { /* already gone */ }
+        }
+        saveVoicePoints(list);
+        log({ event: 'voice_prayer_point', id, prayerDay: prayerDayStr(), size: buf.length, ext });
+        res.writeHead(200, { 'Content-Type': 'application/json' });
+        res.end(JSON.stringify({ ok: true, id }));
       });
       return;
     }
@@ -979,4 +1200,4 @@ processDueReplies().catch((e) => log({ event: 'queue_startup_error', error: Stri
 
 // Exported for local tests (test-ocr.js) — the server still starts
 // normally when run directly.
-module.exports = { looksLikePaymentReceipt };
+module.exports = { looksLikePaymentReceipt, _test: { computePerfect, mondayOfWeek, weekdayOf, addDays, prayerDayStr } };
