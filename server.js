@@ -102,7 +102,7 @@ const REPLIES_FILE = path.join(__dirname, 'pending-replies.json');
 // filesystem is ephemeral, so a container restart also resets the day's
 // lists — acceptable, since the lists are per-day anyway.
 const PRAYER_DONE_FILE = path.join(__dirname, 'prayer-done.json');
-const PRAYER_DONE_NAMES = ['Sis. மல்லிகா ஜெயசிங்', 'Sis. கிருபா முனுசாமி', 'Sis. ஹெப்சி மோசஸ்', 'Sis. ஜேனட் செல்வின்', 'Sis. சுஜிதா', 'Sis. அனிதா D', 'Sis. ரூபி', 'Sis. சுபா', 'Sis. மங்களம்', 'Sis. தியாக ஜோதி', 'Sis. கிருபாவதி', 'Sis. ஜூலி நெல்சன்', 'Sis. ஜெர்லின்', 'Sis. செல்வகுமாரி', 'Sis. ரஜூலா', 'Sis. ஜாய்தாசன்', 'Sis. வசந்தா', 'Sis. ஜோஸ்பின் அணி', 'Sis. ஹில்சியா', 'Sis. ரோஸ்மேரி பிரான்சிஸ்', 'Sis. சாந்தி சுரேஷ்', 'Sis. ஸ்ரீலதா', 'Sis. ஸ்டெல்லா எஸ்தர்', 'Sis. கஸ்தூரி'];
+const PRAYER_DONE_NAMES = ['Sis. மல்லிகா ஜெயசிங்', 'Sis. கிருபா முனுசாமி', 'Sis. ஹெப்சி மோசஸ்', 'Sis. ஜேனட் செல்வின்', 'Sis. சுஜிதா', 'Sis. அனிதா D', 'Sis. ரூபி', 'Sis. சுபா', 'Sis. மங்களம்', 'Sis. தியாக ஜோதி', 'Sis. கிருபாவதி', 'Sis. ஜூலி நெல்சன்', 'Sis. ஜெர்லின்', 'Sis. செல்வகுமாரி', 'Sis. ரஜூலா', 'Sis. ஜாய்தாசன்', 'Sis. வசந்தா', 'Sis. ஜோஸ்பின் அணி', 'Sis. ஹில்சியா', 'Sis. ரோஸ்மேரி பிரான்சிஸ்', 'Sis. சாந்தி சுரேஷ்', 'Sis. ஸ்ரீலதா', 'Sis. ஸ்டெல்லா எஸ்தர்', 'Sis. கஸ்தூரி', 'Sis. ரோஸ் மேரி', 'Sis. பபிஷா ஆனந்த', 'Sis. மிஸ்பா கிங்', 'Sis. மிஸ்பா ஜெர்லின்', 'Sis. மீனாகுமாரி', 'Sis. ருக்மணி பிரேம்', 'Sis. ஆனந்த செல்வி', 'Sis. ஷர்லி', 'Sis. ஜெஸ்லி', 'Sis. ஷர்மி', 'Sis. செல்வி கோரேஸ்', 'Sis. அஜிலா', 'Sis. ஜெய செல்வி', 'Sis. அன்னாள்', 'Sis. மெர்சி', 'Sis. பொன்ராணி', 'Sis. ஏ. பெனிட்டா', 'Sis. சுஜி', 'Sis. கலைவாணி', 'Sis. விஜி', 'Sis. கிளாடிஸ் ஜெமிலா', 'Sis. ஜோஸ்பின் ஸ்டார்லின்', 'Sis. மேபிள்', 'Sis. சகுந்தலா', 'Sis. ஹேமலதா', 'Sis. பெட்டி', 'Sis. சுகந்தி', 'Sis. வனஜா', 'Sis. மேரி சேகர்', 'Sis. சத்தியவாணி'];
 const MAX_CUSTOM_NAMES = 200;
 const MAX_NAME_LEN = 60;
 function normName(n) { return String(n || '').trim().replace(/\s+/g, ' ').replace(/^sis\.\s*/i, '').toLowerCase(); }
@@ -1097,6 +1097,67 @@ const server = http.createServer((req, res) => {
     }
     res.writeHead(405, { 'Content-Type': 'application/json' });
     res.end(JSON.stringify({ error: 'method not allowed' }));
+    return;
+  }
+
+  // Delete a TYPED name (Sujitha, 2026-12-05): a member typed a wrong
+  // name (e.g. "Aaa") and wants it gone. Long-press the name button on
+  // any Prayer Done page → confirm → DELETE here.
+  // DELETE /api/prayer-done/names/<url-encoded name>
+  // Only names in the permanent custom "names" list can be deleted.
+  // A fixed name (in PRAYER_DONE_NAMES) is never deleted — 400.
+  // Unknown name — 404. On success the name is removed from names,
+  // from today's prayer/nation lists, and from every week entry, so it
+  // also leaves the Mon–Fri perfect list. Returns the public state so
+  // the page re-renders in one round trip.
+  // CORS is open (*) because the pages are hosted on GitHub Pages.
+  if (url.pathname.startsWith('/api/prayer-done/names/')) {
+    res.setHeader('Access-Control-Allow-Origin', '*');
+    res.setHeader('Access-Control-Allow-Methods', 'DELETE, OPTIONS');
+    res.setHeader('Access-Control-Allow-Headers', 'Content-Type');
+    if (req.method === 'OPTIONS') { res.writeHead(204); res.end(); return; }
+    if (req.method !== 'DELETE') {
+      res.writeHead(405, { 'Content-Type': 'application/json' });
+      res.end(JSON.stringify({ ok: false, error: 'method not allowed' }));
+      return;
+    }
+    var rawName = url.pathname.slice('/api/prayer-done/names/'.length);
+    var decoded = '';
+    try { decoded = decodeURIComponent(rawName); } catch (e) { decoded = ''; }
+    var target = cleanName(decoded);
+    if (!target || target.length > MAX_NAME_LEN || /[/\\]/.test(target)) {
+      res.writeHead(400, { 'Content-Type': 'application/json' });
+      res.end(JSON.stringify({ ok: false, error: 'invalid name' }));
+      return;
+    }
+    // Fixed names can never be deleted from the page.
+    if (PRAYER_DONE_NAMES.some(function (n) { return normName(n) === normName(target); })) {
+      res.writeHead(400, { 'Content-Type': 'application/json' });
+      res.end(JSON.stringify({ ok: false, error: 'fixed name cannot be deleted' }));
+      return;
+    }
+    var st = loadPrayerDone();
+    var canon = canonicalName(target, st.names);
+    if (!canon) {
+      res.writeHead(404, { 'Content-Type': 'application/json' });
+      res.end(JSON.stringify({ ok: false, error: 'name not found' }));
+      return;
+    }
+    var k = normName(canon);
+    st.names = st.names.filter(function (n) { return normName(n) !== k; });
+    st.prayer = st.prayer.filter(function (n) { return normName(n) !== k; });
+    st.nation = st.nation.filter(function (n) { return normName(n) !== k; });
+    if (st.week && typeof st.week === 'object') {
+      Object.keys(st.week).forEach(function (d) {
+        if (Array.isArray(st.week[d])) st.week[d] = st.week[d].filter(function (n) { return normName(n) !== k; });
+      });
+    }
+    st.week = st.week || {};
+    st.week[st.date] = st.prayer.slice();
+    savePrayerDone(st);
+    log({ event: 'prayer_name_deleted', date: st.date, name: canon });
+    res.writeHead(200, { 'Content-Type': 'application/json' });
+    res.end(JSON.stringify(Object.assign({ ok: true, removed: canon }, publicState(st))));
     return;
   }
 
