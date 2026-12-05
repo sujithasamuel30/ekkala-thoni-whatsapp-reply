@@ -1,0 +1,81 @@
+<!DOCTYPE html>
+<html lang="ta"><head><meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>Voice ஜெப குறிப்புகள் - Ekkala Thoni Ministries</title>
+<link rel="preconnect" href="https://fonts.googleapis.com">
+<link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+<link href="https://fonts.googleapis.com/css2?family=Noto+Serif+Tamil:wght@400;700;900&display=swap" rel="stylesheet">
+<style>
+* { box-sizing: border-box; }
+body { font-family: 'Noto Serif Tamil', serif; margin: 0; background: #fdf8ec; color: #111; }
+.wrap { max-width: 640px; margin: 0 auto; padding: 16px 12px 40px; }
+header { text-align: center; background: #7a5c00; color: #fff; border-radius: 14px; padding: 18px 10px 16px; }
+header .logo { width: 96px; height: 96px; border-radius: 50%; background: #fff; border: 3px solid #d4af37; display: block; margin: 0 auto 10px; }
+header h1 { font-size: 30px; font-weight: 900; margin: 0 0 2px; }
+header .sub { font-size: 20px; font-weight: 900; margin: 0 0 6px; }
+header .date { font-size: 15px; opacity: 0.95; }
+.refreshbtn { display: block; width: 100%; margin-top: 14px; padding: 12px; font-family: inherit; font-size: 18px; font-weight: 700; color: #fff; background: #2e7d32; border: 2px solid #2e7d32; border-radius: 10px; cursor: pointer; }
+.item { background: #fff; border: 2px solid #d4af37; border-radius: 12px; padding: 14px; margin-top: 14px; }
+.item h2 { font-size: 20px; font-weight: 900; color: #7a5c00; margin: 0 0 4px; }
+.item .meta { font-size: 15px; font-weight: 700; color: #555; margin-bottom: 10px; line-height: 1.5; }
+.item audio { width: 100%; }
+.empty { text-align: center; font-size: 17px; font-weight: 700; color: #555; margin-top: 24px; line-height: 1.6; }
+.err { text-align: center; font-size: 17px; font-weight: 700; color: #d40000; margin-top: 24px; line-height: 1.6; }
+.note { text-align: center; color: #888; font-size: 13px; margin-top: 20px; line-height: 1.6; }
+</style></head><body>
+<div class="wrap">
+<header>
+<img class="logo" src="ekkala-thoni-logo.png" alt="Ekkala Thoni Ministries logo">
+<h1>புதிய ஜெப குறிப்புகள்</h1>
+<div class="sub">Voice messages</div>
+<div class="date" id="todayDate"></div>
+</header>
+<button class="refreshbtn" id="refreshBtn" type="button">மீண்டும் பார்</button>
+<div id="list"><div class="empty">ஏற்றுகிறது…</div></div>
+<div class="note">Members அனுப்பிய voice ஜெப குறிப்புகள் — இங்கே கேட்கலாம்.<br>Voice messages மட்டும் வரும்; text ஆக மாற்றப்படாது.</div>
+</div>
+<script>
+var API = 'https://ekkala-thoni-whatsapp-reply.onrender.com/api/voice-prayer-points';
+try {
+  var weekday = new Intl.DateTimeFormat('ta-IN', { timeZone: 'Asia/Kolkata', weekday: 'long' }).format(new Date());
+  var dstr = new Intl.DateTimeFormat('en-GB', { timeZone: 'Asia/Kolkata', day: '2-digit', month: '2-digit', year: 'numeric' }).format(new Date()).replace(/\//g, '-');
+  document.getElementById('todayDate').textContent = weekday + ' ' + dstr;
+} catch (e) {
+  document.getElementById('todayDate').textContent = '';
+}
+function fmtReceived(iso) {
+  try {
+    return new Intl.DateTimeFormat('ta-IN', { timeZone: 'Asia/Kolkata', weekday: 'short', day: '2-digit', month: '2-digit', year: 'numeric', hour: '2-digit', minute: '2-digit' }).format(new Date(iso));
+  } catch (e) { return iso || ''; }
+}
+function load() {
+  var box = document.getElementById('list');
+  fetch(API).then(function(r){ if (!r.ok) throw new Error('http ' + r.status); return r.json(); }).then(function(s){
+    var pts = (s && s.points) || [];
+    if (!pts.length) { box.innerHTML = '<div class="empty">இன்னும் ஜெப குறிப்பு voice எதுவும் வரவில்லை.</div>'; return; }
+    box.innerHTML = '';
+    pts.forEach(function(p, i){
+      var div = document.createElement('div');
+      div.className = 'item';
+      var h = document.createElement('h2');
+      h.textContent = 'ஜெப குறிப்பு ' + (pts.length - i);
+      var meta = document.createElement('div');
+      meta.className = 'meta';
+      meta.textContent = fmtReceived(p.receivedAt) + (p.prayerDay ? ' • ஜெப நாள் ' + p.prayerDay : '');
+      var audio = document.createElement('audio');
+      audio.controls = true;
+      audio.preload = 'none';
+      audio.src = API + '/' + p.id;
+      div.appendChild(h);
+      div.appendChild(meta);
+      div.appendChild(audio);
+      box.appendChild(div);
+    });
+  }).catch(function(){
+    box.innerHTML = '<div class="err">முயற்சிக்கவும் — இணையம் இல்லை</div>';
+  });
+}
+document.getElementById('refreshBtn').onclick = load;
+load();
+</script>
+</body></html>
