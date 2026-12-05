@@ -1,6 +1,9 @@
 <!DOCTYPE html>
 <html lang="ta"><head><meta charset="utf-8">
 <meta name="viewport" content="width=device-width, initial-scale=1">
+<meta http-equiv="Cache-Control" content="no-cache, no-store, must-revalidate">
+<meta http-equiv="Pragma" content="no-cache">
+<meta http-equiv="Expires" content="0">
 <title>தேசத்திற்கான ஜெப குறிப்புகள் - Ekkala Thoni Ministries</title>
 <link rel="preconnect" href="https://fonts.googleapis.com">
 <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
@@ -54,6 +57,23 @@ header .time { font-size: 17px; font-weight: 700; margin-top: 4px; }
 .note { text-align: center; color: #888; font-size: 13px; margin-top: 16px; }
 .offline { text-align: center; color: #b26a00; font-size: 14px; margin-top: 10px; }
 footer { text-align: center; color: #888; font-size: 14px; margin-top: 20px; font-style: italic; }
+/* Long-press delete (Sujitha, 2026-12-05): a typed name can be
+   deleted by pressing and holding its button. No text selection or
+   callout while holding. */
+.namebtn { -webkit-user-select: none; user-select: none; -webkit-touch-callout: none; }
+/* Delete-name dialog: long-press a typed name button -> confirm ->
+   the name is removed from every page. Same clean card style as the
+   other dialogs. */
+.deldialog { position: fixed; inset: 0; background: rgba(0,0,0,0.35); display: none; align-items: center; justify-content: center; padding: 20px; z-index: 60; }
+.deldialog.show { display: flex; }
+.deldialog .card { background: #fff; border-radius: 16px; padding: 26px 22px; max-width: 480px; width: 100%; text-align: center; box-shadow: 0 4px 24px rgba(0,0,0,0.18); }
+.deldialog h2 { font-size: 22px; font-weight: 900; color: #7a5c00; margin: 0 0 14px; line-height: 1.5; }
+.deldialog p { font-size: 19px; font-weight: 700; line-height: 1.7; margin: 4px 0 18px; word-break: break-word; }
+.deldialog .delbtns { display: flex; gap: 10px; justify-content: center; flex-wrap: wrap; }
+.deldialog .delbtns button { padding: 12px 34px; font-family: inherit; font-size: 18px; font-weight: 700; border-radius: 999px; cursor: pointer; }
+.deldialog .del-yes { color: #fff; background: #d40000; border: 2px solid #d40000; }
+.deldialog .del-no { color: #333; background: #fff; border: 2px solid #999; }
+.deldialog .delerr { color: #d40000; font-size: 15px; font-weight: 700; margin-top: 12px; }
 </style></head><body>
 <div class="wrap">
 <div class="toprow"><button class="closebtn close-direct" id="closeBtn">✕ Close</button></div>
@@ -110,9 +130,16 @@ footer { text-align: center; color: #888; font-size: 14px; margin-top: 20px; fon
 <button class="reopen" id="reopenBtn">Page-ஐ மீண்டும் திறக்க</button>
 </div></div>
 
+<div class="deldialog" id="deleteDialog"><div class="card">
+<h2>பெயரை நீக்கவா?</h2>
+<p id="deleteNameText"></p>
+<div class="delbtns"><button id="deleteYesBtn" type="button" class="del-yes">Delete</button><button id="deleteNoBtn" type="button" class="del-no">Cancel</button></div>
+<div class="delerr" id="deleteErr" hidden>முயற்சிக்கவும் — இணையம் இல்லை</div>
+</div></div>
+
 <script>
 var API = 'https://ekkala-thoni-whatsapp-reply.onrender.com/api/prayer-done';
-var NAMES = ["Sis. மல்லிகா ஜெயசிங்", "Sis. கிருபா முனுசாமி", "Sis. ஹெப்சி மோசஸ்", "Sis. ஜேனட் செல்வின்", "Sis. சுஜிதா", "Sis. அனிதா D", "Sis. ரூபி", "Sis. சுபா", "Sis. மங்களம்", "Sis. தியாக ஜோதி", "Sis. கிருபாவதி", "Sis. ஜூலி நெல்சன்", "Sis. ஜெர்லின்", "Sis. செல்வகுமாரி", "Sis. ரஜூலா", "Sis. ஜாய்தாசன்", "Sis. வசந்தா", "Sis. ஜோஸ்பின் அணி", "Sis. ஹில்சியா", "Sis. ரோஸ்மேரி பிரான்சிஸ்", "Sis. சாந்தி சுரேஷ்", "Sis. ஸ்ரீலதா", "Sis. ஸ்டெல்லா எஸ்தர்", "Sis. ஸ்டெல்லா கனகராஜ்", "Sis. ஜாய் திலகம்", "Sis. ஹெலன்", "Sis. கஸ்தூரி", "Sis. டோரா", "Sis. அணி", "Sis. சுமதி"];
+var NAMES = ["Sis. மல்லிகா ஜெயசிங்", "Sis. கிருபா முனுசாமி", "Sis. ஹெப்சி மோசஸ்", "Sis. ஜேனட் செல்வின்", "Sis. சுஜிதா", "Sis. அனிதா D", "Sis. ரூபி", "Sis. சுபா", "Sis. மங்களம்", "Sis. தியாக ஜோதி", "Sis. கிருபாவதி", "Sis. ஜூலி நெல்சன்", "Sis. ஜெர்லின்", "Sis. செல்வகுமாரி", "Sis. ரஜூலா", "Sis. ஜாய்தாசன்", "Sis. வசந்தா", "Sis. ஜோஸ்பின் அணி", "Sis. ஹில்சியா", "Sis. ரோஸ்மேரி பிரான்சிஸ்", "Sis. சாந்தி சுரேஷ்", "Sis. ஸ்ரீலதா", "Sis. ஸ்டெல்லா எஸ்தர்", "Sis. ஸ்டெல்லா கனகராஜ்", "Sis. ஜாய் திலகம்", "Sis. ஹெலன்", "Sis. கஸ்தூரி", "Sis. டோரா", "Sis. அணி", "Sis. சுமதி", "Sis. ரோஸ் மேரி", "Sis. பபிஷா ஆனந்த", "Sis. மிஸ்பா கிங்", "Sis. மிஸ்பா ஜெர்லின்", "Sis. மீனாகுமாரி", "Sis. ருக்மணி பிரேம்", "Sis. ஆனந்த செல்வி", "Sis. ஷர்லி", "Sis. ஜெஸ்லி", "Sis. ஷர்மி", "Sis. செல்வி கோரேஸ்", "Sis. அஜிலா", "Sis. ஜெய செல்வி", "Sis. அன்னாள்", "Sis. மெர்சி", "Sis. பொன்ராணி", "Sis. ஏ. பெனிட்டா", "Sis. சுஜி", "Sis. கலைவாணி", "Sis. விஜி", "Sis. கிளாடிஸ் ஜெமிலா", "Sis. ஜோஸ்பின் ஸ்டார்லின்", "Sis. மேபிள்", "Sis. சகுந்தலா", "Sis. ஹேமலதா", "Sis. பெட்டி", "Sis. சுகந்தி", "Sis. வனஜா", "Sis. மேரி சேகர்", "Sis. சத்தியவாணி"];
 function normN(n){ return String(n || '').trim().replace(/\s+/g, ' ').replace(/^sis\.\s*/i, '').toLowerCase(); }
 var done = [];
 var TYPE = 'nation';
@@ -175,7 +202,8 @@ function render() {
     var b = document.createElement('button');
     b.className = 'namebtn' + (done.indexOf(n) >= 0 ? ' done' : '');
     b.textContent = (done.indexOf(n) >= 0 ? '✓ ' : '') + n;
-    b.onclick = function(){ toggleName(n); };
+    armLongPress(b, n);
+    b.onclick = function(){ if (Date.now() < suppressClickUntil) return; toggleName(n); };
     wrap.appendChild(b);
   });
   document.getElementById('offlineNote').hidden = apiOK;
@@ -210,6 +238,59 @@ function toggleName(name) {
     render();
   }
 }
+
+// Long-press to delete a TYPED name (Sujitha, 2026-12-05): press and
+// hold a name button ~600ms -> a confirm dialog -> Delete removes the
+// name from every page. Only names typed in by members (extraNames)
+// can be deleted — the fixed list cannot. A quick tap still marks
+// done, unchanged; a long-press never also marks done.
+var LONG_PRESS_MS = 600;
+var deleteName = '';
+var suppressClickUntil = 0;
+function isCustomName(n) {
+  var k = normN(n);
+  if (NAMES.some(function (f) { return normN(f) === k; })) return false;
+  return extraNames.some(function (e) { return normN(e) === k; });
+}
+function showDeleteDialog(name) {
+  deleteName = name;
+  document.getElementById('deleteNameText').textContent = "Delete '" + name + "'?";
+  document.getElementById('deleteErr').hidden = true;
+  document.getElementById('deleteDialog').classList.add('show');
+}
+function hideDeleteDialog() {
+  deleteName = '';
+  document.getElementById('deleteDialog').classList.remove('show');
+}
+function confirmDeleteName() {
+  var name = deleteName;
+  if (!name) return;
+  var err = document.getElementById('deleteErr');
+  err.hidden = true;
+  fetch(API + '/names/' + encodeURIComponent(name), { method: 'DELETE' })
+    .then(function (r) { if (!r.ok) throw new Error('http ' + r.status); return r.json(); })
+    .then(function (s) { hideDeleteDialog(); if (s) applyServerState(s); render(); })
+    .catch(function () { err.hidden = false; });
+}
+function armLongPress(b, name) {
+  var lpTimer = null;
+  function lpStart() {
+    if (lpTimer) clearTimeout(lpTimer);
+    lpTimer = setTimeout(function () {
+      lpTimer = null;
+      suppressClickUntil = Date.now() + 500;
+      if (isCustomName(name)) showDeleteDialog(name);
+    }, LONG_PRESS_MS);
+  }
+  function lpCancel() { if (lpTimer) { clearTimeout(lpTimer); lpTimer = null; } }
+  b.addEventListener('pointerdown', lpStart);
+  b.addEventListener('pointerup', lpCancel);
+  b.addEventListener('pointerleave', lpCancel);
+  b.addEventListener('pointercancel', lpCancel);
+  b.addEventListener('contextmenu', function (e) { e.preventDefault(); });
+}
+document.getElementById('deleteYesBtn').onclick = confirmDeleteName;
+document.getElementById('deleteNoBtn').onclick = hideDeleteDialog;
 
 // "Type your name" (Sujitha, 2026-12-04): member whose name is not in the
 // box types it here and presses Done. The server adds it to the permanent
