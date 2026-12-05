@@ -9,17 +9,20 @@
 * { box-sizing: border-box; }
 body { font-family: 'Noto Serif Tamil', serif; margin: 0; background: #fdf8ec; color: #111; }
 .wrap { max-width: 640px; margin: 0 auto; padding: 16px 12px 40px; }
-header { text-align: center; background: #7a5c00; color: #fff; border-radius: 14px; padding: 16px 10px 14px; }
+header { text-align: center; background: #1b4fc6; color: #fff; border-radius: 14px; padding: 16px 10px 14px; }
+header .logo { width: 96px; height: 96px; border-radius: 50%; background: #fff; border: 3px solid #d4af37; display: block; margin: 0 auto 10px; }
 header h1 { font-size: 28px; font-weight: 900; margin: 0 0 4px; }
+header .globe { font-size: 40px; }
 header .date { font-size: 15px; opacity: 0.95; }
+header .time { font-size: 17px; font-weight: 700; margin-top: 4px; }
 .sectitle { text-align: center; font-size: 24px; font-weight: 900; margin: 24px 0 4px; }
-.pointsbox { background: #fff; border: 2px solid #d4af37; border-radius: 12px; padding: 14px 16px; margin-top: 16px; }
+.pointsbox { background: #fff8e1; border: 2px solid #d4af37; border-radius: 12px; padding: 14px 16px; margin-top: 16px; }
 .pointsbox .point { font-size: 18px; font-weight: 700; line-height: 1.7; margin: 12px 0; }
 .pointsbox .point .num { color: #7a5c00; font-weight: 700; }
 .pointsbox .point .place { color: #d40000; font-weight: 700; }
 .pointsbox .empty { font-size: 17px; color: #555; line-height: 1.6; }
 .doneopt { display: block; width: 100%; margin-top: 20px; padding: 16px; font-family: inherit; font-size: 21px; font-weight: 900; color: #fff; background: #2e7d32; border: 2px solid #2e7d32; border-radius: 12px; cursor: pointer; }
-.donehint { background: #fff8e1; border: 2px solid #d4af37; border-radius: 12px; padding: 14px 16px; margin-top: 20px; font-size: 19px; font-weight: 700; line-height: 1.6; text-align: center; }
+.donehint { background: #16224a; color: #fff; border: 2px solid #d4af37; border-radius: 12px; padding: 14px 16px; margin-top: 20px; font-size: 19px; font-weight: 700; line-height: 1.6; text-align: center; }
 .count { text-align: center; font-size: 26px; font-weight: 900; margin: 10px 0 8px; }
 .bar { height: 14px; background: #e8e0c8; border-radius: 8px; overflow: hidden; }
 .bar > div { height: 100%; background: #b8860b; width: 0%; transition: width 0.3s; }
@@ -39,6 +42,7 @@ header .date { font-size: 15px; opacity: 0.95; }
 .typeerr { color: #d40000; font-size: 15px; font-weight: 700; margin-top: 8px; }
 .toprow { display: flex; justify-content: flex-end; margin-bottom: 10px; }
 .closebtn { padding: 10px 18px; font-family: inherit; font-size: 16px; font-weight: 700; color: #333; background: #fff; border: 2px solid #999; border-radius: 999px; cursor: pointer; }
+.close-direct { color: #fff; background: #d40000; border-color: #d40000; }
 .closed { position: fixed; inset: 0; background: #fdf8ec; display: none; align-items: center; justify-content: center; padding: 20px; z-index: 50; }
 .closed.show { display: flex; }
 .closed .card { background: #fff; border-radius: 16px; padding: 28px 22px; max-width: 480px; text-align: center; box-shadow: 0 4px 24px rgba(0,0,0,0.12); }
@@ -52,19 +56,15 @@ header .date { font-size: 15px; opacity: 0.95; }
 footer { text-align: center; color: #888; font-size: 14px; margin-top: 20px; font-style: italic; }
 </style></head><body>
 <div class="wrap">
-<div class="toprow"><button class="closebtn" id="closeBtn">✕ Close</button></div>
+<div class="toprow"><button class="closebtn close-direct" id="closeBtn">✕ Close</button></div>
 <header>
-<h1>🌍 தேசத்திற்கான ஜெப குறிப்புகள்</h1>
+<img class="logo" src="ekkala-thoni-logo.png" alt="Ekkala Thoni Ministries logo">
+<h1><span class="globe">🌍</span> தேசத்திற்கான ஜெப குறிப்புகள்</h1>
 <div class="date" id="todayDate"></div>
+<div class="time">Every Monday 7:30 – 10:00 PM (India Time)</div>
 </header>
 
 <div id="doneSection" hidden>
-<div class="typename">
-<div class="typelabel">உங்கள் பெயர் இங்கே உள்ள பாக்ஸில் எங்கேயும் இல்லை என்றால், இங்கே உங்களது பெயரை டைப் செய்து Done என்ற பட்டனை அழுத்தவும்.</div>
-<div class="typerow"><input id="nameInput" type="text" placeholder="உங்கள் பெயர்" autocomplete="off"><button id="nameDoneBtn" type="button">Done</button></div>
-<div class="typeerr" id="typeErr" hidden>முயற்சிக்கவும் — இணையம் இல்லை</div>
-</div>
-
 <div class="sectitle">🌍 Nation Prayer Done</div>
 <div class="count" id="count">0 / 23 done</div>
 <div class="bar"><div id="bar"></div></div>
@@ -72,8 +72,14 @@ footer { text-align: center; color: #888; font-size: 14px; margin-top: 20px; fon
 <h2>✓ Nation Prayer done by</h2>
 <div id="doneList"><div class="empty">இன்னும் யாரும் nation prayer done பண்ணல.</div></div>
 </div>
-<div class="pressinfo">Nation Prayer Done என்று உங்களது பெயரைப் போட கீழே உள்ள Box-களில் உங்கள் பெயர் கொடுக்கப்படவில்லை என்றால், இங்கே உங்களது பெயரை டைப் செய்து டன் என்ற பட்டனை அழுத்தவும்</div>
+<div class="pressinfo">இங்கே Nation Prayer Done என்று உங்களது பெயரைப் போட கீழே நகர்த்தி உங்கள் பெயர் போடப்பட்டுள்ள Box - ஐ அழுத்தவும்.</div>
 <div class="names" id="names"></div>
+<div class="typename">
+<div class="typelabel">உங்கள் பெயர் இங்கே உள்ள பாக்ஸில் எங்கேயும் இல்லை என்றால், இங்கே உங்களது பெயரை டைப் செய்து Done என்ற பட்டனை அழுத்தவும்.</div>
+<div class="typerow"><input id="nameInput" type="text" placeholder="உங்கள் பெயர்" autocomplete="off"><button id="nameDoneBtn" type="button">Done</button></div>
+<div class="typeerr" id="typeErr" hidden>முயற்சிக்கவும் — இணையம் இல்லை</div>
+</div>
+
 </div>
 
 <div class="sectitle">🙏 இந்த வார ஜெப குறிப்புகள்</div>
