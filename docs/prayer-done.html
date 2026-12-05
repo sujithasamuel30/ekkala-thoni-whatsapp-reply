@@ -26,7 +26,9 @@ header .date { font-size: 15px; opacity: 0.95; }
 .namebtn { padding: 16px 10px; font-family: inherit; font-size: 18px; font-weight: 700; color: #111; background: #fff; border: 2px solid #d4af37; border-radius: 12px; cursor: pointer; }
 .namebtn.flash { border-color: #7a5c00; box-shadow: 0 0 0 3px rgba(122,92,0,0.25); }
 .namebtn.done { background: #c8e6c9; border-color: #4caf50; color: #2e7d32; }
-.pressinfo { font-size: 18px; font-weight: 700; text-align: center; margin: 18px 0 4px; line-height: 1.5; }
+/* Pressinfo box (Sujitha, 2026-12-05): the instruction line in a NICE
+   BIG BOX with a DARK background, so it stands out. Bright text. */
+.pressinfo { font-size: 20px; font-weight: 700; text-align: center; line-height: 1.6; color: #fff; background: #16224a; border: 2px solid #d4af37; border-radius: 14px; padding: 20px 18px; margin: 20px 0 6px; }
 .typename { background: #fff8e1; border: 2px solid #d4af37; border-radius: 12px; padding: 14px; margin-top: 16px; }
 .typelabel { font-size: 17px; font-weight: 700; line-height: 1.5; margin-bottom: 10px; }
 .typerow { display: flex; gap: 10px; }
@@ -125,13 +127,13 @@ footer { text-align: center; color: #888; font-size: 14px; margin-top: 20px; fon
 <h2>✓ Chain Prayer done by</h2>
 <div id="doneList"><div class="empty">இன்னும் யாரும் chain prayer done பண்ணல.</div></div>
 </div>
+<div class="pressinfo">இங்கே நீங்கள் ஜெபிக்க வேண்டிய பெயர் விவரங்களை அறிந்து கொள்ள உங்கள் பெயர் போடப்பட்டுள்ள Box - ஐ அழுத்தவும்.</div>
+<div class="names" id="names"></div>
 <div class="typename">
 <div class="typelabel">உங்கள் பெயர் இங்கே உள்ள பாக்ஸில் எங்கேயும் இல்லை என்றால், இங்கே உங்களது பெயரை டைப் செய்து Done என்ற பட்டனை அழுத்தவும்.</div>
 <div class="typerow"><input id="nameInput" type="text" placeholder="உங்கள் பெயர்" autocomplete="off"><button id="nameDoneBtn" type="button">Done</button></div>
 <div class="typeerr" id="typeErr" hidden>முயற்சிக்கவும் — இணையம் இல்லை</div>
 </div>
-<div class="pressinfo">இங்கே உங்களுக்கு கொடுக்கப்பட்ட ஜெபிக்க வேண்டிய பெயர் விவரங்களை நீங்கள் அறிந்து கொள்ள உங்கள் பெயர் உள்ள பாக்ஸை அழுத்தவும்.</div>
-<div class="names" id="names"></div>
 
 <div class="joinbox" id="joinBox">
 <h2>புதிதாய் இணைய விரும்புகிறவர்கள்</h2>
@@ -142,17 +144,17 @@ footer { text-align: center; color: #888; font-size: 14px; margin-top: 20px; fon
 <div class="voicebox" id="voiceBox">
 <h2>புதிய ஜெப குறிப்புகளை தெரிவிக்க</h2>
 <div class="voicerow">
-<button id="voiceRecBtn" type="button" class="voicebtn">🎙️ Voice பதிவு செய்ய</button>
-<button id="voiceSendBtn" type="button" class="voicebtn send" disabled>அனுப்பு</button>
+<button id="voiceRecBtn" type="button" class="voicebtn">🎙️ voice record</button>
+<button id="voiceSendBtn" type="button" class="voicebtn send" disabled>send</button>
 <button id="voiceAgainBtn" type="button" class="voicebtn" disabled>மீண்டும் பதிவு</button>
-<button id="voiceDelBtn" type="button" class="voicebtn del" disabled>🗑️ நீக்கு</button>
+<button id="voiceDelBtn" type="button" class="voicebtn del" disabled>🗑️ delete</button>
 </div>
 <div class="voicestatus" id="voiceStatus"></div>
 <div class="voicepreview" id="voicePreview" hidden><audio id="voiceAudio" controls></audio></div>
 </div>
 
 <div class="perfectbox" id="perfectBox">
-<button class="perfectbtn" id="perfectBtn" type="button">ஐந்து நாளும் சரியாக ஜெபித்த பெயர் விவரங்களை தெரிந்து கொள்ள</button>
+<button class="perfectbtn" id="perfectBtn" type="button">🎁 திங்கள் முதல் வெள்ளி வரை தவறாமல் ஜெபித்த நபர்களின் பெயர் விவரங்கள்</button>
 <div class="perfectmeta" id="perfectMeta" hidden></div>
 <div class="perfectlist" id="perfectList" hidden></div>
 </div>
@@ -481,7 +483,7 @@ function resetVoiceUI() {
   voiceBlob = null;
   if (voiceTimer) { clearInterval(voiceTimer); voiceTimer = null; }
   var rec = document.getElementById('voiceRecBtn');
-  rec.textContent = '🎙️ Voice பதிவு செய்ய';
+  rec.textContent = '🎙️ voice record';
   rec.className = 'voicebtn';
   rec.disabled = false;
   document.getElementById('voiceSendBtn').disabled = true;
@@ -524,7 +526,7 @@ function startVoiceRecording() {
       voiceBlob = new Blob(voiceChunks, { type: voiceRecorder.mimeType || 'audio/webm' });
       voiceState = 'ready';
       var rec = document.getElementById('voiceRecBtn');
-      rec.textContent = '🎙️ Voice பதிவு செய்ய';
+      rec.textContent = '🎙️ voice record';
       rec.className = 'voicebtn';
       rec.disabled = false;
       document.getElementById('voiceSendBtn').disabled = false;
@@ -533,7 +535,7 @@ function startVoiceRecording() {
       var audio = document.getElementById('voiceAudio');
       audio.src = URL.createObjectURL(voiceBlob);
       document.getElementById('voicePreview').hidden = false;
-      setVoiceStatus('பதிவு முடிந்தது — கேட்டு பார்த்து, அனுப்பு என்பதை அழுத்தவும்.', 'ok');
+      setVoiceStatus('பதிவு முடிந்தது — கேட்டு பார்த்து, send என்பதை அழுத்தவும்.', 'ok');
     };
     voiceRecorder.start();
     voiceState = 'recording';
@@ -564,7 +566,7 @@ document.getElementById('voiceSendBtn').onclick = function() {
   document.getElementById('voiceAgainBtn').disabled = true;
   document.getElementById('voiceDelBtn').disabled = true;
   document.getElementById('voiceRecBtn').disabled = true;
-  setVoiceStatus('அனுப்புகிறது…', '');
+  setVoiceStatus('Sending…', '');
   fetch(VOICE_API, { method: 'POST', headers: { 'Content-Type': voiceBlob.type || 'audio/webm' }, body: voiceBlob })
     .then(function(r){ if (!r.ok) throw new Error('http ' + r.status); return r.json(); })
     .then(function(){ resetVoiceUI(); setVoiceStatus('உங்கள் ஜெப குறிப்பு அனுப்பப்பட்டது. நன்றி.', 'ok'); })
