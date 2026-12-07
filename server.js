@@ -84,8 +84,19 @@ const REPLIES_FILE = path.join(__dirname, 'pending-replies.json');
 // ---- Prayer Done shared lists (Jeba Veerargal, Sujitha 2026-12-04) ----
 // Two shared lists per India day, stored in prayer-done.json:
 //  - "prayer": Chain Prayer (every day) — "Chain Prayer done by [name]".
+//    DAILY: clears every day at 6:30 AM IST (prayerDayStr).
 //  - "nation": Nation Prayer Done (Mondays only, for the Monday Nation
 //    Prayer 7:30-10:00 PM) — "Nation Prayer done by [name]".
+//    WEEKLY (Sujitha, 2026-12-07): accumulates Monday -> Saturday
+//    11:30 PM IST with NO daily reset; clears after Saturday 11:30 PM
+//    IST and stays clear (Sunday, and Monday until the new points are
+//    put in). Keyed by nationWeekStr (the Monday starting the week).
+//  - "nationMonth": {month, weeks: {weekMonday: [names]}} — the MONTHLY
+//    record (Sujitha, 2026-12-07): which names marked Nation done in
+//    each week of the calendar month. Survives the Saturday weekly
+//    clear; resets only when the calendar month (IST) changes. Powers
+//    the monthly perfect box on the points page (names in EVERY week
+//    of the month so far).
 //  - "names": custom names typed in by members whose name is not in the
 //    fixed 23 (Sujitha, 2026-12-04). Shared between both lists, and they
 //    NEVER clear — a typed name stays a tappable option on every page,
@@ -96,11 +107,14 @@ const REPLIES_FILE = path.join(__dirname, 'pending-replies.json');
 //    Pruned to the current week on load; Saturday/Sunday never count.
 // The GitHub Pages prayer-done.html page reads them (GET /api/prayer-done)
 // and toggles names (POST {name, type}) so every member's phone sees the
-// same lists. Stored keyed by prayer-day date (YYYY-MM-DD, day starts
-// 6:30 AM India time); when the stored date is not today's prayer day,
-// the lists reset to empty (but "names" is kept). Render's free-tier
-// filesystem is ephemeral, so a container restart also resets the day's
-// lists — acceptable, since the lists are per-day anyway.
+// same lists. Chain Prayer is stored keyed by prayer-day date
+// (YYYY-MM-DD, day starts 6:30 AM India time); when the stored date is
+// not today's prayer day, the Chain list resets to empty (but "names"
+// is kept). Nation Prayer is stored keyed by nationWeekStr (the Monday
+// starting the week); it resets only when the week key changes — after
+// Saturday 11:30 PM IST. Render's free-tier filesystem is ephemeral,
+// so a container restart also resets the lists — acceptable, since the
+// lists are per-day (Chain) / per-week (Nation) anyway.
 const PRAYER_DONE_FILE = path.join(__dirname, 'prayer-done.json');
 const PRAYER_DONE_NAMES = ['Sis. மல்லிகா ஜெயசிங்', 'Sis. கிருபா முனுசாமி', 'Sis. ஹெப்சி மோசஸ்', 'Sis. ஜேனட் செல்வின்', 'Sis. சுஜிதா', 'Sis. அனிதா D', 'Sis. ரூபி', 'Sis. சுபா', 'Sis. மங்களம்', 'Sis. தியாக ஜோதி', 'Sis. கிருபாவதி', 'Sis. ஜூலி நெல்சன்', 'Sis. ஜெர்லின்', 'Sis. செல்வகுமாரி', 'Sis. ரஜூலா', 'Sis. ஜாய்தாசன்', 'Sis. வசந்தா', 'Sis. ஜோஸ்பின் அணி', 'Sis. ஹில்சியா', 'Sis. ரோஸ்மேரி பிரான்சிஸ்', 'Sis. சாந்தி சுரேஷ்', 'Sis. ஸ்ரீலதா', 'Sis. ஸ்டெல்லா எஸ்தர்', 'Sis. கஸ்தூரி', 'Sis. ரோஸ் மேரி', 'Sis. பபிஷா ஆனந்த', 'Sis. மிஸ்பா கிங்', 'Sis. மிஸ்பா ஜெர்லின்', 'Sis. மீனாகுமாரி', 'Sis. ருக்மணி பிரேம்', 'Sis. ஆனந்த செல்வி', 'Sis. ஷர்லி', 'Sis. ஜெஸ்லி', 'Sis. ஷர்மி', 'Sis. செல்வி கோரேஸ்', 'Sis. அஜிலா', 'Sis. ஜெய செல்வி', 'Sis. அன்னாள்', 'Sis. மெர்சி', 'Sis. பொன்ராணி', 'Sis. ஏ. பெனிட்டா', 'Sis. சுஜி', 'Sis. கலைவாணி', 'Sis. விஜி', 'Sis. கிளாடிஸ் ஜெமிலா', 'Sis. ஜோஸ்பின் ஸ்டார்லின்', 'Sis. மேபிள்', 'Sis. சகுந்தலா', 'Sis. ஹேமலதா', 'Sis. பெட்டி', 'Sis. சுகந்தி', 'Sis. வனஜா', 'Sis. மேரி சேகர்', 'Sis. சத்தியவாணி'];
 const MAX_CUSTOM_NAMES = 200;
@@ -186,6 +200,53 @@ function computePerfect(week, today) {
   }
   return { list: list || [], days: days.length, from: monday, through };
 }
+// Nation Prayer week (Sujitha, 2026-12-07): the Nation done list runs
+// Monday -> Saturday 11:30 PM IST with NO daily reset — whoever marks
+// done at any point in the week stays on the list. After Saturday
+// 11:30 PM IST it clears and stays clear (Sunday, and Monday until
+// the new points are put in). The week key is the Monday (IST date)
+// that starts the active week; during the cleared window (Sat 23:30
+// IST through Sunday) the key is NEXT Monday, so the list is empty.
+// Chain Prayer is NOT affected — it still resets daily at 6:30 AM IST.
+function nationWeekStr(d) {
+  const now = d || new Date();
+  const ist = new Date(now.getTime() + 5.5 * 3600000);
+  const wd = ist.getUTCDay(); // 0=Sun .. 6=Sat, IST
+  const mins = ist.getUTCHours() * 60 + ist.getUTCMinutes();
+  const istDate = ist.toISOString().slice(0, 10);
+  let monday = mondayOfWeek(istDate);
+  if ((wd === 6 && mins >= 23 * 60 + 30) || wd === 0) monday = addDays(monday, 7);
+  return monday;
+}
+// Monthly Nation perfect list (Sujitha, 2026-12-07): for each Nation
+// week (Monday) the state keeps which names marked done that week, in
+// `nationMonth.weeks` {weekMonday: [names]}. It SURVIVES the Saturday
+// 11:30 PM weekly clear (the record is separate from the live list)
+// and resets only when the calendar month (IST) changes. The monthly
+// perfect list is the intersection of the done sets of every week of
+// the current month that has started (week Monday <= today) — a name
+// drops off if they miss a week. A week belongs to the month of its
+// Monday. The current in-progress week counts with its live list, so
+// the box fills as people mark done (same pattern as the Chain
+// Mon–Fri perfect list, which is empty each morning and fills).
+function computeNationMonthly(nationMonth, todayIst) {
+  if (!nationMonth || typeof nationMonth.weeks !== 'object') return [];
+  const month = todayIst.slice(0, 7);
+  const weeks = Object.keys(nationMonth.weeks)
+    .filter((w) => w.slice(0, 7) === month && w <= todayIst)
+    .sort();
+  if (!weeks.length) return [];
+  let list = null;
+  for (const w of weeks) {
+    const names = Array.isArray(nationMonth.weeks[w]) ? nationMonth.weeks[w] : [];
+    if (list === null) list = names.slice();
+    else {
+      const set = new Set(names.map(normName));
+      list = list.filter((n) => set.has(normName(n)));
+    }
+  }
+  return list || [];
+}
 // Public API shape: the stored state plus the computed Mon–Fri perfect
 // list (Chain Prayer only). The raw `week` record stays server-side so
 // the response stays small.
@@ -193,6 +254,8 @@ function publicState(state) {
   const perfect = computePerfect(state.week || {}, state.date);
   return {
     date: state.date,
+    nationWeek: state.nationWeek,
+    nationMonthly: computeNationMonthly(state.nationMonth, indiaDateStr()),
     prayer: state.prayer,
     nation: state.nation,
     names: state.names,
@@ -204,6 +267,7 @@ function publicState(state) {
 }
 function loadPrayerDone() {
   const today = prayerDayStr();
+  const nw = nationWeekStr();
   let stored = null;
   try { stored = JSON.parse(fs.readFileSync(PRAYER_DONE_FILE, 'utf8')); } catch { /* missing or bad file — start fresh */ }
   // Custom names survive a day rollover; only prayer/nation clear.
@@ -227,17 +291,33 @@ function loadPrayerDone() {
   for (const d of Object.keys(rawWeek)) {
     if (d >= monday && d <= today) week[d] = cleanList(rawWeek[d]);
   }
+  // Chain Prayer: DAILY (unchanged) — clears at 6:30 AM IST.
+  // New shape: {date, prayer: [], nation: [], names: []}. Old shape
+  // {date, done: []} (single list) migrates into the Chain Prayer list.
+  let prayer = [];
   if (stored && stored.date === today) {
-    // New shape: {date, prayer: [], nation: [], names: []}. Old shape
-    // {date, done: []} (single list) migrates into the Chain Prayer list.
-    const prayer = Array.isArray(stored.prayer) ? stored.prayer
+    prayer = Array.isArray(stored.prayer) ? stored.prayer
       : Array.isArray(stored.done) ? stored.done : [];
-    const nation = Array.isArray(stored.nation) ? stored.nation : [];
-    const state = { date: today, prayer: cleanList(prayer), nation: cleanList(nation), names, week };
-    state.week[today] = state.prayer.slice(); // keep today in sync
-    return state;
   }
-  return { date: today, prayer: [], nation: [], names, week };
+  // Nation Prayer: WEEKLY (Sujitha, 2026-12-07) — accumulates Mon..
+  // Sat 23:30 IST with no daily reset, then clears (new week key).
+  // Independent of the daily prayer-day rollover, so a Tuesday load
+  // still keeps Monday's nation names.
+  const nation = (stored && stored.nationWeek === nw && Array.isArray(stored.nation)) ? stored.nation : [];
+  // Monthly record (Sujitha, 2026-12-07): {month: 'YYYY-MM', weeks:
+  // {weekMonday: [names]}} — which names marked done in each Nation
+  // week of the month. Survives the Saturday weekly clear; resets
+  // only when the calendar month (IST) changes. The current week's
+  // set is synced from the live list (but never a future week — during
+  // the Sat 23:30..Sun gap the key is next Monday, which is excluded).
+  const istMonth = indiaDateStr().slice(0, 7);
+  const nationMonth = (stored && stored.nationMonth && stored.nationMonth.month === istMonth && stored.nationMonth.weeks && typeof stored.nationMonth.weeks === 'object')
+    ? stored.nationMonth
+    : { month: istMonth, weeks: {} };
+  if (nw <= indiaDateStr()) nationMonth.weeks[nw] = cleanList(nation);
+  const state = { date: today, nationWeek: nw, prayer: cleanList(prayer), nation: cleanList(nation), names, week, nationMonth };
+  state.week[today] = state.prayer.slice(); // keep today in sync
+  return state;
 }
 function savePrayerDone(state) {
   try { fs.writeFileSync(PRAYER_DONE_FILE, JSON.stringify(state, null, 2)); }
@@ -1031,7 +1111,7 @@ const server = http.createServer((req, res) => {
         const type = payload.type === 'nation' ? 'nation' : 'prayer';
         if (payload.clear === true) {
           if (payload.type === 'prayer' || payload.type === 'nation') state[type] = [];
-          else state = { date: prayerDayStr(), prayer: [], nation: [], names: state.names || [], week: state.week || {} };
+          else state = { date: prayerDayStr(), nationWeek: nationWeekStr(), prayer: [], nation: [], names: state.names || [], week: state.week || {}, nationMonth: state.nationMonth };
         } else if (typeof payload.name === 'string') {
           const raw = cleanName(payload.name);
           if (!raw || raw.length > MAX_NAME_LEN) {
@@ -1088,6 +1168,11 @@ const server = http.createServer((req, res) => {
         // this is a no-op for it.)
         state.week = state.week || {};
         state.week[state.date] = state.prayer.slice();
+        // Monthly record: this Nation week's set is the live list
+        // (re-synced after the toggle, so the monthly box is current).
+        if (state.nationMonth && state.nationWeek <= indiaDateStr()) {
+          state.nationMonth.weeks[state.nationWeek] = state.nation.slice();
+        }
         savePrayerDone(state);
         log({ event: 'prayer_done', date: state.date, prayer: state.prayer.length, nation: state.nation.length, names: state.names.length });
         res.writeHead(200, { 'Content-Type': 'application/json' });
@@ -1147,6 +1232,11 @@ const server = http.createServer((req, res) => {
     st.names = st.names.filter(function (n) { return normName(n) !== k; });
     st.prayer = st.prayer.filter(function (n) { return normName(n) !== k; });
     st.nation = st.nation.filter(function (n) { return normName(n) !== k; });
+    if (st.nationMonth && typeof st.nationMonth.weeks === 'object') {
+      Object.keys(st.nationMonth.weeks).forEach(function (w) {
+        if (Array.isArray(st.nationMonth.weeks[w])) st.nationMonth.weeks[w] = st.nationMonth.weeks[w].filter(function (n) { return normName(n) !== k; });
+      });
+    }
     if (st.week && typeof st.week === 'object') {
       Object.keys(st.week).forEach(function (d) {
         if (Array.isArray(st.week[d])) st.week[d] = st.week[d].filter(function (n) { return normName(n) !== k; });
@@ -1278,4 +1368,4 @@ processDueReplies().catch((e) => log({ event: 'queue_startup_error', error: Stri
 
 // Exported for local tests (test-ocr.js) — the server still starts
 // normally when run directly.
-module.exports = { looksLikePaymentReceipt, _test: { computePerfect, mondayOfWeek, weekdayOf, addDays, prayerDayStr } };
+module.exports = { looksLikePaymentReceipt, _test: { computePerfect, mondayOfWeek, weekdayOf, addDays, prayerDayStr, nationWeekStr, loadPrayerDone, computeNationMonthly } };
