@@ -129,6 +129,17 @@ footer { text-align: center; color: #888; font-size: 14px; margin-top: 20px; fon
 .deldialog .del-yes { color: #fff; background: #d40000; border: 2px solid #d40000; }
 .deldialog .del-no { color: #333; background: #fff; border: 2px solid #999; }
 .deldialog .delerr { color: #d40000; font-size: 15px; font-weight: 700; margin-top: 12px; }
+/* Confirm / block dialog (Sujitha, 2026-12-07): one box per phone per
+   day - tap a name to confirm, tap your own green box again to undo.
+   Same clean card style as the delete dialog. */
+.confirmdialog { position: fixed; inset: 0; background: rgba(0,0,0,0.35); display: none; align-items: center; justify-content: center; padding: 20px; z-index: 60; }
+.confirmdialog.show { display: flex; }
+.confirmdialog .card { background: #fff; border-radius: 16px; padding: 26px 22px; max-width: 480px; width: 100%; text-align: center; box-shadow: 0 4px 24px rgba(0,0,0,0.18); }
+.confirmdialog p { font-size: 20px; font-weight: 900; line-height: 1.7; margin: 4px 0 18px; word-break: break-word; }
+.confirmdialog .delbtns { display: flex; gap: 10px; justify-content: center; flex-wrap: wrap; }
+.confirmdialog .delbtns button { padding: 12px 34px; font-family: inherit; font-size: 18px; font-weight: 700; border-radius: 999px; cursor: pointer; }
+.confirmdialog .confirm-ok { color: #fff; background: #2e7d32; border: 2px solid #2e7d32; }
+.confirmdialog .confirm-cancel { color: #333; background: #fff; border: 2px solid #999; }
 </style></head><body>
 <div class="wrap">
 <div class="toprow"><button class="closebtn close-direct" id="closeDirectBtn">Close</button></div>
@@ -207,6 +218,11 @@ footer { text-align: center; color: #888; font-size: 14px; margin-top: 20px; fon
 <div class="delbtns"><button id="deleteYesBtn" type="button" class="del-yes">Delete</button><button id="deleteNoBtn" type="button" class="del-no">Cancel</button></div>
 <div class="delerr" id="deleteErr" hidden>முயற்சிக்கவும் — இணையம் இல்லை</div>
 </div></div>
+<div class="confirmdialog" id="confirmDialog"><div class="card">
+<p id="confirmText"></p>
+<div class="delbtns"><button id="confirmOkBtn" type="button" class="confirm-ok">OK</button><button id="confirmCancelBtn" type="button" class="confirm-cancel">Cancel</button></div>
+</div></div>
+
 
 <script>
 var API = 'https://ekkala-thoni-whatsapp-reply.onrender.com/api/prayer-done';
@@ -217,6 +233,30 @@ var TYPE = 'prayer';
 var extraNames = [];
 var apiOK = false;
 var LOCAL_KEY = 'prayer-done-local';
+var DONE_LABEL = 'Chain Prayer Done';
+var DONE_SHORT = 'Chain Prayer';
+// One box per phone per day (Sujitha, 2026-12-07): each phone may
+// confirm only ONE name box per prayer list per day. The confirmed
+// name is remembered in localStorage, keyed by TYPE and prayer day.
+// Prayer day mirrors the server's prayerDayStr (server.js): the IST
+// date after shifting back 6h30m, because daily lists reset at
+// 6:30 AM IST, not midnight.
+var stateLoaded = false;
+function prayerDayStr() {
+  var t = new Date(Date.now() + 5.5 * 3600000 - 6.5 * 3600000);
+  return t.toISOString().slice(0, 10);
+}
+function mineKey() { return 'prayer-done-mine-' + TYPE + '-' + prayerDayStr(); }
+function getMine() { try { return localStorage.getItem(mineKey()) || ''; } catch (e) { return ''; } }
+function setMine(name) { try { if (name) localStorage.setItem(mineKey(), name); else localStorage.removeItem(mineKey()); } catch (e) {} }
+// Self-heal (on every render, once the list has loaded): if my
+// confirmed name is no longer in today's done list (6:30 AM reset, or
+// someone else toggled it off), forget it so this phone can tap again.
+function healMine() {
+  var m = getMine();
+  if (m && done.indexOf(m) < 0) setMine('');
+}
+
 // Mon–Fri perfect list (Sujitha, 2026-12-05): members who tapped Chain
 // Prayer Done every day Monday..today. Comes from the server with the
 // normal state (s.perfect). perfectOpen = the box is tapped open.
@@ -342,6 +382,7 @@ function saveLocal(arr) { try { localStorage.setItem(LOCAL_KEY, JSON.stringify(a
 
 function applyServerState(s) {
   if (!s) return;
+  stateLoaded = true;
   if (Array.isArray(s.names)) extraNames = s.names.filter(function(n){ return typeof n === 'string' && n.trim(); });
   if (Array.isArray(s.prayer)) done = validList(s.prayer);
   else if (Array.isArray(s.done)) done = validList(s.done); // old single-list shape
@@ -390,6 +431,7 @@ function renderPerfect() {
 }
 
 function render() {
+  if (stateLoaded) healMine();
   var all = allNames();
   document.getElementById('count').textContent = done.length + ' / ' + all.length + ' done';
   document.getElementById('bar').style.width = (all.length ? done.length / all.length * 100 : 0) + '%';
@@ -421,6 +463,7 @@ function refreshFromServer() {
   }).catch(function(){
     apiOK = false;
     done = loadLocal();
+    stateLoaded = true;
     render();
   });
 }
@@ -431,11 +474,28 @@ function localToggle(name) {
   saveLocal(done);
 }
 
+
+// One box per phone per day (Sujitha, 2026-12-07): tap a white box ->
+// confirm popup; tap YOUR OWN green box again -> undo, no popup;
+// tap another box while you have one confirmed, or a green box that
+// belongs to someone else -> blocked with a message.
 function toggleName(name) {
-  // Merged page: tapping your name also shows today's assignment
-  // (family + kid + prayer point) — only on the tap that marks done,
-  // and only for pray-ers with an assignment today.
-  if (done.indexOf(name) < 0) showAssignment(name);
+  var mine = getMine();
+  if (mine && normN(mine) === normN(name)) {
+    if (done.indexOf(name) >= 0) { undoName(name); return; }
+    setMine('');
+    mine = '';
+  }
+  if (mine) { showBlockDialog('You already did ' + mine + '. Tap it again to undo if it was a mistake.'); return; }
+  if (done.indexOf(name) >= 0) { showBlockDialog(name + ' already did ' + DONE_SHORT + '.'); return; }
+  showConfirmDialog(name);
+}
+
+// Mark a name done (after the confirm popup's OK): POST toggles it on,
+// then show today's assignment dialog if one exists for that name
+// (same showAssignment as before); offline, toggle the local list.
+// Remember it as this phone's box.
+function markName(name) {
   if (apiOK) {
     marking[normN(name)] = true;
     fetch(API, { method: 'POST', headers: { 'Content-Type': 'application/json' }, body: JSON.stringify({ name: name, type: TYPE }) })
@@ -446,6 +506,23 @@ function toggleName(name) {
     localToggle(name);
     render();
   }
+  setMine(name);
+  showAssignment(name);
+}
+
+// Undo this phone's own confirmed box: POST toggles it off (the name
+// itself is never deleted from the list); offline, toggle the local list.
+function undoName(name) {
+  if (apiOK) {
+    fetch(API, { method: 'POST', headers: { 'Content-Type': 'application/json' }, body: JSON.stringify({ name: name, type: TYPE }) })
+      .then(function(r){ if (!r.ok) throw new Error('http ' + r.status); return r.json(); })
+      .then(function(s){ applyServerState(s); render(); })
+      .catch(function(){ apiOK = false; localToggle(name); render(); });
+  } else {
+    localToggle(name);
+    render();
+  }
+  setMine('');
 }
 
 // Long-press to delete a TYPED name (Sujitha, 2026-12-05): press and
@@ -500,6 +577,34 @@ function armLongPress(b, name) {
 }
 document.getElementById('deleteYesBtn').onclick = confirmDeleteName;
 document.getElementById('deleteNoBtn').onclick = hideDeleteDialog;
+// Confirm popup (Sujitha, 2026-12-07): tap a white name box -> this
+// dialog shows "DONE_LABEL by [Name]". OK marks it done; Cancel does
+// nothing. The same dialog also shows the one-box block messages,
+// with OK only.
+var confirmOnOk = null;
+function showConfirmDialog(name, onOk) {
+  confirmOnOk = onOk || function(){ markName(name); };
+  document.getElementById('confirmText').textContent = DONE_LABEL + ' by ' + name;
+  document.getElementById('confirmCancelBtn').style.display = '';
+  document.getElementById('confirmDialog').classList.add('show');
+}
+function showBlockDialog(text) {
+  confirmOnOk = null;
+  document.getElementById('confirmText').textContent = text;
+  document.getElementById('confirmCancelBtn').style.display = 'none';
+  document.getElementById('confirmDialog').classList.add('show');
+}
+function hideConfirmDialog() {
+  confirmOnOk = null;
+  document.getElementById('confirmDialog').classList.remove('show');
+}
+document.getElementById('confirmOkBtn').onclick = function(){
+  var cb = confirmOnOk;
+  hideConfirmDialog();
+  if (cb) cb();
+};
+document.getElementById('confirmCancelBtn').onclick = hideConfirmDialog;
+
 
 // "Join" box for new members (Sujitha, 2026-12-05): joining is OPEN —
 // anyone may join. A new person types their name and taps Join; the
