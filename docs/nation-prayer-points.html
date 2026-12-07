@@ -63,6 +63,11 @@ footer { text-align: center; color: #888; font-size: 14px; margin-top: 20px; fon
 .monthlybox h2 { font-size: 18px; font-weight: 900; color: #2e7d32; margin: 0 0 8px; }
 .monthlybox .line { font-size: 17px; font-weight: 700; color: #2e7d32; line-height: 1.6; }
 .monthlybox .empty { font-size: 16px; color: #555; }
+/* Monthly box is now a link to the separate details page (Sujitha,
+   2026-12-07): tapping it opens nation-prayer-details.html instead
+   of showing the names inline on this page. */
+a.monthlybox { display: block; cursor: pointer; text-decoration: none; color: inherit; }
+.monthlybox .tap { font-size: 16px; font-weight: 700; color: #2e7d32; }
 /* Long-press delete (Sujitha, 2026-12-05): a typed name can be
    deleted by pressing and holding its button. No text selection or
    callout while holding. */
@@ -136,10 +141,10 @@ footer { text-align: center; color: #888; font-size: 14px; margin-top: 20px; fon
 <div class="offline" id="offlineNote" hidden>Offline — taps show on this phone only. Internet வந்ததும் shared list வரும்.</div>
 <div class="note">Ekkala Thoni Ministries &bull; ஜெப வீரர்கள்</div>
 <footer>ஜெபித்த பிறகு உங்கள் பெயரை touch செய்யுங்கள்.</footer>
-<div class="monthlybox" id="monthlyBox">
-<h2>📅 இந்த மாதம் எல்லா வாரமும் Nation Prayer Done</h2>
-<div id="monthlyList"><div class="empty">இன்னும் யாரும் எல்லா வாரமும் Nation Prayer Done பண்ணல.</div></div>
-</div>
+<a class="monthlybox" id="monthlyBox" href="nation-prayer-details.html">
+<h2 id="monthlyBoxLabel">📅 இந்த மாதம் (டிசம்பர்) தேசத்திற்கான ஜெபத்தை தவறாமல் செய்தவர்கள் விவரம்</h2>
+<div class="tap">விவரங்களைப் பார்க்க touch பண்ணுங்கள் ›</div>
+</a>
 </div>
 
 <div class="closed" id="closedOverlay"><div class="card">
@@ -168,7 +173,6 @@ var API = 'https://ekkala-thoni-whatsapp-reply.onrender.com/api/prayer-done';
 var NAMES = ["Sis. மல்லிகா ஜெயசிங்", "Sis. கிருபா முனுசாமி", "Sis. ஹெப்சி மோசஸ்", "Sis. ஜேனட் செல்வின்", "Sis. சுஜிதா", "Sis. அனிதா D", "Sis. ரூபி", "Sis. சுபா", "Sis. மங்களம்", "Sis. தியாக ஜோதி", "Sis. கிருபாவதி", "Sis. ஜூலி நெல்சன்", "Sis. ஜெர்லின்", "Sis. செல்வகுமாரி", "Sis. ரஜூலா", "Sis. ஜாய்தாசன்", "Sis. வசந்தா", "Sis. ஜோஸ்பின் அணி", "Sis. ஹில்சியா", "Sis. ரோஸ்மேரி பிரான்சிஸ்", "Sis. சாந்தி சுரேஷ்", "Sis. ஸ்ரீலதா", "Sis. ஸ்டெல்லா எஸ்தர்", "Sis. ஸ்டெல்லா கனகராஜ்", "Sis. ஜாய் திலகம்", "Sis. ஹெலன்", "Sis. கஸ்தூரி", "Sis. டோரா", "Sis. அணி", "Sis. சுமதி", "Sis. ரோஸ் மேரி", "Sis. பபிஷா ஆனந்த", "Sis. மிஸ்பா கிங்", "Sis. மிஸ்பா ஜெர்லின்", "Sis. மீனாகுமாரி", "Sis. ருக்மணி பிரேம்", "Sis. ஆனந்த செல்வி", "Sis. ஷர்லி", "Sis. ஜெஸ்லி", "Sis. ஷர்மி", "Sis. செல்வி கோரேஸ்", "Sis. அஜிலா", "Sis. ஜெய செல்வி", "Sis. அன்னாள்", "Sis. மெர்சி", "Sis. பொன்ராணி", "Sis. ஏ. பெனிட்டா", "Sis. சுஜி", "Sis. கலைவாணி", "Sis. விஜி", "Sis. கிளாடிஸ் ஜெமிலா", "Sis. ஜோஸ்பின் ஸ்டார்லின்", "Sis. மேபிள்", "Sis. சகுந்தலா", "Sis. ஹேமலதா", "Sis. பெட்டி", "Sis. சுகந்தி", "Sis. வனஜா", "Sis. மேரி சேகர்", "Sis. சத்தியவாணி"];
 function normN(n){ return String(n || '').trim().replace(/\s+/g, ' ').replace(/^sis\.\s*/i, '').toLowerCase(); }
 var done = [];
-var monthly = [];
 var TYPE = 'nation';
 // Nation Prayer week (Sujitha, 2026-12-07): the Nation done list runs
 // Monday -> Saturday 11:30 PM IST with NO daily reset — whoever marks
@@ -241,6 +245,24 @@ try {
   document.getElementById('todayDate').textContent = '';
 }
 
+// Monthly-details button label (Sujitha, 2026-12-07): the month name
+// in parentheses auto-changes every month — டிசம்பர் -> ஜனவரி ->
+// பிப்ரவரி -> ... — computed from the current India date, so the
+// button always shows the current month without any edit.
+var TAMIL_MONTHS = ['ஜனவரி','பிப்ரவரி','மார்ச்','ஏப்ரல்','மே','ஜூன்','ஜூலை','ஆகஸ்ட்','செப்டம்பர்','அக்டோபர்','நவம்பர்','டிசம்பர்'];
+function tamilMonthName() {
+  var ist = new Date(Date.now() + 5.5 * 3600000);
+  return TAMIL_MONTHS[ist.getUTCMonth()] || '';
+}
+function monthlyDetailsLabel() {
+  var mn = tamilMonthName();
+  return mn ? ('இந்த மாதம் (' + mn + ') தேசத்திற்கான ஜெபத்தை தவறாமல் செய்தவர்கள் விவரம்') : 'இந்த மாதம் தேசத்திற்கான ஜெபத்தை தவறாமல் செய்தவர்கள் விவரம்';
+}
+try {
+  var mbl = document.getElementById('monthlyBoxLabel');
+  if (mbl) mbl.textContent = '📅 ' + monthlyDetailsLabel();
+} catch (e) {}
+
 function allNames() {
   var out = NAMES.slice();
   var seen = {};
@@ -270,7 +292,6 @@ function applyServerState(s) {
   stateLoaded = true;
   if (Array.isArray(s.names)) extraNames = s.names.filter(function(n){ return typeof n === 'string' && n.trim(); });
   if (Array.isArray(s.nation)) done = validList(s.nation);
-  if (Array.isArray(s.nationMonthly)) monthly = validList(s.nationMonthly);
 }
 
 function render() {
@@ -283,14 +304,6 @@ function render() {
     box.innerHTML = done.map(function(n, i){ return '<div class="line">' + (i + 1) + '. Nation Prayer done by ' + n + '</div>'; }).join('');
   } else {
     box.innerHTML = '<div class="empty">இன்னும் யாரும் nation prayer done பண்ணல.</div>';
-  }
-  var mbox = document.getElementById('monthlyList');
-  if (mbox) {
-    if (monthly.length) {
-      mbox.innerHTML = monthly.map(function(n, i){ return '<div class="line">' + (i + 1) + '. ' + n + '</div>'; }).join('');
-    } else {
-      mbox.innerHTML = '<div class="empty">இன்னும் யாரும் எல்லா வாரமும் Nation Prayer Done பண்ணல.</div>';
-    }
   }
   var wrap = document.getElementById('names');
   wrap.innerHTML = '';
