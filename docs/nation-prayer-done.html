@@ -298,7 +298,7 @@ function toggleName(name) {
     mine = '';
   }
   if (mine) { showBlockDialog('You already did ' + mine + '. Tap it again to undo if it was a mistake.'); return; }
-  if (done.indexOf(name) >= 0) { showBlockDialog(name + ' already did ' + DONE_SHORT + '.'); return; }
+  if (done.indexOf(name) >= 0) { showBlockDialog(name + ' ஏற்கனவே Nation Prayer Done பண்ணிட்டாங்க.'); return; }
   showConfirmDialog(name);
 }
 
@@ -443,7 +443,7 @@ function submitTypedName() {
     mine = '';
   }
   if (mine) { showBlockDialog('You already did ' + mine + '. Tap it again to undo if it was a mistake.'); return; }
-  if (done.indexOf(name) >= 0) { showBlockDialog(name + ' already did ' + DONE_SHORT + '.'); return; }
+  if (done.indexOf(name) >= 0) { showBlockDialog(name + ' ஏற்கனவே Nation Prayer Done பண்ணிட்டாங்க.'); return; }
   showConfirmDialog(name, function(){ markTypedName(name, input, err); });
 }
 // Mark a typed name done after the confirm popup's OK: POST with
