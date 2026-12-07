@@ -137,6 +137,7 @@ footer { text-align: center; color: #888; font-size: 14px; margin-top: 20px; fon
 .confirmdialog .confirm-ok { color: #fff; background: #2e7d32; border: 2px solid #2e7d32; }
 .confirmdialog .confirm-cancel { color: #333; background: #fff; border: 2px solid #999; }
 </style></head><body>
+<img class="topbanner" src="prayer-top-banner.jpg" alt="Chain Prayer" style="width:100%;height:auto;display:block;">
 <div class="wrap">
 <div class="toprow"><button class="closebtn close-direct" id="closeDirectBtn">Close</button></div>
 <header>
@@ -222,6 +223,10 @@ footer { text-align: center; color: #888; font-size: 14px; margin-top: 20px; fon
 var API = 'https://ekkala-thoni-whatsapp-reply.onrender.com/api/prayer-done';
 var NAMES = ["Sis. மல்லிகா ஜெயசிங்", "Sis. கிருபா முனுசாமி", "Sis. ஹெப்சி மோசஸ்", "Sis. ஜேனட் செல்வின்", "Sis. சுஜிதா", "Sis. அனிதா D", "Sis. ரூபி", "Sis. சுபா", "Sis. மங்களம்", "Sis. தியாக ஜோதி", "Sis. கிருபாவதி", "Sis. ஜூலி நெல்சன்", "Sis. ஜெர்லின்", "Sis. செல்வகுமாரி", "Sis. ரஜூலா", "Sis. ஜாய்தாசன்", "Sis. வசந்தா", "Sis. ஜோஸ்பின் அணி", "Sis. ஹில்சியா", "Sis. ரோஸ்மேரி பிரான்சிஸ்", "Sis. சாந்தி சுரேஷ்", "Sis. ஸ்ரீலதா", "Sis. ஸ்டெல்லா எஸ்தர்", "Sis. கஸ்தூரி", "Sis. அணி", "Sis. சகுந்தலா", "Sis. பிளசி"];
 function normN(n){ return String(n || '').trim().replace(/\s+/g, ' ').replace(/^sis\.\s*/i, '').toLowerCase(); }
+// Display a stored "Sis. X" name as "Sister X" (Sujitha, 2026-12-07).
+// Display-only: the stored/API value stays "Sis. X" so done
+// matching keeps working.
+function dispName(n){ return (n || '').replace(/^Sis\. /, 'Sister '); }
 var done = [];
 var TYPE = 'prayer';
 var extraNames = [];
@@ -295,7 +300,7 @@ function showAssignment(name) {
   var a = day && day[normN(name)];
   if (!a) return false;
   assignName = name;
-  document.getElementById('assignFamily').textContent = 'குடும்பம்: ' + a.f;
+  document.getElementById('assignFamily').textContent = 'குடும்பம்: Sister ' + a.f;
   document.getElementById('assignKid').textContent = a.g + ': ' + a.k;
   var pt = PRAYER_POINTS[indiaDateStr()];
   var ppbox = document.getElementById('assignPpBox');
@@ -307,11 +312,20 @@ function showAssignment(name) {
     // appear at all — no "not yet arrived" message either.
     ppbox.style.display = 'none';
   }
+  // OK button only when a prayer point is shown (Sujitha, 2026-12-07):
+  // otherwise only "Chain Prayer Done" shows.
+  document.getElementById('assignOkBtn').style.display = pt ? '' : 'none';
   document.getElementById('assignDialog').classList.add('show');
   return true;
 }
 function hideAssignment() { assignName = ''; document.getElementById('assignDialog').classList.remove('show'); }
 document.getElementById('assignOkBtn').onclick = hideAssignment;
+// Tap outside the card dismisses the assignment dialog (Sujitha,
+// 2026-12-07): needed because the OK button is hidden when there
+// is no prayer point, so the dialog must still be closable.
+document.getElementById('assignDialog').addEventListener('click', function(e){
+  if (e.target === this) hideAssignment();
+});
 // "Chain Prayer Done" in the assignment dialog (Sujitha, 2026-12-07):
 // the assignment is shown FIRST (tap a name box -> assignment), and
 // only after praying does the member tap this. It opens the Done
@@ -377,7 +391,7 @@ function render() {
   document.getElementById('bar').style.width = (all.length ? done.length / all.length * 100 : 0) + '%';
   var box = document.getElementById('doneList');
   if (done.length) {
-    box.innerHTML = done.map(function(n, i){ return '<div class="line">' + (i + 1) + '. Chain Prayer done by ' + n + '</div>'; }).join('');
+    box.innerHTML = done.map(function(n, i){ return '<div class="line">' + (i + 1) + '. Chain Prayer done by ' + dispName(n) + '</div>'; }).join('');
   } else {
     box.innerHTML = '<div class="empty">இன்னும் யாரும் chain prayer done பண்ணல.</div>';
   }
@@ -386,7 +400,7 @@ function render() {
   all.forEach(function(n){
     var b = document.createElement('button');
     b.className = 'namebtn' + (done.indexOf(n) >= 0 ? ' done' : '');
-    b.textContent = (done.indexOf(n) >= 0 ? '✓ ' : '') + n;
+    b.textContent = (done.indexOf(n) >= 0 ? '✓ ' : '') + dispName(n);
     armLongPress(b, n);
     b.onclick = function(){ if (Date.now() < suppressClickUntil) return; toggleName(n); };
     wrap.appendChild(b);
@@ -427,8 +441,8 @@ function toggleName(name) {
     setMine('');
     mine = '';
   }
-  if (mine) { showBlockDialog('You already did ' + mine + '. Tap it again to undo if it was a mistake.'); return; }
-  if (done.indexOf(name) >= 0) { showBlockDialog(name + ' already did ' + DONE_SHORT + '.'); return; }
+  if (mine) { showBlockDialog('You already did ' + dispName(mine) + '. Tap it again to undo if it was a mistake.'); return; }
+  if (done.indexOf(name) >= 0) { showBlockDialog(dispName(name) + ' already did ' + DONE_SHORT + '.'); return; }
   if (!showAssignment(name)) showConfirmDialog(name);
 }
 
@@ -480,7 +494,7 @@ function isCustomName(n) {
 }
 function showDeleteDialog(name) {
   deleteName = name;
-  document.getElementById('deleteNameText').textContent = "Delete '" + name + "'?";
+  document.getElementById('deleteNameText').textContent = "Delete '" + dispName(name) + "'?";
   document.getElementById('deleteErr').hidden = true;
   document.getElementById('deleteDialog').classList.add('show');
 }
@@ -524,7 +538,7 @@ document.getElementById('deleteNoBtn').onclick = hideDeleteDialog;
 var confirmOnOk = null;
 function showConfirmDialog(name, onOk) {
   confirmOnOk = onOk || function(){ markName(name); };
-  document.getElementById('confirmText').textContent = DONE_LABEL + ' by ' + name;
+  document.getElementById('confirmText').textContent = DONE_LABEL + ' by ' + dispName(name);
   document.getElementById('confirmCancelBtn').style.display = '';
   document.getElementById('confirmDialog').classList.add('show');
 }
@@ -560,7 +574,7 @@ function highlightNameBox(name) {
   var btns = document.querySelectorAll('#names .namebtn');
   for (var i = 0; i < btns.length; i++) {
     var t = btns[i].textContent.replace(/^✓\s*/, '');
-    if (t === name) {
+    if (t === dispName(name)) {
       var b = btns[i];
       b.scrollIntoView({ block: 'center' });
       b.classList.add('flash');
