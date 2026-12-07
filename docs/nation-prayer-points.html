@@ -172,6 +172,10 @@ a.monthlybox { display: block; cursor: pointer; text-decoration: none; color: in
 var API = 'https://ekkala-thoni-whatsapp-reply.onrender.com/api/prayer-done';
 var NAMES = ["Sis. மல்லிகா ஜெயசிங்", "Sis. கிருபா முனுசாமி", "Sis. ஹெப்சி மோசஸ்", "Sis. ஜேனட் செல்வின்", "Sis. சுஜிதா", "Sis. அனிதா D", "Sis. ரூபி", "Sis. சுபா", "Sis. மங்களம்", "Sis. தியாக ஜோதி", "Sis. கிருபாவதி", "Sis. ஜூலி நெல்சன்", "Sis. ஜெர்லின்", "Sis. செல்வகுமாரி", "Sis. ரஜூலா", "Sis. ஜாய்தாசன்", "Sis. வசந்தா", "Sis. ஜோஸ்பின் அணி", "Sis. ஹில்சியா", "Sis. ரோஸ்மேரி பிரான்சிஸ்", "Sis. சாந்தி சுரேஷ்", "Sis. ஸ்ரீலதா", "Sis. ஸ்டெல்லா எஸ்தர்", "Sis. ஸ்டெல்லா கனகராஜ்", "Sis. ஜாய் திலகம்", "Sis. ஹெலன்", "Sis. கஸ்தூரி", "Sis. டோரா", "Sis. அணி", "Sis. சுமதி", "Sis. ரோஸ் மேரி", "Sis. பபிஷா ஆனந்த", "Sis. மிஸ்பா கிங்", "Sis. மிஸ்பா ஜெர்லின்", "Sis. மீனாகுமாரி", "Sis. ருக்மணி பிரேம்", "Sis. ஆனந்த செல்வி", "Sis. ஷர்லி", "Sis. ஜெஸ்லி", "Sis. ஷர்மி", "Sis. செல்வி கோரேஸ்", "Sis. அஜிலா", "Sis. ஜெய செல்வி", "Sis. அன்னாள்", "Sis. மெர்சி", "Sis. பொன்ராணி", "Sis. ஏ. பெனிட்டா", "Sis. சுஜி", "Sis. கலைவாணி", "Sis. விஜி", "Sis. கிளாடிஸ் ஜெமிலா", "Sis. ஜோஸ்பின் ஸ்டார்லின்", "Sis. மேபிள்", "Sis. சகுந்தலா", "Sis. ஹேமலதா", "Sis. பெட்டி", "Sis. சுகந்தி", "Sis. வனஜா", "Sis. மேரி சேகர்", "Sis. சத்தியவாணி"];
 function normN(n){ return String(n || '').trim().replace(/\s+/g, ' ').replace(/^sis\.\s*/i, '').toLowerCase(); }
+// Display a stored "Sis. X" name as "Sister X" (Sujitha, 2026-12-07).
+// Display-only: the stored/API value stays "Sis. X" so done
+// matching keeps working.
+function dispName(n){ return (n || '').replace(/^Sis\. /, 'Sister '); }
 var done = [];
 var TYPE = 'nation';
 // Nation Prayer week (Sujitha, 2026-12-07): the Nation done list runs
@@ -301,7 +305,7 @@ function render() {
   document.getElementById('bar').style.width = (all.length ? done.length / all.length * 100 : 0) + '%';
   var box = document.getElementById('doneList');
   if (done.length) {
-    box.innerHTML = done.map(function(n, i){ return '<div class="line">' + (i + 1) + '. Nation Prayer done by ' + n + '</div>'; }).join('');
+    box.innerHTML = done.map(function(n, i){ return '<div class="line">' + (i + 1) + '. Nation Prayer done by ' + dispName(n) + '</div>'; }).join('');
   } else {
     box.innerHTML = '<div class="empty">இன்னும் யாரும் nation prayer done பண்ணல.</div>';
   }
@@ -310,7 +314,7 @@ function render() {
   all.forEach(function(n){
     var b = document.createElement('button');
     b.className = 'namebtn' + (done.indexOf(n) >= 0 ? ' done' : '');
-    b.textContent = (done.indexOf(n) >= 0 ? '✓ ' : '') + n;
+    b.textContent = (done.indexOf(n) >= 0 ? '✓ ' : '') + dispName(n);
     armLongPress(b, n);
     b.onclick = function(){ if (Date.now() < suppressClickUntil) return; toggleName(n); };
     wrap.appendChild(b);
@@ -349,8 +353,8 @@ function toggleName(name) {
     setMine('');
     mine = '';
   }
-  if (mine) { showBlockDialog('You already did ' + mine + '. Tap it again to undo if it was a mistake.'); return; }
-  if (done.indexOf(name) >= 0) { showBlockDialog(name + ' ஏற்கனவே Nation Prayer Done பண்ணிட்டாங்க.'); return; }
+  if (mine) { showBlockDialog('You already did ' + dispName(mine) + '. Tap it again to undo if it was a mistake.'); return; }
+  if (done.indexOf(name) >= 0) { showBlockDialog(dispName(name) + ' ஏற்கனவே Nation Prayer Done பண்ணிட்டாங்க.'); return; }
   showConfirmDialog(name);
 }
 
@@ -399,7 +403,7 @@ function isCustomName(n) {
 }
 function showDeleteDialog(name) {
   deleteName = name;
-  document.getElementById('deleteNameText').textContent = "Delete '" + name + "'?";
+  document.getElementById('deleteNameText').textContent = "Delete '" + dispName(name) + "'?";
   document.getElementById('deleteErr').hidden = true;
   document.getElementById('deleteDialog').classList.add('show');
 }
@@ -443,7 +447,7 @@ document.getElementById('deleteNoBtn').onclick = hideDeleteDialog;
 var confirmOnOk = null;
 function showConfirmDialog(name, onOk) {
   confirmOnOk = onOk || function(){ markName(name); };
-  document.getElementById('confirmText').textContent = DONE_LABEL + ' by ' + name;
+  document.getElementById('confirmText').textContent = DONE_LABEL + ' by ' + dispName(name);
   document.getElementById('confirmCancelBtn').style.display = '';
   document.getElementById('confirmDialog').classList.add('show');
 }
@@ -494,8 +498,8 @@ function submitTypedName() {
     setMine('');
     mine = '';
   }
-  if (mine) { showBlockDialog('You already did ' + mine + '. Tap it again to undo if it was a mistake.'); return; }
-  if (done.indexOf(name) >= 0) { showBlockDialog(name + ' ஏற்கனவே Nation Prayer Done பண்ணிட்டாங்க.'); return; }
+  if (mine) { showBlockDialog('You already did ' + dispName(mine) + '. Tap it again to undo if it was a mistake.'); return; }
+  if (done.indexOf(name) >= 0) { showBlockDialog(dispName(name) + ' ஏற்கனவே Nation Prayer Done பண்ணிட்டாங்க.'); return; }
   showConfirmDialog(name, function(){ markTypedName(name, input, err); });
 }
 // Mark a typed name done after the confirm popup's OK: POST with
