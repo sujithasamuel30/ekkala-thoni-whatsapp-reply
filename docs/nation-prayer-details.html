@@ -1,0 +1,134 @@
+<!DOCTYPE html>
+<html lang="ta"><head><meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<meta http-equiv="Cache-Control" content="no-cache, no-store, must-revalidate">
+<meta http-equiv="Pragma" content="no-cache">
+<meta http-equiv="Expires" content="0">
+<title>Nation Prayer விவரங்கள் - Ekkala Thoni Ministries</title>
+<link rel="preconnect" href="https://fonts.googleapis.com">
+<link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+<link href="https://fonts.googleapis.com/css2?family=Noto+Serif+Tamil:wght@400;700;900&display=swap" rel="stylesheet">
+<style>
+* { box-sizing: border-box; }
+body { font-family: 'Noto Serif Tamil', serif; margin: 0; background: #fdf8ec; color: #111; }
+.wrap { max-width: 640px; margin: 0 auto; padding: 16px 12px 40px; }
+header { text-align: center; background: #1b4fc6; color: #fff; border-radius: 14px; padding: 16px 10px 14px; }
+header .logo { width: 96px; height: 96px; border-radius: 50%; background: #fff; border: 3px solid #d4af37; display: block; margin: 0 auto 10px; }
+header h1 { font-size: 28px; font-weight: 900; margin: 0 0 4px; }
+header .globe { font-size: 40px; }
+header .date { font-size: 15px; opacity: 0.95; }
+header .time { font-size: 17px; font-weight: 700; margin-top: 4px; }
+.sectitle { text-align: center; font-size: 24px; font-weight: 900; margin: 24px 0 4px; }
+.subcount { text-align: center; font-size: 19px; font-weight: 900; color: #2e7d32; margin: 4px 0 8px; }
+.weeknote { text-align: center; font-size: 15px; font-weight: 700; color: #555; margin: 2px 0 8px; }
+.donebox { background: #e8f5e9; border: 2px solid #4caf50; border-radius: 12px; padding: 12px 14px; margin-top: 16px; }
+.donebox h2 { font-size: 20px; font-weight: 900; color: #2e7d32; margin: 0 0 8px; }
+.donebox .line { font-size: 19px; font-weight: 700; color: #2e7d32; line-height: 1.6; }
+.donebox .empty { font-size: 16px; color: #555; }
+/* Monthly perfect box — same style as the Nation points page. */
+.monthlybox { background: #e8f5e9; border: 2px solid #4caf50; border-radius: 12px; padding: 12px 14px; margin-top: 20px; }
+.monthlybox h2 { font-size: 18px; font-weight: 900; color: #2e7d32; margin: 0 0 8px; }
+.monthlybox .line { font-size: 17px; font-weight: 700; color: #2e7d32; line-height: 1.6; }
+.monthlybox .empty { font-size: 16px; color: #555; }
+.backrow { display: flex; justify-content: flex-start; margin-bottom: 10px; }
+.backbtn { display: inline-block; padding: 10px 18px; font-family: inherit; font-size: 16px; font-weight: 700; color: #fff; background: #1b4fc6; border: 2px solid #1b4fc6; border-radius: 999px; cursor: pointer; text-decoration: none; }
+.backwrap { text-align: center; margin-top: 24px; }
+.note { text-align: center; color: #888; font-size: 13px; margin-top: 16px; }
+.offline { text-align: center; color: #b26a00; font-size: 14px; margin-top: 10px; }
+footer { text-align: center; color: #888; font-size: 14px; margin-top: 20px; font-style: italic; }
+</style></head><body>
+<div class="wrap">
+<div class="backrow"><a class="backbtn" href="nation-prayer-points.html">← திரும்ப</a></div>
+<header>
+<img class="logo" src="ekkala-thoni-logo.png" alt="Ekkala Thoni Ministries logo">
+<h1><span class="globe">🌍</span> தேசத்திற்கான ஜெப விவரங்கள்</h1>
+<div class="date" id="todayDate"></div>
+<div class="time">Every Monday 7:30 – 10:00 PM (India Time)</div>
+</header>
+
+<div class="sectitle">🙏 இந்த வாரம் Nation Prayer Done பண்ணவங்க</div>
+<div class="weeknote" id="weekNote"></div>
+<div class="subcount" id="weekCount"></div>
+<div class="donebox">
+<h2>✓ Nation Prayer done by</h2>
+<div id="weekList"><div class="empty">இன்னும் யாரும் இந்த வாரம் Nation Prayer Done பண்ணல.</div></div>
+</div>
+
+<div class="sectitle" id="monthSectTitle">📅 இந்த மாதம் (டிசம்பர்) தேசத்திற்கான ஜெபத்தை தவறாமல் செய்தவர்கள் விவரம்</div>
+<div class="subcount" id="monthCount"></div>
+<div class="monthlybox">
+<h2 id="monthBoxTitle">📅 இந்த மாதம் (டிசம்பர்) தேசத்திற்கான ஜெபத்தை தவறாமல் செய்தவர்கள் விவரம்</h2>
+<div id="monthList"><div class="empty">இன்னும் யாரும் எல்லா வாரமும் Nation Prayer Done பண்ணல.</div></div>
+</div>
+
+<div class="backwrap"><a class="backbtn" href="nation-prayer-points.html">← ஜெப குறிப்புகளுக்கு திரும்ப</a></div>
+<div class="offline" id="offlineNote" hidden>Offline — Internet வந்ததும் புதிய விவரங்கள் வரும்.</div>
+<div class="note">Ekkala Thoni Ministries &bull; ஜெப வீரர்கள்</div>
+<footer>ஜெபித்த பிறகு உங்கள் பெயரை touch செய்யுங்கள்.</footer>
+</div>
+
+<script>
+var API = 'https://ekkala-thoni-whatsapp-reply.onrender.com/api/prayer-done';
+
+// India date for the header (same as the Nation points page).
+try {
+  var weekday = new Intl.DateTimeFormat('ta-IN', { timeZone: 'Asia/Kolkata', weekday: 'long' }).format(new Date());
+  var dstr = new Intl.DateTimeFormat('en-GB', { timeZone: 'Asia/Kolkata', day: '2-digit', month: '2-digit', year: 'numeric' }).format(new Date()).replace(/\//g, '-');
+  document.getElementById('todayDate').textContent = weekday + ' ' + dstr;
+} catch (e) {
+  document.getElementById('todayDate').textContent = '';
+}
+
+// Monthly heading (Sujitha, 2026-12-07): same wording as the button
+// on the points page, with the month name in parentheses auto-changing
+// every month — டிசம்பர் -> ஜனவரி -> ... — from the current India date.
+var TAMIL_MONTHS = ['ஜனவரி','பிப்ரவரி','மார்ச்','ஏப்ரல்','மே','ஜூன்','ஜூலை','ஆகஸ்ட்','செப்டம்பர்','அக்டோபர்','நவம்பர்','டிசம்பர்'];
+function tamilMonthName() {
+  var ist = new Date(Date.now() + 5.5 * 3600000);
+  return TAMIL_MONTHS[ist.getUTCMonth()] || '';
+}
+function monthlyDetailsLabel() {
+  var mn = tamilMonthName();
+  return mn ? ('இந்த மாதம் (' + mn + ') தேசத்திற்கான ஜெபத்தை தவறாமல் செய்தவர்கள் விவரம்') : 'இந்த மாதம் தேசத்திற்கான ஜெபத்தை தவறாமல் செய்தவர்கள் விவரம்';
+}
+try {
+  var ml = '📅 ' + monthlyDetailsLabel();
+  var mst = document.getElementById('monthSectTitle');
+  if (mst) mst.textContent = ml;
+  var mbt = document.getElementById('monthBoxTitle');
+  if (mbt) mbt.textContent = ml;
+} catch (e) {}
+
+function esc(s){ return String(s).replace(/&/g,'&amp;').replace(/</g,'&lt;').replace(/>/g,'&gt;'); }
+function renderList(el, arr, emptyText){
+  if (arr && arr.length) {
+    el.innerHTML = arr.map(function(n, i){ return '<div class="line">' + (i + 1) + '. ' + esc(n) + '</div>'; }).join('');
+  } else {
+    el.innerHTML = '<div class="empty">' + emptyText + '</div>';
+  }
+}
+
+function refresh(){
+  fetch(API).then(function(r){ if (!r.ok) throw new Error('http ' + r.status); return r.json(); }).then(function(s){
+    document.getElementById('offlineNote').hidden = true;
+    // This week's Nation Prayer done names (live weekly list; the
+    // server clears it after Saturday 11:30 PM IST, same as the
+    // points page).
+    var week = Array.isArray(s.nation) ? s.nation : [];
+    // This month's perfect names (did Nation Prayer done in EVERY
+    // week of the month so far; survives the Saturday clear).
+    var month = Array.isArray(s.nationMonthly) ? s.nationMonthly : [];
+    renderList(document.getElementById('weekList'), week, 'இன்னும் யாரும் இந்த வாரம் Nation Prayer Done பண்ணல.');
+    renderList(document.getElementById('monthList'), month, 'இன்னும் யாரும் எல்லா வாரமும் Nation Prayer Done பண்ணல.');
+    document.getElementById('weekCount').textContent = week.length + ' பேர்';
+    document.getElementById('monthCount').textContent = month.length + ' பேர்';
+    var wn = document.getElementById('weekNote');
+    if (wn) wn.textContent = s.nationWeek ? ('வாரம்: ' + s.nationWeek + ' (திங்கள்) முதல்') : '';
+  }).catch(function(){
+    document.getElementById('offlineNote').hidden = false;
+  });
+}
+refresh();
+setInterval(refresh, 30000);
+</script>
+</body></html>
