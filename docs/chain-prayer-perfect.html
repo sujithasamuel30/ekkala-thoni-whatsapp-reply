@@ -1,0 +1,141 @@
+<!DOCTYPE html>
+<html lang="ta"><head><meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<meta http-equiv="Cache-Control" content="no-cache, no-store, must-revalidate">
+<meta http-equiv="Pragma" content="no-cache">
+<meta http-equiv="Expires" content="0">
+<title>திங்கள் முதல் வெள்ளி வரை தவறாமல் ஜெபித்தவர்கள் - Ekkala Thoni Ministries</title>
+<link rel="preconnect" href="https://fonts.googleapis.com">
+<link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+<link href="https://fonts.googleapis.com/css2?family=Noto+Serif+Tamil:wght@400;700;900&display=swap" rel="stylesheet">
+<style>
+* { box-sizing: border-box; }
+body { font-family: 'Noto Serif Tamil', serif; margin: 0; background: #fdf8ec; color: #111; }
+.wrap { max-width: 640px; margin: 0 auto; padding: 16px 12px 40px; }
+header { text-align: center; background: #7a5c00; color: #fff; border-radius: 14px; padding: 18px 10px 16px; }
+header .logo { width: 96px; height: 96px; border-radius: 50%; background: #fff; border: 3px solid #d4af37; display: block; margin: 0 auto 10px; }
+header h1 { font-size: 30px; font-weight: 900; margin: 0 0 2px; }
+header .sub { font-size: 20px; font-weight: 900; margin: 0 0 6px; }
+header .date { font-size: 15px; opacity: 0.95; }
+.backbtn { display: inline-block; margin-bottom: 12px; padding: 10px 18px; font-family: inherit; font-size: 17px; font-weight: 700; color: #fff; background: #2e7d32; border: 2px solid #2e7d32; border-radius: 999px; cursor: pointer; text-decoration: none; }
+.sectitle { text-align: center; font-size: 24px; font-weight: 900; margin: 24px 0 4px; line-height: 1.5; }
+.perfectbox { background: #e8f5e9; border: 2px solid #4caf50; border-radius: 12px; padding: 12px 14px; margin-top: 14px; }
+.perfectmeta { font-size: 16px; font-weight: 700; color: #2e7d32; text-align: center; margin-top: 10px; line-height: 1.5; }
+.perfectlist { margin-top: 8px; }
+.perfectlist .line { font-size: 19px; font-weight: 700; color: #2e7d32; line-height: 1.6; }
+.perfectlist .empty { font-size: 16px; color: #555; text-align: center; }
+.note { text-align: center; color: #888; font-size: 13px; margin-top: 16px; }
+</style></head><body>
+<div class="wrap">
+<a class="backbtn" href="prayer-done.html">&#8592; Chain Prayer Done</a>
+<header>
+<img class="logo" src="ekkala-thoni-logo.png" alt="Ekkala Thoni Ministries logo">
+<h1>Chain Prayer</h1>
+<div class="sub">ஜெபவீரர்கள் group</div>
+<div class="date" id="todayDate"></div>
+</header>
+
+<div class="sectitle">&#127873; திங்கள் முதல் வெள்ளி வரை தவறாமல் ஜெபித்த நபர்களின் பெயர் விவரங்கள்</div>
+<div class="perfectbox">
+<div class="perfectmeta" id="perfectMeta"></div>
+<div class="perfectlist" id="perfectList"><div class="empty">ஏற்றுகிறது…</div></div>
+</div>
+
+<div class="note">Ekkala Thoni Ministries &bull; ஜெப வீரர்கள்</div>
+</div>
+
+<script>
+// Mon–Fri perfect list, own inner page (Sujitha, 2026-12-07): the list
+// used to show inline on prayer-done.html when the green button was
+// tapped; now the button navigates here instead. Same computation as
+// the old inline box — members who tapped Chain Prayer Done every day
+// Monday..today, from the server (s.perfect). Live data, same API.
+var API = 'https://ekkala-thoni-whatsapp-reply.onrender.com/api/prayer-done';
+var NAMES = ["Sis. மல்லிகா ஜெயசிங்", "Sis. கிருபா முனுசாமி", "Sis. ஹெப்சி மோசஸ்", "Sis. ஜேனட் செல்வின்", "Sis. சுஜிதா", "Sis. அனிதா D", "Sis. ரூபி", "Sis. சுபா", "Sis. மங்களம்", "Sis. தியாக ஜோதி", "Sis. கிருபாவதி", "Sis. ஜூலி நெல்சன்", "Sis. ஜெர்லின்", "Sis. செல்வகுமாரி", "Sis. ரஜூலா", "Sis. ஜாய்தாசன்", "Sis. வசந்தா", "Sis. ஜோஸ்பின் அணி", "Sis. ஹில்சியா", "Sis. ரோஸ்மேரி பிரான்சிஸ்", "Sis. சாந்தி சுரேஷ்", "Sis. ஸ்ரீலதா", "Sis. ஸ்டெல்லா எஸ்தர்", "Sis. கஸ்தூரி", "Sis. அணி", "Sis. சகுந்தலா", "Sis. பிளசி"];
+function normN(n){ return String(n || '').trim().replace(/\s+/g, ' ').replace(/^sis\.\s*/i, '').toLowerCase(); }
+var extraNames = [];
+var apiOK = false;
+var perfect = [];
+var perfectDays = 0;
+var perfectFrom = '';
+var perfectThrough = '';
+var perfectLoaded = false;
+
+function allNames() {
+  var out = NAMES.slice();
+  var seen = {};
+  NAMES.forEach(function(n){ seen[normN(n)] = true; });
+  extraNames.forEach(function(n){
+    var k = normN(n);
+    if (n && !seen[k]) { seen[k] = true; out.push(n); }
+  });
+  return out;
+}
+function validList(a) {
+  var lower = {};
+  allNames().forEach(function(n){ lower[normN(n)] = n; });
+  if (!Array.isArray(a)) return [];
+  var out = [];
+  a.forEach(function(n){
+    var canon = lower[normN(n)];
+    if (canon && out.indexOf(canon) < 0) out.push(canon);
+  });
+  return out;
+}
+function fmtDay(dstr) {
+  try {
+    return new Intl.DateTimeFormat('ta-IN', { timeZone: 'Asia/Kolkata', weekday: 'long', day: '2-digit', month: '2-digit' }).format(new Date(dstr + 'T12:00:00'));
+  } catch (e) { return dstr; }
+}
+function renderPerfect() {
+  var meta = document.getElementById('perfectMeta');
+  var box = document.getElementById('perfectList');
+  var range = '';
+  if (perfectFrom && perfectThrough) {
+    range = perfectFrom === perfectThrough ? fmtDay(perfectFrom)
+      : fmtDay(perfectFrom) + ' முதல் ' + fmtDay(perfectThrough) + ' வரை';
+    range += ' (' + perfectDays + ' நாள்)';
+  }
+  meta.textContent = range ? 'சரியாக ஜெபித்தவர்கள் — ' + range : 'சரியாக ஜெபித்தவர்கள்';
+  if (!perfectLoaded && !apiOK) {
+    box.innerHTML = '<div class="empty">இணையம் இல்லை — இந்த list-ஐ பார்க்க internet வேண்டும்.</div>';
+    return;
+  }
+  if (!perfectLoaded) {
+    box.innerHTML = '<div class="empty">ஏற்றுகிறது…</div>';
+    return;
+  }
+  if (perfect.length) {
+    box.innerHTML = '<div class="line" style="text-align:center">' + perfect.length + ' பேர்</div>' +
+      perfect.map(function(n, i){ return '<div class="line">' + (i + 1) + '. ' + n + '</div>'; }).join('');
+  } else {
+    box.innerHTML = '<div class="empty">இன்னும் யாரும் எல்லா நாளும் ஜெபிக்கவில்லை.</div>';
+  }
+}
+function refreshFromServer() {
+  return fetch(API).then(function(r){ if (!r.ok) throw new Error('http ' + r.status); return r.json(); }).then(function(s){
+    apiOK = true;
+    if (Array.isArray(s.names)) extraNames = s.names.filter(function(n){ return typeof n === 'string' && n.trim(); });
+    if (Array.isArray(s.perfect)) { perfect = validList(s.perfect); perfectLoaded = true; }
+    if (typeof s.perfectDays === 'number') perfectDays = s.perfectDays;
+    if (typeof s.perfectFrom === 'string') perfectFrom = s.perfectFrom;
+    if (typeof s.perfectThrough === 'string') perfectThrough = s.perfectThrough;
+    renderPerfect();
+  }).catch(function(){
+    apiOK = false;
+    renderPerfect();
+  });
+}
+// India date for the header.
+try {
+  var weekday = new Intl.DateTimeFormat('ta-IN', { timeZone: 'Asia/Kolkata', weekday: 'long' }).format(new Date());
+  var dstr = new Intl.DateTimeFormat('en-GB', { timeZone: 'Asia/Kolkata', day: '2-digit', month: '2-digit', year: 'numeric' }).format(new Date()).replace(/\//g, '-');
+  document.getElementById('todayDate').textContent = weekday + ' ' + dstr;
+} catch (e) {
+  document.getElementById('todayDate').textContent = '';
+}
+renderPerfect();
+refreshFromServer();
+setInterval(refreshFromServer, 30000);
+</script>
+</body></html>
