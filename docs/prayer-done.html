@@ -41,8 +41,8 @@ header .date { font-size: 15px; opacity: 0.95; }
 .close-direct { color: #fff; background: #d40000; border-color: #d40000; }
 /* Mon–Fri perfect list (Sujitha, 2026-12-05): who tapped Chain Prayer
    Done every day Monday..today. Green box, same theme as the done box. */
-.perfectbox { background: #e8f5e9; border: 2px solid #4caf50; border-radius: 12px; padding: 12px 14px; margin-top: 14px; }
-.perfectbtn { display: block; width: 100%; font-family: inherit; font-size: 20px; font-weight: 900; line-height: 1.5; color: #fff; background: #2e7d32; border: 2px solid #2e7d32; border-radius: 10px; padding: 14px 12px; cursor: pointer; }
+.perfectbox { background: #1a2440; border: 2px solid #1a2440; border-radius: 12px; padding: 12px 14px; margin-top: 14px; }
+.perfectbtn { display: block; width: 100%; font-family: inherit; font-size: 20px; font-weight: 900; line-height: 1.5; color: #fff; background: #1a2440; border: 2px solid #1a2440; border-radius: 10px; padding: 14px 12px; cursor: pointer; }
 /* Gift box on the perfect button (Sujitha, 2026-12-05): clearly bigger. */
 .perfectbtn .gift { font-size: 34px; vertical-align: middle; line-height: 1; }
 /* Join box for new members (Sujitha, 2026-12-05): joining is OPEN.
@@ -312,26 +312,18 @@ function showAssignment(name) {
 }
 function hideAssignment() { assignName = ''; document.getElementById('assignDialog').classList.remove('show'); }
 document.getElementById('assignOkBtn').onclick = hideAssignment;
-// "Chain Prayer Done" in the assignment dialog (Sujitha, 2026-12-05):
-// after praying, tap it to mark done and close. Idempotent — if the
-// name is already done (the tap that opened the dialog already marked
-// it, or a mark-done POST is still in flight) it only closes.
+// "Chain Prayer Done" in the assignment dialog (Sujitha, 2026-12-07):
+// the assignment is shown FIRST (tap a name box -> assignment), and
+// only after praying does the member tap this. It opens the Done
+// confirm popup; OK marks done (markName). If the name is already
+// done (or a mark-done POST is still in flight) it only closes.
 function markDoneFromDialog() {
   var name = assignName;
   hideAssignment();
   if (!name) return;
   if (done.indexOf(name) >= 0) return;
   if (marking[normN(name)]) return;
-  if (apiOK) {
-    marking[normN(name)] = true;
-    fetch(API, { method: 'POST', headers: { 'Content-Type': 'application/json' }, body: JSON.stringify({ name: name, type: TYPE }) })
-      .then(function(r){ if (!r.ok) throw new Error('http ' + r.status); return r.json(); })
-      .then(function(s){ delete marking[normN(name)]; applyServerState(s); render(); })
-      .catch(function(){ delete marking[normN(name)]; apiOK = false; localToggle(name); render(); });
-  } else {
-    localToggle(name);
-    render();
-  }
+  showConfirmDialog(name);
 }
 document.getElementById('assignDoneBtn').onclick = markDoneFromDialog;
 
@@ -423,9 +415,11 @@ function localToggle(name) {
 
 
 // One box per phone per day (Sujitha, 2026-12-07): tap a white box ->
-// confirm popup; tap YOUR OWN green box again -> undo, no popup;
-// tap another box while you have one confirmed, or a green box that
-// belongs to someone else -> blocked with a message.
+// assignment first (family/kid/points), then the Done confirm; tap
+// YOUR OWN green box again -> undo, no popup; tap another box while
+// you have one confirmed, or a green box that belongs to someone
+// else -> blocked with a message. A name with no assignment today
+// goes straight to the Done confirm.
 function toggleName(name) {
   var mine = getMine();
   if (mine && normN(mine) === normN(name)) {
@@ -435,13 +429,13 @@ function toggleName(name) {
   }
   if (mine) { showBlockDialog('You already did ' + mine + '. Tap it again to undo if it was a mistake.'); return; }
   if (done.indexOf(name) >= 0) { showBlockDialog(name + ' already did ' + DONE_SHORT + '.'); return; }
-  showConfirmDialog(name);
+  if (!showAssignment(name)) showConfirmDialog(name);
 }
 
-// Mark a name done (after the confirm popup's OK): POST toggles it on,
-// then show today's assignment dialog if one exists for that name
-// (same showAssignment as before); offline, toggle the local list.
-// Remember it as this phone's box.
+// Mark a name done (after the confirm popup's OK): POST toggles it on;
+// offline, toggle the local list. Remember it as this phone's box.
+// The assignment (if any) was already shown BEFORE the confirm, so it
+// is not shown again here.
 function markName(name) {
   if (apiOK) {
     marking[normN(name)] = true;
@@ -454,7 +448,6 @@ function markName(name) {
     render();
   }
   setMine(name);
-  showAssignment(name);
 }
 
 // Undo this phone's own confirmed box: POST toggles it off (the name
