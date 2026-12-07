@@ -500,6 +500,10 @@ function submitTypedName() {
   }
   if (mine) { showBlockDialog('You already did ' + dispName(mine) + '. Tap it again to undo if it was a mistake.'); return; }
   if (done.indexOf(name) >= 0) { showBlockDialog(dispName(name) + ' ஏற்கனவே Nation Prayer Done பண்ணிட்டாங்க.'); return; }
+  // (Sujitha, 2026-12-07): if the typed name already has a box above,
+  // do NOT create a duplicate — tell them their name is in a box above
+  // and to touch that box instead.
+  if (canon.length) { showBlockDialog('உங்கள் பெயர் மேலே box-ல் இருக்கிறது, அந்த box-ஐ touch செய்யுங்கள்.'); input.value = ''; return; }
   showConfirmDialog(name, function(){ markTypedName(name, input, err); });
 }
 // Mark a typed name done after the confirm popup's OK: POST with
@@ -544,6 +548,10 @@ setInterval(function(){ applyPointsVisibility(); refreshFromServer(); }, 30000);
 document.getElementById('doneOptBtn').onclick = function(){
   document.getElementById('doneSection').hidden = false;
   document.getElementById('doneOptBtn').hidden = true;
+  // .doneopt sets display:block, which overrides the hidden attribute —
+  // without this the green button stayed visible below the opened
+  // name boxes (Sujitha, 2026-12-07: the second one is excess).
+  document.getElementById('doneOptBtn').style.display = 'none';
   var pt = document.getElementById('pointsTitle');
   if (pt) pt.hidden = true;
   var pb = document.getElementById('pointsBox');
