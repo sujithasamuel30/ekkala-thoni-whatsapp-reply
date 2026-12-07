@@ -57,6 +57,12 @@ header .time { font-size: 17px; font-weight: 700; margin-top: 4px; }
 .note { text-align: center; color: #888; font-size: 13px; margin-top: 16px; }
 .offline { text-align: center; color: #b26a00; font-size: 14px; margin-top: 10px; }
 footer { text-align: center; color: #888; font-size: 14px; margin-top: 20px; font-style: italic; }
+/* Monthly perfect box (Sujitha, 2026-12-07): small box at the bottom
+   showing who marked Nation Prayer done in EVERY week of the month. */
+.monthlybox { background: #e8f5e9; border: 2px solid #4caf50; border-radius: 12px; padding: 12px 14px; margin-top: 20px; }
+.monthlybox h2 { font-size: 18px; font-weight: 900; color: #2e7d32; margin: 0 0 8px; }
+.monthlybox .line { font-size: 17px; font-weight: 700; color: #2e7d32; line-height: 1.6; }
+.monthlybox .empty { font-size: 16px; color: #555; }
 /* Long-press delete (Sujitha, 2026-12-05): a typed name can be
    deleted by pressing and holding its button. No text selection or
    callout while holding. */
@@ -113,7 +119,7 @@ footer { text-align: center; color: #888; font-size: 14px; margin-top: 20px; fon
 
 </div>
 
-<div class="sectitle">🙏 இந்த வார ஜெப குறிப்புகள்</div>
+<div class="sectitle" id="pointsTitle">🙏 இந்த வார ஜெப குறிப்புகள்</div>
 <div class="pointsbox" id="pointsBox">
 <div class="point"><span class="num">1.</span> <span class="place">AI</span> விரைவில் மனித திறனை மிஞ்சலாம் — வேலைவாய்ப்பு பாதிப்பு, மக்கள் அரசு உதவியை சார வேண்டிய நிலை; AI மனித நன்மைக்காக மாத்திரம் உபயோகப்படுத்தப்படவும், மக்களின் வாழ்வாதாரங்கள் பாதுகாக்கப்படவும் ஜெபிப்போம்.</div>
 <div class="point"><span class="num">2.</span> <span class="place">பாகிஸ்தானில்</span> பேருந்தும் எரிவாயு டேங்கர் லாரியும் மோதிய விபத்தில் அநேகர் உயிரிழந்ததோடு, பலர் காயமடைந்துள்ளனர். காயமடைந்தவர்கள் பூரண சுகமடையவும், பாதிக்கப்பட்ட குடும்பத்தினருக்கு தேவன் ஆறுதல் அளிக்கவும் ஜெபிப்போம்.</div>
@@ -130,6 +136,10 @@ footer { text-align: center; color: #888; font-size: 14px; margin-top: 20px; fon
 <div class="offline" id="offlineNote" hidden>Offline — taps show on this phone only. Internet வந்ததும் shared list வரும்.</div>
 <div class="note">Ekkala Thoni Ministries &bull; ஜெப வீரர்கள்</div>
 <footer>ஜெபித்த பிறகு உங்கள் பெயரை touch செய்யுங்கள்.</footer>
+<div class="monthlybox" id="monthlyBox">
+<h2>📅 இந்த மாதம் எல்லா வாரமும் Nation Prayer Done</h2>
+<div id="monthlyList"><div class="empty">இன்னும் யாரும் எல்லா வாரமும் Nation Prayer Done பண்ணல.</div></div>
+</div>
 </div>
 
 <div class="closed" id="closedOverlay"><div class="card">
@@ -158,24 +168,59 @@ var API = 'https://ekkala-thoni-whatsapp-reply.onrender.com/api/prayer-done';
 var NAMES = ["Sis. மல்லிகா ஜெயசிங்", "Sis. கிருபா முனுசாமி", "Sis. ஹெப்சி மோசஸ்", "Sis. ஜேனட் செல்வின்", "Sis. சுஜிதா", "Sis. அனிதா D", "Sis. ரூபி", "Sis. சுபா", "Sis. மங்களம்", "Sis. தியாக ஜோதி", "Sis. கிருபாவதி", "Sis. ஜூலி நெல்சன்", "Sis. ஜெர்லின்", "Sis. செல்வகுமாரி", "Sis. ரஜூலா", "Sis. ஜாய்தாசன்", "Sis. வசந்தா", "Sis. ஜோஸ்பின் அணி", "Sis. ஹில்சியா", "Sis. ரோஸ்மேரி பிரான்சிஸ்", "Sis. சாந்தி சுரேஷ்", "Sis. ஸ்ரீலதா", "Sis. ஸ்டெல்லா எஸ்தர்", "Sis. ஸ்டெல்லா கனகராஜ்", "Sis. ஜாய் திலகம்", "Sis. ஹெலன்", "Sis. கஸ்தூரி", "Sis. டோரா", "Sis. அணி", "Sis. சுமதி", "Sis. ரோஸ் மேரி", "Sis. பபிஷா ஆனந்த", "Sis. மிஸ்பா கிங்", "Sis. மிஸ்பா ஜெர்லின்", "Sis. மீனாகுமாரி", "Sis. ருக்மணி பிரேம்", "Sis. ஆனந்த செல்வி", "Sis. ஷர்லி", "Sis. ஜெஸ்லி", "Sis. ஷர்மி", "Sis. செல்வி கோரேஸ்", "Sis. அஜிலா", "Sis. ஜெய செல்வி", "Sis. அன்னாள்", "Sis. மெர்சி", "Sis. பொன்ராணி", "Sis. ஏ. பெனிட்டா", "Sis. சுஜி", "Sis. கலைவாணி", "Sis. விஜி", "Sis. கிளாடிஸ் ஜெமிலா", "Sis. ஜோஸ்பின் ஸ்டார்லின்", "Sis. மேபிள்", "Sis. சகுந்தலா", "Sis. ஹேமலதா", "Sis. பெட்டி", "Sis. சுகந்தி", "Sis. வனஜா", "Sis. மேரி சேகர்", "Sis. சத்தியவாணி"];
 function normN(n){ return String(n || '').trim().replace(/\s+/g, ' ').replace(/^sis\.\s*/i, '').toLowerCase(); }
 var done = [];
+var monthly = [];
 var TYPE = 'nation';
+// Nation Prayer week (Sujitha, 2026-12-07): the Nation done list runs
+// Monday -> Saturday 11:30 PM IST with NO daily reset — whoever marks
+// done at any point in the week stays on the list. After Saturday
+// 11:30 PM IST it clears and stays clear until the next week's points
+// are put in on Monday. The week key is the Monday (IST date) that
+// starts the active week; during the cleared window (Sat 23:30 IST
+// through Sunday) the key is NEXT Monday. The one-box-per-phone rule
+// is per WEEK now (mineKey below), not per day. Chain Prayer is NOT
+// affected — it still resets daily at 6:30 AM IST.
+// POINTS_WEEK — *** UPDATE EVERY MONDAY when new points are pushed:
+// set to that Monday's date (YYYY-MM-DD). The points show only while
+// the current week key equals POINTS_WEEK; after Saturday 11:30 PM IST
+// the week key flips to next Monday, so the points hide and the common
+// box below shows instead. ***
+var POINTS_WEEK = '2026-12-07';
+function nationWeekStr(d) {
+  var now = d || new Date();
+  var ist = new Date(now.getTime() + 5.5 * 3600000);
+  var wd = ist.getUTCDay(); // 0=Sun .. 6=Sat, IST
+  var mins = ist.getUTCHours() * 60 + ist.getUTCMinutes();
+  var istDate = ist.toISOString().slice(0, 10);
+  var dt = new Date(istDate + 'T12:00:00Z');
+  dt.setUTCDate(dt.getUTCDate() - ((dt.getUTCDay() + 6) % 7));
+  var monday = dt.toISOString().slice(0, 10);
+  if ((wd === 6 && mins >= 23 * 60 + 30) || wd === 0) {
+    var nx = new Date(monday + 'T12:00:00Z');
+    nx.setUTCDate(nx.getUTCDate() + 7);
+    monday = nx.toISOString().slice(0, 10);
+  }
+  return monday;
+}
+function nationCleared() { return nationWeekStr() !== POINTS_WEEK; }
+var CLEARED_MSG = 'திங்கட்கிழமை மறுபடியும் தேசத்திற்கான ஜெபக்குறிப்புகள் போடப்படும்';
 var extraNames = [];
 var apiOK = false;
-var LOCAL_KEY = 'prayer-done-local-nation';
+var LOCAL_KEY = 'prayer-done-local-nation-' + nationWeekStr();
 var DONE_LABEL = 'Nation Prayer Done';
 var DONE_SHORT = 'Nation Prayer';
-// One box per phone per day (Sujitha, 2026-12-07): each phone may
-// confirm only ONE name box per prayer list per day. The confirmed
-// name is remembered in localStorage, keyed by TYPE and prayer day.
-// Prayer day mirrors the server's prayerDayStr (server.js): the IST
-// date after shifting back 6h30m, because daily lists reset at
-// 6:30 AM IST, not midnight.
+// One box per phone per WEEK (Sujitha, 2026-12-07): each phone may
+// confirm only ONE name box per prayer list per WEEK for Nation. The
+// confirmed name is remembered in localStorage, keyed by TYPE and the
+// Nation week Monday (nationWeekStr), not the day — so a Monday done
+// still counts on Friday, and the phone can tap again only next week.
+// Prayer day still mirrors the server's prayerDayStr for the Chain
+// daily lists; Nation no longer uses it.
 var stateLoaded = false;
 function prayerDayStr() {
   var t = new Date(Date.now() + 5.5 * 3600000 - 6.5 * 3600000);
   return t.toISOString().slice(0, 10);
 }
-function mineKey() { return 'prayer-done-mine-' + TYPE + '-' + prayerDayStr(); }
+function mineKey() { return 'prayer-done-mine-' + TYPE + '-' + nationWeekStr(); }
 function getMine() { try { return localStorage.getItem(mineKey()) || ''; } catch (e) { return ''; } }
 function setMine(name) { try { if (name) localStorage.setItem(mineKey(), name); else localStorage.removeItem(mineKey()); } catch (e) {} }
 // Self-heal (on every render, once the list has loaded): if my
@@ -225,6 +270,7 @@ function applyServerState(s) {
   stateLoaded = true;
   if (Array.isArray(s.names)) extraNames = s.names.filter(function(n){ return typeof n === 'string' && n.trim(); });
   if (Array.isArray(s.nation)) done = validList(s.nation);
+  if (Array.isArray(s.nationMonthly)) monthly = validList(s.nationMonthly);
 }
 
 function render() {
@@ -237,6 +283,14 @@ function render() {
     box.innerHTML = done.map(function(n, i){ return '<div class="line">' + (i + 1) + '. Nation Prayer done by ' + n + '</div>'; }).join('');
   } else {
     box.innerHTML = '<div class="empty">இன்னும் யாரும் nation prayer done பண்ணல.</div>';
+  }
+  var mbox = document.getElementById('monthlyList');
+  if (mbox) {
+    if (monthly.length) {
+      mbox.innerHTML = monthly.map(function(n, i){ return '<div class="line">' + (i + 1) + '. ' + n + '</div>'; }).join('');
+    } else {
+      mbox.innerHTML = '<div class="empty">இன்னும் யாரும் எல்லா வாரமும் Nation Prayer Done பண்ணல.</div>';
+    }
   }
   var wrap = document.getElementById('names');
   wrap.innerHTML = '';
@@ -443,9 +497,28 @@ function markTypedName(name, input, err) {
 document.getElementById('nameDoneBtn').onclick = submitTypedName;
 document.getElementById('nameInput').addEventListener('keydown', function(e){ if (e.key === 'Enter') submitTypedName(); });
 
+// Weekly points window (Sujitha, 2026-12-07): the 7 points show from
+// Monday until Saturday 11:30 PM IST. After that, the points area
+// shows ONLY a common box with the message below — no points, no
+// names — until the next week's points are put in on Monday. The
+// Done button/hint hide too, so nobody can mark done while cleared.
+function applyPointsVisibility() {
+  if (!nationCleared()) return; // active week: leave the points as-is
+  var box = document.getElementById('pointsBox');
+  if (box) box.innerHTML = '<div class="point" style="text-align:center;">' + CLEARED_MSG + '</div>';
+  var t = document.getElementById('pointsTitle');
+  if (t) t.hidden = true;
+  var h = document.querySelector('.donehint');
+  if (h) h.hidden = true;
+  var b = document.getElementById('doneOptBtn');
+  if (b) b.style.display = 'none'; // .doneopt sets display:block, which overrides the hidden attribute
+  var ds = document.getElementById('doneSection');
+  if (ds) ds.hidden = true;
+}
+applyPointsVisibility();
 render();
 refreshFromServer();
-setInterval(refreshFromServer, 30000);
+setInterval(function(){ applyPointsVisibility(); refreshFromServer(); }, 30000);
 
 // "Nation Prayer Done" option: tap it to reveal the name box above the
 // prayer points, and scroll up to it so it is visible at once.
