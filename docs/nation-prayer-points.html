@@ -59,15 +59,15 @@ header .time { font-size: 17px; font-weight: 700; margin-top: 4px; }
 footer { text-align: center; color: #888; font-size: 14px; margin-top: 20px; font-style: italic; }
 /* Monthly perfect box (Sujitha, 2026-12-07): small box at the bottom
    showing who marked Nation Prayer done in EVERY week of the month. */
-.monthlybox { background: #e8f5e9; border: 2px solid #4caf50; border-radius: 12px; padding: 12px 14px; margin-top: 20px; }
-.monthlybox h2 { font-size: 18px; font-weight: 900; color: #2e7d32; margin: 0 0 8px; }
-.monthlybox .line { font-size: 17px; font-weight: 700; color: #2e7d32; line-height: 1.6; }
-.monthlybox .empty { font-size: 16px; color: #555; }
+.monthlybox { background: #1a2440; border: 2px solid #1a2440; border-radius: 12px; padding: 12px 14px; margin-top: 20px; }
+.monthlybox h2 { font-size: 18px; font-weight: 900; color: #fff; margin: 0 0 8px; }
+.monthlybox .line { font-size: 17px; font-weight: 700; color: #fff; line-height: 1.6; }
+.monthlybox .empty { font-size: 16px; color: #d7deeb; }
 /* Monthly box is now a link to the separate details page (Sujitha,
    2026-12-07): tapping it opens nation-prayer-details.html instead
    of showing the names inline on this page. */
 a.monthlybox { display: block; cursor: pointer; text-decoration: none; color: inherit; }
-.monthlybox .tap { font-size: 16px; font-weight: 700; color: #2e7d32; }
+.monthlybox .tap { font-size: 16px; font-weight: 700; color: #fff; }
 /* Long-press delete (Sujitha, 2026-12-05): a typed name can be
    deleted by pressing and holding its button. No text selection or
    callout while holding. */
@@ -350,7 +350,7 @@ function toggleName(name) {
     mine = '';
   }
   if (mine) { showBlockDialog('You already did ' + mine + '. Tap it again to undo if it was a mistake.'); return; }
-  if (done.indexOf(name) >= 0) { showBlockDialog(name + ' already did ' + DONE_SHORT + '.'); return; }
+  if (done.indexOf(name) >= 0) { showBlockDialog(name + ' ஏற்கனவே Nation Prayer Done பண்ணிட்டாங்க.'); return; }
   showConfirmDialog(name);
 }
 
@@ -495,7 +495,7 @@ function submitTypedName() {
     mine = '';
   }
   if (mine) { showBlockDialog('You already did ' + mine + '. Tap it again to undo if it was a mistake.'); return; }
-  if (done.indexOf(name) >= 0) { showBlockDialog(name + ' already did ' + DONE_SHORT + '.'); return; }
+  if (done.indexOf(name) >= 0) { showBlockDialog(name + ' ஏற்கனவே Nation Prayer Done பண்ணிட்டாங்க.'); return; }
   showConfirmDialog(name, function(){ markTypedName(name, input, err); });
 }
 // Mark a typed name done after the confirm popup's OK: POST with
@@ -518,7 +518,7 @@ document.getElementById('nameInput').addEventListener('keydown', function(e){ if
 function applyPointsVisibility() {
   if (!nationCleared()) return; // active week: leave the points as-is
   var box = document.getElementById('pointsBox');
-  if (box) box.innerHTML = '<div class="point" style="text-align:center;">' + CLEARED_MSG + '</div>';
+  if (box) { box.hidden = false; box.innerHTML = '<div class="point" style="text-align:center;">' + CLEARED_MSG + '</div>'; }
   var t = document.getElementById('pointsTitle');
   if (t) t.hidden = true;
   var h = document.querySelector('.donehint');
@@ -535,9 +535,17 @@ setInterval(function(){ applyPointsVisibility(); refreshFromServer(); }, 30000);
 
 // "Nation Prayer Done" option: tap it to reveal the name box above the
 // prayer points, and scroll up to it so it is visible at once.
+// (Sujitha, 2026-12-07): once the Done section is open, hide the 7
+// points below — they would otherwise repeat underneath the name boxes.
 document.getElementById('doneOptBtn').onclick = function(){
   document.getElementById('doneSection').hidden = false;
   document.getElementById('doneOptBtn').hidden = true;
+  var pt = document.getElementById('pointsTitle');
+  if (pt) pt.hidden = true;
+  var pb = document.getElementById('pointsBox');
+  if (pb) pb.hidden = true;
+  var dh = document.querySelector('.donehint');
+  if (dh) dh.hidden = true;
   refreshFromServer();
   document.getElementById('doneSection').scrollIntoView();
 };
