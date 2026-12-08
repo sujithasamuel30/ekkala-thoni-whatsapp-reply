@@ -562,10 +562,12 @@ document.getElementById('doneOptBtn').onclick = function(){
   document.getElementById('doneSection').scrollIntoView();
 };
 
-// Close: go back to WhatsApp if the browser has history (live page in
-// Chrome); if still here after a moment, show the closed screen.
+// Close: go straight to WhatsApp in one tap (Sujitha, 2026-12-08).
+// history.back() looped back to the details page after coming from it,
+// so Close never closed. No history.back() here; if still here after a
+// moment, show the closed screen.
 function closePage() {
-  try { history.back(); } catch (e) {}
+  window.location.href = 'https://wa.me/15519986764';
   setTimeout(function(){
     document.getElementById('closedOverlay').classList.add('show');
     window.scrollTo(0, 0);
