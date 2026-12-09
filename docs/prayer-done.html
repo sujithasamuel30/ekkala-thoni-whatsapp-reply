@@ -223,10 +223,10 @@ footer { text-align: center; color: #888; font-size: 14px; margin-top: 20px; fon
 var API = 'https://ekkala-thoni-whatsapp-reply.onrender.com/api/prayer-done';
 var NAMES = ["Sis. மல்லிகா ஜெயசிங்", "Sis. கிருபா முனுசாமி", "Sis. ஹெப்சி மோசஸ்", "Sis. ஜேனட் செல்வின்", "Sis. சுஜிதா", "Sis. அனிதா D", "Sis. ரூபி", "Sis. சுபா", "Sis. மங்களம்", "Sis. தியாக ஜோதி", "Sis. கிருபாவதி", "Sis. ஜூலி நெல்சன்", "Sis. ஜெர்லின்", "Sis. செல்வகுமாரி", "Sis. ரஜூலா", "Sis. ஜாய்தாசன்", "Sis. வசந்தா", "Sis. ஜோஸ்பின் அணி", "Sis. ஹில்சியா", "Sis. ரோஸ்மேரி பிரான்சிஸ்", "Sis. சாந்தி சுரேஷ்", "Sis. ஸ்ரீலதா", "Sis. ஸ்டெல்லா எஸ்தர்", "Sis. கஸ்தூரி", "Sis. அணி", "Sis. சகுந்தலா", "Sis. பிளசி"];
 function normN(n){ return String(n || '').trim().replace(/\s+/g, ' ').replace(/^sis\.\s*/i, '').toLowerCase(); }
-// Display a stored "Sis. X" name as "Sister X" (Sujitha, 2026-12-07).
+// Display names as stored "Sis. X" (Sujitha, 2026-12-09: no full "Sister", just "Sis.").
 // Display-only: the stored/API value stays "Sis. X" so done
 // matching keeps working.
-function dispName(n){ return (n || '').replace(/^Sis\. /, 'Sister '); }
+function dispName(n){ return n || ''; }
 var done = [];
 var TYPE = 'prayer';
 var extraNames = [];
