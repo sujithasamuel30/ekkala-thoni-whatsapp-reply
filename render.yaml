@@ -11,6 +11,8 @@ services:
     region: oregon
     healthCheckPath: /health
     envVars:
+      - key: DRY_RUN
+        value: "1"
       - key: TEMPLATES_DIR
         value: /app/templates
       - key: WHISPER_MODEL
