@@ -357,7 +357,7 @@ function saveVoicePoints(list) {
   try { fs.writeFileSync(VOICE_POINTS_FILE, JSON.stringify(list, null, 2)); }
   catch (e) { log({ event: 'voice_points_save_error', error: String(e).slice(0, 200) }); }
 }
-const DRY_RUN = process.env.DRY_RUN === '1' || !PHONE_NUMBER_ID || !ACCESS_TOKEN;
+const DRY_RUN = true; // Auto-reply CANCELLED 2026-12-10 (Sujitha: "Adhu vendam cancel pannidalam") — forced on in code because this Render service was created manually, so the DRY_RUN env var in render.yaml never reaches it. To re-enable, restore: process.env.DRY_RUN === '1' || !PHONE_NUMBER_ID || !ACCESS_TOKEN
 // Reply delay: the auto-reply goes out this long AFTER the member messages,
 // not immediately (Sujitha, 2026-11-21 — "two hours"). Change with
 // REPLY_DELAY_HOURS. Well inside WhatsApp's 24-hour service window.
