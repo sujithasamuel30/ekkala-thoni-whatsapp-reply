@@ -277,9 +277,80 @@ function allNames() {
   });
   return out;
 }
+// English spellings members type when they have no Tamil keyboard
+// (Sujitha, 2026-12-11): resolves to the Tamil box name, so typing in
+// English shows the same "box-la irukkiradhu" message as Tamil typing
+// and never creates a second box. Keys are normN() form.
+var NAME_ALIASES = {
+  'mallika jeyasingh': 'Sis. மல்லிகா ஜெயசிங்', 'malliga jeyasingh': 'Sis. மல்லிகா ஜெயசிங்', 'mallika jaisingh': 'Sis. மல்லிகா ஜெயசிங்',
+  'kiruba munusamy': 'Sis. கிருபா முனுசாமி', 'kirupa munusamy': 'Sis. கிருபா முனுசாமி', 'krupa munusamy': 'Sis. கிருபா முனுசாமி',
+  'hepsi moses': 'Sis. ஹெப்சி மோசஸ்', 'hepsy moses': 'Sis. ஹெப்சி மோசஸ்', 'hepzi moses': 'Sis. ஹெப்சி மோசஸ்',
+  'janet selvin': 'Sis. ஜேனட் செல்வின்', 'janet': 'Sis. ஜேனட் செல்வின்',
+  'sujitha': 'Sis. சுஜிதா', 'sujeetha': 'Sis. சுஜிதா',
+  'anitha d': 'Sis. அனிதா D', 'anita d': 'Sis. அனிதா D',
+  'ruby': 'Sis. ரூபி', 'rubi': 'Sis. ரூபி',
+  'suba': 'Sis. சுபா', 'subha': 'Sis. சுபா', 'shuba': 'Sis. சுபா',
+  'mangalam': 'Sis. மங்களம்', 'mangalum': 'Sis. மங்களம்',
+  'thiyaga jothi': 'Sis. தியாக ஜோதி', 'thiyaga jyothi': 'Sis. தியாக ஜோதி', 'thiaga jothi': 'Sis. தியாக ஜோதி',
+  'kirubavathi': 'Sis. கிருபாவதி', 'kirubavadhi': 'Sis. கிருபாவதி', 'kirupavathy': 'Sis. கிருபாவதி',
+  'julie nelson': 'Sis. ஜூலி நெல்சன்', 'juli nelson': 'Sis. ஜூலி நெல்சன்',
+  'jerlin': 'Sis. ஜெர்லின்', 'jerline': 'Sis. ஜெர்லின்',
+  'selvakumari': 'Sis. செல்வகுமாரி', 'selva kumari': 'Sis. செல்வகுமாரி',
+  'rajula': 'Sis. ரஜூலா', 'rajoola': 'Sis. ரஜூலா',
+  'joy dason': 'Sis. ஜாய்தாசன்', 'joydason': 'Sis. ஜாய்தாசன்', 'joy thasan': 'Sis. ஜாய்தாசன்',
+  'vasantha': 'Sis. வசந்தா', 'vasantha sathiya': 'Sis. வசந்தா',
+  'josphine ani': 'Sis. ஜோஸ்பின் அணி', 'josephine ani': 'Sis. ஜோஸ்பின் அணி', 'josphine anne': 'Sis. ஜோஸ்பின் அணி', 'josephine anne': 'Sis. ஜோஸ்பின் அணி',
+  'hilsiya': 'Sis. ஹில்சியா', 'hilzia': 'Sis. ஹில்சியா', 'hilsia': 'Sis. ஹில்சியா',
+  'rosemary francis': 'Sis. ரோஸ்மேரி பிரான்சிஸ்', 'rose mary francis': 'Sis. ரோஸ்மேரி பிரான்சிஸ்',
+  'shanthi suresh': 'Sis. சாந்தி சுரேஷ்', 'santhi suresh': 'Sis. சாந்தி சுரேஷ்', 'shanti suresh': 'Sis. சாந்தி சுரேஷ்',
+  'sri latha': 'Sis. ஸ்ரீலதா', 'srilatha': 'Sis. ஸ்ரீலதா', 'sree latha': 'Sis. ஸ்ரீலதா',
+  'stella esther': 'Sis. ஸ்டெல்லா எஸ்தர்', 'stella esthar': 'Sis. ஸ்டெல்லா எஸ்தர்',
+  'kasthuri': 'Sis. கஸ்தூரி', 'kasturi': 'Sis. கஸ்தூரி', 'kasthoori': 'Sis. கஸ்தூரி',
+  'ani': 'Sis. அணி', 'anne': 'Sis. அணி', 'anee': 'Sis. அணி', 'anne ulthal': 'Sis. அணி', 'ani ulthal': 'Sis. அணி',
+  'sakuntala': 'Sis. சகுந்தலா', 'sakunthala': 'Sis. சகுந்தலா', 'sagunthala': 'Sis. சகுந்தலா',
+  'blesi': 'Sis. பிளசி', 'blessi': 'Sis. பிளசி',
+  'stella kanakaraj': 'Sis. ஸ்டெல்லா கனகராஜ்', 'stella kanagaraj': 'Sis. ஸ்டெல்லா கனகராஜ்', 'ஸ்டெல்லா கணகராஜ்': 'Sis. ஸ்டெல்லா கனகராஜ்',
+  'joy thilagam': 'Sis. ஜாய் திலகம்', 'joy thilakam': 'Sis. ஜாய் திலகம்', 'joythilagam': 'Sis. ஜாய் திலகம்', 'ஜாயதிலகம்': 'Sis. ஜாய் திலகம்',
+  'helen': 'Sis. ஹெலன்', 'hellen': 'Sis. ஹெலன்',
+  'dora': 'Sis. டோரா', 'dhora': 'Sis. டோரா',
+  'sumathi': 'Sis. சுமதி', 'sumathy': 'Sis. சுமதி', 'sumathi stalin': 'Sis. சுமதி',
+  'rose mary': 'Sis. ரோஸ் மேரி',
+  'babisha ananth': 'Sis. பபிஷா ஆனந்த', 'babisha anand': 'Sis. பபிஷா ஆனந்த',
+  'mispa king': 'Sis. மிஸ்பா கிங்', 'mizpa king': 'Sis. மிஸ்பா கிங்', 'misbah king': 'Sis. மிஸ்பா கிங்',
+  'mispa jerlin': 'Sis. மிஸ்பா ஜெர்லின்', 'mizbah jerlin': 'Sis. மிஸ்பா ஜெர்லின்', 'misbah jerlin': 'Sis. மிஸ்பா ஜெர்லின்',
+  'meenakumari': 'Sis. மீனாகுமாரி', 'meena kumari': 'Sis. மீனாகுமாரி',
+  'rukmini prem': 'Sis. ருக்மணி பிரேம்', 'rukmani prem': 'Sis. ருக்மணி பிரேம்',
+  'anantha selvi': 'Sis. ஆனந்த செல்வி', 'ananda selvi': 'Sis. ஆனந்த செல்வி', 'aanantha selvi': 'Sis. ஆனந்த செல்வி',
+  'sharly': 'Sis. ஷர்லி', 'shirly': 'Sis. ஷர்லி',
+  'jessly': 'Sis. ஜெஸ்லி', 'jesly': 'Sis. ஜெஸ்லி',
+  'sharmy': 'Sis. ஷர்மி', 'sharmi': 'Sis. ஷர்மி', 'sharme': 'Sis. ஷர்மி',
+  'selvi kores': 'Sis. செல்வி கோரேஸ்', 'selvi gores': 'Sis. செல்வி கோரேஸ்',
+  'ajila': 'Sis. அஜிலா', 'ajilla': 'Sis. அஜிலா',
+  'jeya selvi': 'Sis. ஜெய செல்வி', 'jaya selvi': 'Sis. ஜெய செல்வி',
+  'annal': 'Sis. அன்னாள்', 'annaal': 'Sis. அன்னாள்',
+  'mercy': 'Sis. மெர்சி', 'mercy deborah': 'Sis. மெர்சி',
+  'ponrani': 'Sis. பொன்ராணி', 'ponraani': 'Sis. பொன்ராணி',
+  'a benita': 'Sis. ஏ. பெனிட்டா', 'a. benita': 'Sis. ஏ. பெனிட்டா', 'benita': 'Sis. ஏ. பெனிட்டா',
+  'suji': 'Sis. சுஜி', 'sujee': 'Sis. சுஜி',
+  'kalaivani': 'Sis. கலைவாணி', 'kalai vani': 'Sis. கலைவாணி',
+  'viji': 'Sis. விஜி', 'vijee': 'Sis. விஜி',
+  'gladys jemila': 'Sis. கிளாடிஸ் ஜெமிலா', 'gladys jemilla': 'Sis. கிளாடிஸ் ஜெமிலா',
+  'josphine starlin': 'Sis. ஜோஸ்பின் ஸ்டார்லின்', 'josephine starlin': 'Sis. ஜோஸ்பின் ஸ்டார்லின்',
+  'mabel': 'Sis. மேபிள்', 'maybel': 'Sis. மேபிள்',
+  'hemalatha': 'Sis. ஹேமலதா', 'hema latha': 'Sis. ஹேமலதா',
+  'betty': 'Sis. பெட்டி', 'betti': 'Sis. பெட்டி',
+  'suganthi': 'Sis. சுகந்தி', 'sugandhi': 'Sis. சுகந்தி',
+  'vanaja': 'Sis. வனஜா', 'vanajaa': 'Sis. வனஜா',
+  'mary sekar': 'Sis. மேரி சேகர்', 'mary shekar': 'Sis. மேரி சேகர்',
+  'sathiyavani': 'Sis. சத்தியவாணி', 'sathyavani': 'Sis. சத்தியவாணி', 'sathya vani': 'Sis. சத்தியவாணி',
+};
 function validList(a) {
   var lower = {};
   allNames().forEach(function(n){ lower[normN(n)] = n; });
+  Object.keys(NAME_ALIASES).forEach(function(k){
+    var t = NAME_ALIASES[k];
+    if (lower[normN(t)] && !lower[k]) lower[k] = lower[normN(t)];
+  });
   if (!Array.isArray(a)) return [];
   var out = [];
   a.forEach(function(n){
