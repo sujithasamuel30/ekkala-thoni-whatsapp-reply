@@ -294,7 +294,7 @@ function saveLocal(arr) { try { localStorage.setItem(LOCAL_KEY, JSON.stringify(a
 function applyServerState(s) {
   if (!s) return;
   stateLoaded = true;
-  if (Array.isArray(s.names)) extraNames = s.names.filter(function(n){ return typeof n === 'string' && n.trim(); });
+  if (Array.isArray(s.nationNames)) extraNames = s.nationNames.filter(function(n){ return typeof n === 'string' && n.trim(); });
   if (Array.isArray(s.nation)) done = validList(s.nation);
 }
 
