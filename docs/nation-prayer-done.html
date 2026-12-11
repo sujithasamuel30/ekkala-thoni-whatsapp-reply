@@ -223,6 +223,9 @@ function allNames() {
     var k = normN(n);
     if (n && !seen[k]) { seen[k] = true; out.push(n); }
   });
+  // Tamil alphabetical order (Sujitha, 2026-12-11): people find
+  // their name box easily.
+  out.sort(function(a, b){ return normN(a).localeCompare(normN(b), 'ta'); });
   return out;
 }
 // English spellings members type when they have no Tamil keyboard
