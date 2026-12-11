@@ -97,10 +97,14 @@ const REPLIES_FILE = path.join(__dirname, 'pending-replies.json');
 //    clear; resets only when the calendar month (IST) changes. Powers
 //    the monthly perfect box on the points page (names in EVERY week
 //    of the month so far).
-//  - "names": custom names typed in by members whose name is not in the
-//    fixed 23 (Sujitha, 2026-12-04). Shared between both lists, and they
-//    NEVER clear — a typed name stays a tappable option on every page,
-//    every day, while only the daily done lists clear at 6:30 AM IST.
+//  - "names" / "nationNames": custom names typed in by members whose
+//    name is not in the fixed list (Sujitha, 2026-12-04). SEPARATE per
+//    page (Sujitha, 2026-12-11): "names" is Chain Prayer only,
+//    "nationNames" is Nation Prayer only — a name added on one page
+//    never shows on the other. They NEVER clear — a typed name stays a
+//    tappable option on its page, every day, while only the daily done
+//    lists clear at 6:30 AM IST. English-typed names of known members
+//    resolve to the Tamil name (NAME_ALIASES) and never go custom.
 //  - "week": this week's Chain Prayer lists, {prayer-day date: [names]}
 //    (Sujitha, 2026-12-05). Powers the Mon–Fri "perfect" list on
 //    prayer-done.html: only members who tapped every day Monday..today.
@@ -116,7 +120,74 @@ const REPLIES_FILE = path.join(__dirname, 'pending-replies.json');
 // so a container restart also resets the lists — acceptable, since the
 // lists are per-day (Chain) / per-week (Nation) anyway.
 const PRAYER_DONE_FILE = path.join(__dirname, 'prayer-done.json');
-const PRAYER_DONE_NAMES = ['Sis. மல்லிகா ஜெயசிங்', 'Sis. கிருபா முனுசாமி', 'Sis. ஹெப்சி மோசஸ்', 'Sis. ஜேனட் செல்வின்', 'Sis. சுஜிதா', 'Sis. அனிதா D', 'Sis. ரூபி', 'Sis. சுபா', 'Sis. மங்களம்', 'Sis. தியாக ஜோதி', 'Sis. கிருபாவதி', 'Sis. ஜூலி நெல்சன்', 'Sis. ஜெர்லின்', 'Sis. செல்வகுமாரி', 'Sis. ரஜூலா', 'Sis. ஜாய்தாசன்', 'Sis. வசந்தா', 'Sis. ஜோஸ்பின் அணி', 'Sis. ஹில்சியா', 'Sis. ரோஸ்மேரி பிரான்சிஸ்', 'Sis. சாந்தி சுரேஷ்', 'Sis. ஸ்ரீலதா', 'Sis. ஸ்டெல்லா எஸ்தர்', 'Sis. கஸ்தூரி', 'Sis. ரோஸ் மேரி', 'Sis. பபிஷா ஆனந்த', 'Sis. மிஸ்பா கிங்', 'Sis. மிஸ்பா ஜெர்லின்', 'Sis. மீனாகுமாரி', 'Sis. ருக்மணி பிரேம்', 'Sis. ஆனந்த செல்வி', 'Sis. ஷர்லி', 'Sis. ஜெஸ்லி', 'Sis. ஷர்மி', 'Sis. செல்வி கோரேஸ்', 'Sis. அஜிலா', 'Sis. ஜெய செல்வி', 'Sis. அன்னாள்', 'Sis. மெர்சி', 'Sis. பொன்ராணி', 'Sis. ஏ. பெனிட்டா', 'Sis. சுஜி', 'Sis. கலைவாணி', 'Sis. விஜி', 'Sis. கிளாடிஸ் ஜெமிலா', 'Sis. ஜோஸ்பின் ஸ்டார்லின்', 'Sis. மேபிள்', 'Sis. சகுந்தலா', 'Sis. ஹேமலதா', 'Sis. பெட்டி', 'Sis. சுகந்தி', 'Sis. வனஜா', 'Sis. மேரி சேகர்', 'Sis. சத்தியவாணி'];
+const PRAYER_DONE_NAMES = ['Sis. மல்லிகா ஜெயசிங்', 'Sis. கிருபா முனுசாமி', 'Sis. ஹெப்சி மோசஸ்', 'Sis. ஜேனட் செல்வின்', 'Sis. சுஜிதா', 'Sis. அனிதா D', 'Sis. ரூபி', 'Sis. சுபா', 'Sis. மங்களம்', 'Sis. தியாக ஜோதி', 'Sis. கிருபாவதி', 'Sis. ஜூலி நெல்சன்', 'Sis. ஜெர்லின்', 'Sis. செல்வகுமாரி', 'Sis. ரஜூலா', 'Sis. ஜாய்தாசன்', 'Sis. வசந்தா', 'Sis. ஜோஸ்பின் அணி', 'Sis. ஹில்சியா', 'Sis. ரோஸ்மேரி பிரான்சிஸ்', 'Sis. சாந்தி சுரேஷ்', 'Sis. ஸ்ரீலதா', 'Sis. ஸ்டெல்லா எஸ்தர்', 'Sis. கஸ்தூரி', 'Sis. ரோஸ் மேரி', 'Sis. பபிஷா ஆனந்த', 'Sis. மிஸ்பா கிங்', 'Sis. மிஸ்பா ஜெர்லின்', 'Sis. மீனாகுமாரி', 'Sis. ருக்மணி பிரேம்', 'Sis. ஆனந்த செல்வி', 'Sis. ஷர்லி', 'Sis. ஜெஸ்லி', 'Sis. ஷர்மி', 'Sis. செல்வி கோரேஸ்', 'Sis. அஜிலா', 'Sis. ஜெய செல்வி', 'Sis. அன்னாள்', 'Sis. மெர்சி', 'Sis. பொன்ராணி', 'Sis. ஏ. பெனிட்டா', 'Sis. சுஜி', 'Sis. கலைவாணி', 'Sis. விஜி', 'Sis. கிளாடிஸ் ஜெமிலா', 'Sis. ஜோஸ்பின் ஸ்டார்லின்', 'Sis. மேபிள்', 'Sis. சகுந்தலா', 'Sis. ஹேமலதா', 'Sis. பெட்டி', 'Sis. சுகந்தி', 'Sis. வனஜா', 'Sis. மேரி சேகர்', 'Sis. சத்தியவாணி', 'Sis. அணி', 'Sis. பிளசி', 'Sis. ஸ்டெல்லா கனகராஜ்', 'Sis. ஜாய் திலகம்', 'Sis. ஹெலன்', 'Sis. டோரா', 'Sis. சுமதி'];
+// English spellings members type when they have no Tamil keyboard
+// (Sujitha, 2026-12-11): the same person must never get a second box
+// or a second Done mark in English — the name is saved in Tamil.
+// Keys are normName() form (lowercase, no "Sis." prefix).
+const NAME_ALIASES = {
+  'mallika jeyasingh': 'Sis. மல்லிகா ஜெயசிங்', 'malliga jeyasingh': 'Sis. மல்லிகா ஜெயசிங்', 'mallika jaisingh': 'Sis. மல்லிகா ஜெயசிங்',
+  'kiruba munusamy': 'Sis. கிருபா முனுசாமி', 'kirupa munusamy': 'Sis. கிருபா முனுசாமி', 'krupa munusamy': 'Sis. கிருபா முனுசாமி',
+  'hepsi moses': 'Sis. ஹெப்சி மோசஸ்', 'hepsy moses': 'Sis. ஹெப்சி மோசஸ்', 'hepzi moses': 'Sis. ஹெப்சி மோசஸ்',
+  'janet selvin': 'Sis. ஜேனட் செல்வின்', 'janet': 'Sis. ஜேனட் செல்வின்',
+  'sujitha': 'Sis. சுஜிதா', 'sujeetha': 'Sis. சுஜிதா',
+  'anitha d': 'Sis. அனிதா D', 'anita d': 'Sis. அனிதா D',
+  'ruby': 'Sis. ரூபி', 'rubi': 'Sis. ரூபி',
+  'suba': 'Sis. சுபா', 'subha': 'Sis. சுபா', 'shuba': 'Sis. சுபா',
+  'mangalam': 'Sis. மங்களம்', 'mangalum': 'Sis. மங்களம்',
+  'thiyaga jothi': 'Sis. தியாக ஜோதி', 'thiyaga jyothi': 'Sis. தியாக ஜோதி', 'thiaga jothi': 'Sis. தியாக ஜோதி',
+  'kirubavathi': 'Sis. கிருபாவதி', 'kirubavadhi': 'Sis. கிருபாவதி', 'kirupavathy': 'Sis. கிருபாவதி',
+  'julie nelson': 'Sis. ஜூலி நெல்சன்', 'juli nelson': 'Sis. ஜூலி நெல்சன்',
+  'jerlin': 'Sis. ஜெர்லின்', 'jerline': 'Sis. ஜெர்லின்',
+  'selvakumari': 'Sis. செல்வகுமாரி', 'selva kumari': 'Sis. செல்வகுமாரி',
+  'rajula': 'Sis. ரஜூலா', 'rajoola': 'Sis. ரஜூலா',
+  'joy dason': 'Sis. ஜாய்தாசன்', 'joydason': 'Sis. ஜாய்தாசன்', 'joy thasan': 'Sis. ஜாய்தாசன்',
+  'vasantha': 'Sis. வசந்தா', 'vasantha sathiya': 'Sis. வசந்தா',
+  'josphine ani': 'Sis. ஜோஸ்பின் அணி', 'josephine ani': 'Sis. ஜோஸ்பின் அணி', 'josphine anne': 'Sis. ஜோஸ்பின் அணி', 'josephine anne': 'Sis. ஜோஸ்பின் அணி',
+  'hilsiya': 'Sis. ஹில்சியா', 'hilzia': 'Sis. ஹில்சியா', 'hilsia': 'Sis. ஹில்சியா',
+  'rosemary francis': 'Sis. ரோஸ்மேரி பிரான்சிஸ்', 'rose mary francis': 'Sis. ரோஸ்மேரி பிரான்சிஸ்',
+  'shanthi suresh': 'Sis. சாந்தி சுரேஷ்', 'santhi suresh': 'Sis. சாந்தி சுரேஷ்', 'shanti suresh': 'Sis. சாந்தி சுரேஷ்',
+  'sri latha': 'Sis. ஸ்ரீலதா', 'srilatha': 'Sis. ஸ்ரீலதா', 'sree latha': 'Sis. ஸ்ரீலதா',
+  'stella esther': 'Sis. ஸ்டெல்லா எஸ்தர்', 'stella esthar': 'Sis. ஸ்டெல்லா எஸ்தர்',
+  'kasthuri': 'Sis. கஸ்தூரி', 'kasturi': 'Sis. கஸ்தூரி', 'kasthoori': 'Sis. கஸ்தூரி',
+  'ani': 'Sis. அணி', 'anne': 'Sis. அணி', 'anee': 'Sis. அணி', 'anne ulthal': 'Sis. அணி', 'ani ulthal': 'Sis. அணி',
+  'sakuntala': 'Sis. சகுந்தலா', 'sakunthala': 'Sis. சகுந்தலா', 'sagunthala': 'Sis. சகுந்தலா',
+  'blesi': 'Sis. பிளசி', 'blessi': 'Sis. பிளசி',
+  'stella kanakaraj': 'Sis. ஸ்டெல்லா கனகராஜ்', 'stella kanagaraj': 'Sis. ஸ்டெல்லா கனகராஜ்', 'ஸ்டெல்லா கணகராஜ்': 'Sis. ஸ்டெல்லா கனகராஜ்',
+  'joy thilagam': 'Sis. ஜாய் திலகம்', 'joy thilakam': 'Sis. ஜாய் திலகம்', 'joythilagam': 'Sis. ஜாய் திலகம்', 'ஜாயதிலகம்': 'Sis. ஜாய் திலகம்',
+  'helen': 'Sis. ஹெலன்', 'hellen': 'Sis. ஹெலன்',
+  'dora': 'Sis. டோரா', 'dhora': 'Sis. டோரா',
+  'sumathi': 'Sis. சுமதி', 'sumathy': 'Sis. சுமதி', 'sumathi stalin': 'Sis. சுமதி',
+  'rose mary': 'Sis. ரோஸ் மேரி',
+  'babisha ananth': 'Sis. பபிஷா ஆனந்த', 'babisha anand': 'Sis. பபிஷா ஆனந்த',
+  'mispa king': 'Sis. மிஸ்பா கிங்', 'mizpa king': 'Sis. மிஸ்பா கிங்', 'misbah king': 'Sis. மிஸ்பா கிங்',
+  'mispa jerlin': 'Sis. மிஸ்பா ஜெர்லின்', 'mizbah jerlin': 'Sis. மிஸ்பா ஜெர்லின்', 'misbah jerlin': 'Sis. மிஸ்பா ஜெர்லின்',
+  'meenakumari': 'Sis. மீனாகுமாரி', 'meena kumari': 'Sis. மீனாகுமாரி',
+  'rukmini prem': 'Sis. ருக்மணி பிரேம்', 'rukmani prem': 'Sis. ருக்மணி பிரேம்',
+  'anantha selvi': 'Sis. ஆனந்த செல்வி', 'ananda selvi': 'Sis. ஆனந்த செல்வி', 'aanantha selvi': 'Sis. ஆனந்த செல்வி',
+  'sharly': 'Sis. ஷர்லி', 'shirly': 'Sis. ஷர்லி',
+  'jessly': 'Sis. ஜெஸ்லி', 'jesly': 'Sis. ஜெஸ்லி',
+  'sharmy': 'Sis. ஷர்மி', 'sharmi': 'Sis. ஷர்மி', 'sharme': 'Sis. ஷர்மி',
+  'selvi kores': 'Sis. செல்வி கோரேஸ்', 'selvi gores': 'Sis. செல்வி கோரேஸ்',
+  'ajila': 'Sis. அஜிலா', 'ajilla': 'Sis. அஜிலா',
+  'jeya selvi': 'Sis. ஜெய செல்வி', 'jaya selvi': 'Sis. ஜெய செல்வி',
+  'annal': 'Sis. அன்னாள்', 'annaal': 'Sis. அன்னாள்',
+  'mercy': 'Sis. மெர்சி', 'mercy deborah': 'Sis. மெர்சி',
+  'ponrani': 'Sis. பொன்ராணி', 'ponraani': 'Sis. பொன்ராணி',
+  'a benita': 'Sis. ஏ. பெனிட்டா', 'a. benita': 'Sis. ஏ. பெனிட்டா', 'benita': 'Sis. ஏ. பெனிட்டா',
+  'suji': 'Sis. சுஜி', 'sujee': 'Sis. சுஜி',
+  'kalaivani': 'Sis. கலைவாணி', 'kalai vani': 'Sis. கலைவாணி',
+  'viji': 'Sis. விஜி', 'vijee': 'Sis. விஜி',
+  'gladys jemila': 'Sis. கிளாடிஸ் ஜெமிலா', 'gladys jemilla': 'Sis. கிளாடிஸ் ஜெமிலா',
+  'josphine starlin': 'Sis. ஜோஸ்பின் ஸ்டார்லின்', 'josephine starlin': 'Sis. ஜோஸ்பின் ஸ்டார்லின்',
+  'mabel': 'Sis. மேபிள்', 'maybel': 'Sis. மேபிள்',
+  'hemalatha': 'Sis. ஹேமலதா', 'hema latha': 'Sis. ஹேமலதா',
+  'betty': 'Sis. பெட்டி', 'betti': 'Sis. பெட்டி',
+  'suganthi': 'Sis. சுகந்தி', 'sugandhi': 'Sis. சுகந்தி',
+  'vanaja': 'Sis. வனஜா', 'vanajaa': 'Sis. வனஜா',
+  'mary sekar': 'Sis. மேரி சேகர்', 'mary shekar': 'Sis. மேரி சேகர்',
+  'sathiyavani': 'Sis. சத்தியவாணி', 'sathyavani': 'Sis. சத்தியவாணி', 'sathya vani': 'Sis. சத்தியவாணி',
+};
 const MAX_CUSTOM_NAMES = 200;
 const MAX_NAME_LEN = 60;
 function normName(n) { return String(n || '').trim().replace(/\s+/g, ' ').replace(/^sis\.\s*/i, '').toLowerCase(); }
@@ -125,11 +196,14 @@ function cleanName(n) { return String(n || '').trim().replace(/\s+/g, ' '); }
 function withSis(n) { const c = cleanName(n); return /^sis\.\s/i.test(c) ? c : 'Sis. ' + c; }
 function validCustomNames(a) {
   if (!Array.isArray(a)) return [];
-  const seen = new Set(PRAYER_DONE_NAMES.map(normName));
+  const seen = new Set();
   const out = [];
   for (const n of a) {
     const c = withSis(n);
     if (!c || c.length > MAX_NAME_LEN) continue;
+    // A fixed member (or an English alias of one) never stays a custom
+    // name — the fixed Tamil box is the one box (Sujitha, 2026-12-11).
+    if (canonicalName(c, [])) continue;
     const k = normName(c);
     if (seen.has(k)) continue;
     seen.add(k);
@@ -142,6 +216,7 @@ function validCustomNames(a) {
 // name is already known (case/whitespace-insensitive), else null.
 function canonicalName(input, names) {
   const k = normName(input);
+  if (NAME_ALIASES[k]) return NAME_ALIASES[k];
   for (const n of PRAYER_DONE_NAMES.concat(names || [])) {
     if (normName(n) === k) return n;
   }
@@ -258,7 +333,8 @@ function publicState(state) {
     nationMonthly: computeNationMonthly(state.nationMonth, indiaDateStr()),
     prayer: state.prayer,
     nation: state.nation,
-    names: state.names,
+    names: state.names || [],
+    nationNames: state.nationNames || [],
     perfect: perfect.list,
     perfectDays: perfect.days,
     perfectFrom: perfect.from,
@@ -272,11 +348,12 @@ function loadPrayerDone() {
   try { stored = JSON.parse(fs.readFileSync(PRAYER_DONE_FILE, 'utf8')); } catch { /* missing or bad file — start fresh */ }
   // Custom names survive a day rollover; only prayer/nation clear.
   const names = validCustomNames(stored && stored.names);
+  const nationNames = validCustomNames(stored && stored.nationNames);
   const cleanList = (a) => {
     if (!Array.isArray(a)) return [];
     const out = [];
     for (const n of a) {
-      const canon = canonicalName(n, names);
+      const canon = canonicalName(n, names.concat(nationNames));
       if (canon && out.indexOf(canon) < 0) out.push(canon);
     }
     return out;
@@ -315,7 +392,7 @@ function loadPrayerDone() {
     ? stored.nationMonth
     : { month: istMonth, weeks: {} };
   if (nw <= indiaDateStr()) nationMonth.weeks[nw] = cleanList(nation);
-  const state = { date: today, nationWeek: nw, prayer: cleanList(prayer), nation: cleanList(nation), names, week, nationMonth };
+  const state = { date: today, nationWeek: nw, prayer: cleanList(prayer), nation: cleanList(nation), names, nationNames, week, nationMonth };
   state.week[today] = state.prayer.slice(); // keep today in sync
   return state;
 }
@@ -1109,9 +1186,10 @@ const server = http.createServer((req, res) => {
         let payload = {};
         try { payload = JSON.parse(body || '{}'); } catch { /* bad json */ }
         const type = payload.type === 'nation' ? 'nation' : 'prayer';
+        let canonName = null;
         if (payload.clear === true) {
           if (payload.type === 'prayer' || payload.type === 'nation') state[type] = [];
-          else state = { date: prayerDayStr(), nationWeek: nationWeekStr(), prayer: [], nation: [], names: state.names || [], week: state.week || {}, nationMonth: state.nationMonth };
+          else state = { date: prayerDayStr(), nationWeek: nationWeekStr(), prayer: [], nation: [], names: state.names || [], nationNames: state.nationNames || [], week: state.week || {}, nationMonth: state.nationMonth };
         } else if (typeof payload.name === 'string') {
           const raw = cleanName(payload.name);
           if (!raw || raw.length > MAX_NAME_LEN) {
@@ -1119,39 +1197,62 @@ const server = http.createServer((req, res) => {
             res.end(JSON.stringify({ error: 'name required' }));
             return;
           }
+          // Custom names are SEPARATE per page (Sujitha, 2026-12-11):
+          // a name added in Nation Prayer stays in Nation only and
+          // never shows in Chain Prayer, and vice versa. English-typed
+          // names of known members resolve to the Tamil name via
+          // NAME_ALIASES, so one person never gets a second box.
+          const customList = type === 'nation' ? state.nationNames : state.names;
           // Join-only (Sujitha, 2026-12-05): a new member joining the
-          // group types their name and taps Join. Add it to the
+          // group types their name and taps Join. Add it to this page's
           // permanent custom list (stays a tappable option) WITHOUT
           // marking it done for today — joining is not praying. A name
-          // already in the list is reported back, not duplicated.
+          // already known (fixed, alias, or custom) is reported back
+          // with its Tamil spelling, not duplicated.
           if (payload.join === true) {
-            let name = canonicalName(raw, state.names);
+            let name = canonicalName(raw, customList);
             if (name) {
               res.writeHead(200, { 'Content-Type': 'application/json' });
               res.end(JSON.stringify({ ...publicState(state), joined: false, already: true, name }));
               return;
             }
             name = withSis(raw);
-            state.names.push(name);
-            if (state.names.length > MAX_CUSTOM_NAMES) state.names = state.names.slice(0, MAX_CUSTOM_NAMES);
+            customList.push(name);
+            if (customList.length > MAX_CUSTOM_NAMES) customList.splice(0, customList.length - MAX_CUSTOM_NAMES);
             savePrayerDone(state);
-            log({ event: 'prayer_join', date: state.date, name, names: state.names.length });
+            log({ event: 'prayer_join', date: state.date, name, type, names: state.names.length, nationNames: state.nationNames.length });
             res.writeHead(200, { 'Content-Type': 'application/json' });
             res.end(JSON.stringify({ ...publicState(state), joined: true, name }));
             return;
           }
-          // Known name (fixed 23 or custom) → toggle with its stored
-          // spelling. New name → add it to the permanent custom list
-          // first (it stays an option on both pages, every day), then
-          // toggle it done for today.
-          let name = canonicalName(raw, state.names);
+          // Known name (fixed, alias, or this page's custom) → use its
+          // Tamil spelling. New name → add it to this page's permanent
+          // custom list first, then mark it done for today.
+          let name = canonicalName(raw, customList);
           if (!name) {
             name = withSis(raw);
-            state.names.push(name);
-            if (state.names.length > MAX_CUSTOM_NAMES) state.names = state.names.slice(0, MAX_CUSTOM_NAMES);
+            customList.push(name);
+            if (customList.length > MAX_CUSTOM_NAMES) customList.splice(0, customList.length - MAX_CUSTOM_NAMES);
           }
+          canonName = name;
           const list = state[type];
-          const i = list.findIndex((n) => normName(n) === normName(name));
+          const i = list.findIndex((n) => normName(n) === normName(name) || canonicalName(n, customList) === name);
+          // Typed name / restore ensure (Sujitha, 2026-12-11): marking
+          // done is idempotent — if this person is already done (Tamil
+          // box tapped, or English name typed), leave the mark and say
+          // so; never toggle it off, never duplicate it.
+          if ((payload.typed === true || payload.ensure === true) && i >= 0) {
+            list[i] = name; // normalise any English form to Tamil
+            state.week = state.week || {};
+            state.week[state.date] = state.prayer.slice();
+            if (state.nationMonth && state.nationWeek <= indiaDateStr()) {
+              state.nationMonth.weeks[state.nationWeek] = state.nation.slice();
+            }
+            savePrayerDone(state);
+            res.writeHead(200, { 'Content-Type': 'application/json' });
+            res.end(JSON.stringify({ ...publicState(state), alreadyDone: true, name }));
+            return;
+          }
           if (i >= 0) list.splice(i, 1);
           // Typed name (not a name-button tap): newest done goes to the
           // TOP of the done list so the member sees their own line at once.
@@ -1174,9 +1275,9 @@ const server = http.createServer((req, res) => {
           state.nationMonth.weeks[state.nationWeek] = state.nation.slice();
         }
         savePrayerDone(state);
-        log({ event: 'prayer_done', date: state.date, prayer: state.prayer.length, nation: state.nation.length, names: state.names.length });
+        log({ event: 'prayer_done', date: state.date, prayer: state.prayer.length, nation: state.nation.length, names: state.names.length, nationNames: state.nationNames.length });
         res.writeHead(200, { 'Content-Type': 'application/json' });
-        res.end(JSON.stringify(publicState(state)));
+        res.end(JSON.stringify(canonName ? { ...publicState(state), name: canonName } : publicState(state)));
       });
       return;
     }
@@ -1222,14 +1323,22 @@ const server = http.createServer((req, res) => {
       return;
     }
     var st = loadPrayerDone();
-    var canon = canonicalName(target, st.names);
+    var canon = canonicalName(target, st.names.concat(st.nationNames));
     if (!canon) {
       res.writeHead(404, { 'Content-Type': 'application/json' });
       res.end(JSON.stringify({ ok: false, error: 'name not found' }));
       return;
     }
+    // An English alias of a fixed member resolves to the fixed Tamil
+    // name — fixed names can never be deleted.
+    if (PRAYER_DONE_NAMES.some(function (n) { return normName(n) === normName(canon); })) {
+      res.writeHead(400, { 'Content-Type': 'application/json' });
+      res.end(JSON.stringify({ ok: false, error: 'fixed name cannot be deleted' }));
+      return;
+    }
     var k = normName(canon);
     st.names = st.names.filter(function (n) { return normName(n) !== k; });
+    st.nationNames = st.nationNames.filter(function (n) { return normName(n) !== k; });
     st.prayer = st.prayer.filter(function (n) { return normName(n) !== k; });
     st.nation = st.nation.filter(function (n) { return normName(n) !== k; });
     if (st.nationMonth && typeof st.nationMonth.weeks === 'object') {
