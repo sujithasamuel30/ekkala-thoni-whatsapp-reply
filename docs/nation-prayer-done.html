@@ -242,7 +242,7 @@ function saveLocal(arr) { try { localStorage.setItem(LOCAL_KEY, JSON.stringify(a
 function applyServerState(s) {
   if (!s) return;
   stateLoaded = true;
-  if (Array.isArray(s.names)) extraNames = s.names.filter(function(n){ return typeof n === 'string' && n.trim(); });
+  if (Array.isArray(s.nationNames)) extraNames = s.nationNames.filter(function(n){ return typeof n === 'string' && n.trim(); });
   if (Array.isArray(s.nation)) done = validList(s.nation);
 }
 
@@ -460,7 +460,17 @@ function submitTypedName() {
 function markTypedName(name, input, err) {
   fetch(API, { method: 'POST', headers: { 'Content-Type': 'application/json' }, body: JSON.stringify({ name: name, type: TYPE, typed: true }) })
     .then(function(r){ if (!r.ok) throw new Error('http ' + r.status); return r.json(); })
-    .then(function(s){ applyServerState(s); setMine(name); input.value = ''; render(); document.querySelector('.donebox').scrollIntoView(); })
+    .then(function(s){
+      applyServerState(s);
+      input.value = '';
+      render();
+      // English-typed name of a known member (Sujitha, 2026-12-11):
+      // the server resolves it to the Tamil name. If she is already
+      // done, say so — the mark stays, no duplicate box is made.
+      if (s.alreadyDone) { showBlockDialog(dispName(s.name || name) + ' ஏற்கனவே Nation Prayer Done பண்ணிட்டாங்க.'); return; }
+      setMine(s.name || name);
+      document.querySelector('.donebox').scrollIntoView();
+    })
     .catch(function(){ err.hidden = false; });
 }
 document.getElementById('nameDoneBtn').onclick = submitTypedName;
