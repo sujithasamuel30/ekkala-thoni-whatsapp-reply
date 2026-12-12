@@ -24,6 +24,7 @@ label{display:block;font-size:20px;font-weight:700;margin:14px 0 6px}
 input[type=file]{display:none}
 .pick{width:100%;font-size:20px;font-weight:800;padding:16px;border-radius:14px;border:2px solid #1b5e20;background:#e8f5e9;color:#1b5e20}
 .selname{font-size:16px;color:#333;margin-top:6px;word-break:break-all}
+.btnrow{display:flex;gap:8px;margin-top:8px}.btnrow button{flex:1;padding:14px 4px;font-size:17px;border-radius:12px;border:2px solid #b8860b;background:#fff8e1}
 .sendbtn:active{transform:scale(.97);filter:brightness(.85)}
 .sendbtn{width:100%;font-size:22px;font-weight:800;padding:16px;border:0;border-radius:14px;background:#1b5e20;color:#fff;margin-top:18px}
 #msg{text-align:center;font-size:19px;font-weight:700;margin-top:12px;min-height:26px}
@@ -42,9 +43,9 @@ audio{width:100%;margin-top:6px}
 3️⃣ சரியான பாடல்னா அதுக்கு கீழே <b>அனுப்புங்கள்</b> touch பண்ணுங்கள். தப்பான பாடல்னா Delete பண்ணி மறுபடியும் பாடுங்கள்<br>
 4️⃣ அதே மாதிரி அபிஷேக பாடலையும் தனியா அனுப்புங்கள்</div>
 <label>1. ஆராதனை பாடல்</label>
-<textarea id="t1" rows="4" placeholder="ஆராதனை பாடல் பெயர் type பண்ணுங்கள்" style="width:100%;font-size:20px;line-height:1.6;padding:14px;border-radius:12px;border:2px solid #b8860b;box-sizing:border-box"></textarea><button class="pick" id="r1" style="background:#fdecea;border-color:#c62828;color:#c62828;margin-top:8px">🎤 ஆராதனை பாடல் record பண்ணுங்கள்</button><div class="selname" id="n1"></div><div id="p1"></div><button class="sendbtn" id="send1">ஆராதனை பாடல் அனுப்புங்கள்</button><input type="file" id="f1" accept="audio/*">
+<textarea id="t1" rows="4" placeholder="ஆராதனை பாடல் பெயர் type பண்ணுங்கள்" style="width:100%;font-size:20px;line-height:1.6;padding:14px;border-radius:12px;border:2px solid #b8860b;box-sizing:border-box"></textarea><div class="selname" id="n1"></div><div id="p1"></div><div class="btnrow"><button id="r1" style="background:#2e7d32;color:#fff;border-color:#2e7d32">🎤 voice record</button><button class="sendbtn" id="send1">send</button><button onclick="clearSong('t1')" style="background:#ef9a9a;color:#fff;border-color:#ef9a9a">🗑️ delete</button><button onclick="clearSong('t1');document.getElementById('r1').click()" style="background:#a5d6a7">மீண்டும் பதிவு</button></div><input type="file" id="f1" accept="audio/*">
 <label>2. அபிஷேக பாடல்</label>
-<textarea id="t2" rows="4" placeholder="அபிஷேக பாடல் பெயர் type பண்ணுங்கள்" style="width:100%;font-size:20px;line-height:1.6;padding:14px;border-radius:12px;border:2px solid #b8860b;box-sizing:border-box"></textarea><button class="pick" id="r2" style="background:#fdecea;border-color:#c62828;color:#c62828;margin-top:8px">🎤 அபிஷேக பாடல் record பண்ணுங்கள்</button><div class="selname" id="n2"></div><div id="p2"></div><button class="sendbtn" id="send2">அபிஷேக பாடல் அனுப்புங்கள்</button><input type="file" id="f2" accept="audio/*">
+<textarea id="t2" rows="4" placeholder="அபிஷேக பாடல் பெயர் type பண்ணுங்கள்" style="width:100%;font-size:20px;line-height:1.6;padding:14px;border-radius:12px;border:2px solid #b8860b;box-sizing:border-box"></textarea><div class="selname" id="n2"></div><div id="p2"></div><div class="btnrow"><button id="r2" style="background:#2e7d32;color:#fff;border-color:#2e7d32">🎤 voice record</button><button class="sendbtn" id="send2">send</button><button onclick="clearSong('t2')" style="background:#ef9a9a;color:#fff;border-color:#ef9a9a">🗑️ delete</button><button onclick="clearSong('t2');document.getElementById('r2').click()" style="background:#a5d6a7">மீண்டும் பதிவு</button></div><input type="file" id="f2" accept="audio/*">
 
 <div id="msg"></div>
 </div>
@@ -143,7 +144,7 @@ function recorder(btnId,slot,nameId,label,textId){
  const btn=document.getElementById(btnId);
  btn.onclick=()=>{
   if(recording){recording=false;if(recog)try{recog.stop();}catch(e){}
-   btn.textContent='🎤 '+label+' record பண்ணுங்கள்';
+   btn.textContent='🎤 voice record';
    btn.style.background='#fdecea';btn.style.color='#c62828';
    document.getElementById(nameId).textContent='✅ முடிந்தது. Song link தேடுகிறது…';autoLink(textId);
    return;}
@@ -155,7 +156,7 @@ function recorder(btnId,slot,nameId,label,textId){
   recog.onerror=e=>{document.getElementById(nameId).textContent='Mic permission kudunga, marupadiyum try pannunga';};
   recog.onend=()=>{if(recording){try{recog.start();}catch(e){}}};
   try{recog.start();recording=true;
-   btn.textContent='🔴 பாடுங்கள்… text கீழே வரும். முடிந்ததும் இந்த button touch பண்ணுங்கள்';
+   btn.textContent='🔴 பாடுங்கள்… முடிந்ததும் touch பண்ணுங்கள்';
    btn.style.background='#c62828';btn.style.color='#fff';
   }catch(e){}
  };
