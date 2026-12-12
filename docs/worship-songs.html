@@ -97,7 +97,7 @@ document.getElementById('send1').onclick=e=>sendKind('aaradhanai',e.target);
 document.getElementById('send2').onclick=e=>sendKind('abishegam',e.target);
 if(false)document.getElementById('send').onclick=async()=>{
  for(const id of ['t1','t2']){
-  const box=document.getElementById(id);const t=box.value.trim();
+  const box=document.getElementById(id);const t=box.value.trim().split('\n')[0];
   if(t&&!t.includes('youtube.com')){
    try{const d=await (await fetch(API+'/search?q='+encodeURIComponent(t))).json();
     if(d.url) box.value=t+'\n▶️ '+d.url;
@@ -181,7 +181,7 @@ function dupCheck(id){
 }
 async function autoLink(id){
  if(dupCheck(id))return;
- const box=document.getElementById(id);const t=box.value.trim();
+ const box=document.getElementById(id);const t=box.value.trim().split('\n')[0];
  if(!t||t.includes('youtube.com'))return;
  try{const d=await (await fetch(API+'/search?q='+encodeURIComponent(t))).json();
   if(d.url){
