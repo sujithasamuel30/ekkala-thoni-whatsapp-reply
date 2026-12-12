@@ -43,15 +43,15 @@ audio{width:100%;margin-top:6px}
 <label>1. ஆராதனை பாடல்</label>
 <button class="pick" id="choose1" style="width:100%;padding:14px;font-size:19px;border-radius:12px;border:2px solid #2e7d32;background:#e8f5e9;margin-bottom:8px">🎵 ஆராதனை பாடல்கள் — touch பண்ணி choose பண்ணுங்கள்</button>
 <input id="s1" placeholder="🔍 பாடல் பெயர் type பண்ணி search பண்ணுங்கள்" style="display:none;width:100%;font-size:19px;padding:14px;border-radius:12px;border:2px solid #2e7d32;box-sizing:border-box;margin-bottom:8px"><div id="list1" style="display:none;max-height:320px;overflow:auto;border:2px solid #2e7d32;border-radius:12px;margin-bottom:8px"></div>
-<textarea id="t1" style="display:none" rows="4" placeholder="ஆராதனை பாடல் பெயர் type பண்ணுங்கள்" style="width:100%;font-size:20px;line-height:1.6;padding:14px;border-radius:12px;border:2px solid #b8860b;box-sizing:border-box"></textarea><div class="selname" id="n1"></div><div id="p1"></div><div class="btnrow"><button class="sendbtn" id="send1" style="background:linear-gradient(180deg,#ffd54f,#f9a825);color:#3d2b00;font-weight:800;font-size:20px;border:2px solid #f57f17;box-shadow:0 3px 8px #0003">send</button><button onclick="clearSong('t1')" style="background:#ef9a9a;color:#fff;border-color:#ef9a9a">🗑️ delete</button></div><input type="file" id="f1" accept="audio/*">
+<textarea id="t1" style="display:none" rows="4" placeholder="ஆராதனை பாடல் பெயர் type பண்ணுங்கள்" style="width:100%;font-size:20px;line-height:1.6;padding:14px;border-radius:12px;border:2px solid #b8860b;box-sizing:border-box"></textarea><div class="selname" id="n1"></div><div id="p1"></div><div class="btnrow"><button onclick="clearSong('t1')" style="background:#ef9a9a;color:#fff;border-color:#ef9a9a">🗑️ delete</button><button class="sendbtn" id="send1" style="background:linear-gradient(180deg,#ffd54f,#f9a825);color:#3d2b00;font-weight:800;font-size:20px;border:2px solid #f57f17;box-shadow:0 3px 8px #0003">send</button></div><input type="file" id="f1" accept="audio/*">
 <label>2. அபிஷேக பாடல்</label>
 <button class="pick" id="choose2" style="width:100%;padding:14px;font-size:19px;border-radius:12px;border:2px solid #6a1b9a;background:#f3e5f5;margin-bottom:8px">🎵 அபிஷேக பாடல்கள் — touch பண்ணி choose பண்ணுங்கள்</button>
 <input id="s2" placeholder="🔍 பாடல் பெயர் type பண்ணி search பண்ணுங்கள்" style="display:none;width:100%;font-size:19px;padding:14px;border-radius:12px;border:2px solid #6a1b9a;box-sizing:border-box;margin-bottom:8px"><div id="list2" style="display:none;max-height:320px;overflow:auto;border:2px solid #6a1b9a;border-radius:12px;margin-bottom:8px"></div>
-<textarea id="t2" style="display:none" rows="4" placeholder="அபிஷேக பாடல் பெயர் type பண்ணுங்கள்" style="width:100%;font-size:20px;line-height:1.6;padding:14px;border-radius:12px;border:2px solid #b8860b;box-sizing:border-box"></textarea><div class="selname" id="n2"></div><div id="p2"></div><div class="btnrow"><button class="sendbtn" id="send2" style="background:linear-gradient(180deg,#ffd54f,#f9a825);color:#3d2b00;font-weight:800;font-size:20px;border:2px solid #f57f17;box-shadow:0 3px 8px #0003">send</button><button onclick="clearSong('t2')" style="background:#ef9a9a;color:#fff;border-color:#ef9a9a">🗑️ delete</button></div><input type="file" id="f2" accept="audio/*">
+<textarea id="t2" style="display:none" rows="4" placeholder="அபிஷேக பாடல் பெயர் type பண்ணுங்கள்" style="width:100%;font-size:20px;line-height:1.6;padding:14px;border-radius:12px;border:2px solid #b8860b;box-sizing:border-box"></textarea><div class="selname" id="n2"></div><div id="p2"></div><div class="btnrow"><button onclick="clearSong('t2')" style="background:#ef9a9a;color:#fff;border-color:#ef9a9a">🗑️ delete</button><button class="sendbtn" id="send2" style="background:linear-gradient(180deg,#ffd54f,#f9a825);color:#3d2b00;font-weight:800;font-size:20px;border:2px solid #f57f17;box-shadow:0 3px 8px #0003">send</button></div><input type="file" id="f2" accept="audio/*">
 
 <div id="msg"></div>
 </div>
-<div class="box"><h2 style="margin:0">வந்த பாடல்கள்</h2><div id="list">Loading…</div></div>
+<div class="box"><h2 style="margin:0">இந்த வாரம் ஆராதனைக்காக தெரிந்தெடுக்கப்பட்ட பாடல்கள்</h2><div id="list">Loading…</div></div>
 <script>
 const API='https://ekkala-thoni-whatsapp-reply.onrender.com/api/worship-songs';
 const NAMES=['ஜோஸ்பின் ஜான்','ஜாய் திலகம்','ஜேனட் செல்வின்','ரூபி ஜேசுதாஸ்','கிருபாவதி','சுபா'];
@@ -176,7 +176,7 @@ function dupCheck(id){
  const first=t.split('\n')[0];
  if(first&&allSongs.some(s=>s.text&&norm(s.text.split('\n')[0])===norm(first))){
   document.getElementById(id==='t1'?'p1':'p2').innerHTML=
-   '<div style="background:#fff3e0;border:2px solid #e65100;border-radius:12px;padding:12px;margin-top:8px;font-size:18px;line-height:1.6">⚠️ இந்த பாடல் இந்த வாரம் already select பண்ணியாச்சு. வேற பாடலை பாடவும்.</div>';
+   '<div style="background:#fff3e0;border:2px solid #e65100;border-radius:12px;padding:12px;margin-top:8px;font-size:18px;line-height:1.6">⚠️ இந்த வாரம் ஏற்கனவே ஆராதனையில் இந்த பாடலை பாடிவிட்டாயிற்று, அதனால் வேற பாடலை தேர்ந்தெடுக்கவும்.</div>';
   return true;
  }
  return false;
