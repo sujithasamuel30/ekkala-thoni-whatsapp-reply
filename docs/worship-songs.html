@@ -98,28 +98,25 @@ document.getElementById('f1').onchange=e=>{document.getElementById('n1').textCon
 document.getElementById('f2').onchange=e=>{document.getElementById('n2').textContent=e.target.files[0]?'✅ '+e.target.files[0].name:'';};
 
 function recorder(btnId,slot,nameId,label,textId){
- let recog=null;
- let mr=null,chunks=[];
+ let recog=null,recording=false;
  const btn=document.getElementById(btnId);
- btn.onclick=async()=>{
-  if(mr&&mr.state==='recording'){mr.stop();if(recog)try{recog.stop();}catch(e){}return;}
-  try{
-   const stream=await navigator.mediaDevices.getUserMedia({audio:true});
-   chunks=[];mr=new MediaRecorder(stream);
-   mr.ondataavailable=e=>chunks.push(e.data);
-   mr.onstop=()=>{stream.getTracks().forEach(t=>t.stop());
-     const blob=new Blob(chunks,{type:mr.mimeType||'audio/webm'});
-     blob.name='recorded-song.webm';window[slot]=blob;
-     btn.textContent='🎤 '+label+' record பண்ணுங்கள்';
-     btn.style.background='#fdecea';btn.style.color='#c62828';document.getElementById(nameId).textContent='✅ Record முடிந்தது. இப்போ கீழே அனுப்புங்கள் button touch பண்ணுங்கள்';};
-   mr.start();
-   const SR=window.SpeechRecognition||window.webkitSpeechRecognition;
-   if(SR){recog=new SR();recog.lang='ta-IN';recog.continuous=true;recog.interimResults=true;
-    recog.onresult=e=>{let t='';for(const r of e.results)t+=r[0].transcript;
-     document.getElementById(textId).value=t;};
-    try{recog.start();}catch(e){}}
-   btn.textContent='🔴 Record ஆகிறது… பாடி முடிந்ததும் இந்த button touch பண்ணுங்கள்';btn.style.background='#c62828';btn.style.color='#fff';
-  }catch(e){document.getElementById(nameId).textContent='Mic permission kudunga';}
+ btn.onclick=()=>{
+  if(recording){recording=false;if(recog)try{recog.stop();}catch(e){}
+   btn.textContent='🎤 '+label+' record பண்ணுங்கள்';
+   btn.style.background='#fdecea';btn.style.color='#c62828';
+   document.getElementById(nameId).textContent='✅ முடிந்தது. இப்போ அனுப்புங்கள் touch பண்ணுங்கள்';
+   return;}
+  const SR=window.SpeechRecognition||window.webkitSpeechRecognition;
+  if(!SR){document.getElementById(nameId).textContent='Indha phone-la voice text varadhu, type pannunga';return;}
+  recog=new SR();recog.lang='ta-IN';recog.continuous=true;recog.interimResults=true;
+  recog.onresult=e=>{let t='';for(const r of e.results)t+=r[0].transcript;
+   document.getElementById(textId).value=t;};
+  recog.onerror=e=>{document.getElementById(nameId).textContent='Mic permission kudunga, marupadiyum try pannunga';};
+  recog.onend=()=>{if(recording){try{recog.start();}catch(e){}}};
+  try{recog.start();recording=true;
+   btn.textContent='🔴 பாடுங்கள்… text கீழே வரும். முடிந்ததும் இந்த button touch பண்ணுங்கள்';
+   btn.style.background='#c62828';btn.style.color='#fff';
+  }catch(e){}
  };
 }
 recorder('r1','rec1','n1','ஆராதனை பாடல்','t1');
