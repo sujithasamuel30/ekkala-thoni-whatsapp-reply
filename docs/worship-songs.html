@@ -61,7 +61,7 @@ const NAMES=['Sis. ஜோஸ்பின் ஜான்','Sis. ஜாய் த
 let sel='';let allSongs=[];
 const namesEl=document.getElementById('names');
 NAMES.forEach(n=>{const b=document.createElement('button');b.className='name';b.textContent=n;
- b.onclick=()=>{sel=n;document.getElementById('names').style.display='none';document.getElementById('songbox').style.display='block';document.getElementById('songbox').scrollIntoView({behavior:'smooth'});document.querySelectorAll('.name').forEach(x=>x.classList.toggle('sel',x.textContent===n));};
+ b.onclick=()=>{sel=n;clearSong('t1');clearSong('t2');document.getElementById('names').style.display='none';document.getElementById('songbox').style.display='block';document.getElementById('songbox').scrollIntoView({behavior:'smooth'});document.querySelectorAll('.name').forEach(x=>x.classList.toggle('sel',x.textContent===n));};
  namesEl.appendChild(b);});
 async function uploadText(text,kind){
  const u=API+'?name='+encodeURIComponent(sel)+'&kind='+kind+'&text='+encodeURIComponent(text);
