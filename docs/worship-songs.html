@@ -188,8 +188,7 @@ async function autoLink(id){
    if(!box.value.includes('youtube.com'))
     box.value=box.value.trim()+'\n▶️ '+d.url;
    fetch(API+'/lyrics?q='+encodeURIComponent(t)).then(r=>r.json()).then(l=>{
-    if(!l.text) document.getElementById(id==='t1'?'p1':'p2').innerHTML=
-     '<div style="background:#fff3e0;border:2px solid #e65100;border-radius:12px;padding:12px;margin-top:8px;font-size:18px;line-height:1.6">📝 தமிழ் text link மேலே box-ல் இருக்கு, touch பண்ணி பாருங்கள். பாடல் சரியானதுனா send பண்ணுங்கள்.</div>'+document.getElementById(id==='t1'?'p1':'p2').innerHTML;
+    
     if(l.text) document.getElementById(id==='t1'?'p1':'p2').innerHTML+=
      '<div style="background:#fff;border:2px solid #b8860b;border-radius:12px;padding:12px;margin-top:8px;font-size:19px;line-height:1.7;white-space:pre-line">📝 '+l.text+'</div>';
    }).catch(()=>{});
