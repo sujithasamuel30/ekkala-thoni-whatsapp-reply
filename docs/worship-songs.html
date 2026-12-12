@@ -133,7 +133,7 @@ async function delSong(id){
  await fetch(API+'/'+id,{method:'DELETE'});load();
 }
 async function load(){
- const el=document.getElementById('list');
+ const el=document.getElementById('list')||document.createElement('div');
  try{
   const d=await (await fetch(API)).json();allSongs=d.songs;NAMES.forEach(n=>{const kinds=new Set(d.songs.filter(s=>s.name===n).map(s=>s.kind));if(kinds.has('aaradhanai')&&kinds.has('abishegam')){document.querySelectorAll('.name').forEach(b=>{if(b.textContent===n){b.disabled=true;b.style.opacity=.45;b.textContent=n+' ✅';}});}});
   if(!d.songs.length){el.textContent='இன்னும் பாடல் வரவில்லை';return;}
