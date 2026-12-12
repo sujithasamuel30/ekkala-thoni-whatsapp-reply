@@ -41,9 +41,9 @@ audio{width:100%;margin-top:6px}
 3️⃣ கடைசியாக <b>அனுப்புங்கள்</b> touch பண்ணுங்கள்<br>
 🎤 விருப்பம் இருந்தால் மட்டும் record பண்ணி பாடலாம்</div>
 <label>1. ஆராதனை பாடல்</label>
-<textarea id="t1" rows="4" placeholder="ஆராதனை பாடல் பெயர் type பண்ணுங்கள்" style="width:100%;font-size:20px;line-height:1.6;padding:14px;border-radius:12px;border:2px solid #b8860b;box-sizing:border-box"></textarea><button class="pick" id="r1" style="background:#fdecea;border-color:#c62828;color:#c62828;margin-top:8px">🎤 ஆராதனை பாடல் record பண்ணுங்கள்</button><button class="pick" id="g1" style="margin-top:8px">▶️ YouTube-ல் இந்த பாடல் கேளுங்கள்</button><div class="selname" id="n1"></div><input type="file" id="f1" accept="audio/*">
+<textarea id="t1" rows="4" placeholder="ஆராதனை பாடல் பெயர் type பண்ணுங்கள்" style="width:100%;font-size:20px;line-height:1.6;padding:14px;border-radius:12px;border:2px solid #b8860b;box-sizing:border-box"></textarea><button class="pick" id="r1" style="background:#fdecea;border-color:#c62828;color:#c62828;margin-top:8px">🎤 ஆராதனை பாடல் record பண்ணுங்கள்</button><button class="pick" id="g1" style="margin-top:8px">▶️ YouTube-ல் இந்த பாடல் கேளுங்கள்</button><div class="selname" id="n1"></div><div id="p1"></div><input type="file" id="f1" accept="audio/*">
 <label>2. அபிஷேக பாடல்</label>
-<textarea id="t2" rows="4" placeholder="அபிஷேக பாடல் பெயர் type பண்ணுங்கள்" style="width:100%;font-size:20px;line-height:1.6;padding:14px;border-radius:12px;border:2px solid #b8860b;box-sizing:border-box"></textarea><button class="pick" id="r2" style="background:#fdecea;border-color:#c62828;color:#c62828;margin-top:8px">🎤 அபிஷேக பாடல் record பண்ணுங்கள்</button><button class="pick" id="g2" style="margin-top:8px">▶️ YouTube-ல் இந்த பாடல் கேளுங்கள்</button><div class="selname" id="n2"></div><input type="file" id="f2" accept="audio/*">
+<textarea id="t2" rows="4" placeholder="அபிஷேக பாடல் பெயர் type பண்ணுங்கள்" style="width:100%;font-size:20px;line-height:1.6;padding:14px;border-radius:12px;border:2px solid #b8860b;box-sizing:border-box"></textarea><button class="pick" id="r2" style="background:#fdecea;border-color:#c62828;color:#c62828;margin-top:8px">🎤 அபிஷேக பாடல் record பண்ணுங்கள்</button><button class="pick" id="g2" style="margin-top:8px">▶️ YouTube-ல் இந்த பாடல் கேளுங்கள்</button><div class="selname" id="n2"></div><div id="p2"></div><input type="file" id="f2" accept="audio/*">
 <button id="send">அனுப்புங்கள்</button>
 <div id="msg"></div>
 </div>
@@ -136,8 +136,13 @@ async function autoLink(id){
  const box=document.getElementById(id);const t=box.value.trim();
  if(!t||t.includes('youtube.com'))return;
  try{const d=await (await fetch(API+'/search?q='+encodeURIComponent(t))).json();
-  if(d.url&&!box.value.includes('youtube.com'))
-   box.value=box.value.trim()+'\n▶️ '+d.url+'\n📝 https://www.google.com/search?q='+encodeURIComponent(t+' Tamil song lyrics');
+  if(d.url){
+   if(!box.value.includes('youtube.com'))
+    box.value=box.value.trim()+'\n▶️ '+d.url+'\n📝 https://www.google.com/search?q='+encodeURIComponent(t+' Tamil song lyrics');
+   const vid=d.url.split('v=')[1];
+   document.getElementById(id==='t1'?'p1':'p2').innerHTML=
+    '<iframe width="100%" height="200" style="border:0;border-radius:12px;margin-top:8px" src="https://www.youtube.com/embed/'+vid+'" allowfullscreen></iframe>';
+  }
  }catch(e){}
 }
 ['t1','t2'].forEach(id=>{let tm;const b=document.getElementById(id);
