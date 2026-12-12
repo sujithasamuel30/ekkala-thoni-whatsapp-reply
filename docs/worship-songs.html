@@ -69,8 +69,10 @@ async function upload(file,kind){ file.name=file.name||'recorded-song.webm';
 async function sendKind(kind){
  const id=kind==='aaradhanai'?'t1':'t2';
  const box=document.getElementById(id);
- await autoLink(id);
  const msg=document.getElementById('msg');
+ msg.textContent='அனுப்புகிறது… காத்திருங்கள்';
+ if(!box.value.includes('youtube.com'))
+  await Promise.race([autoLink(id),new Promise(r=>setTimeout(r,6000))]);
  if(!sel){msg.textContent='முதலில் உங்கள் பெயரை touch பண்ணுங்கள்';return;}
  const t=box.value.trim();
  if(!t){msg.textContent='பாடல் பெயர் type பண்ணுங்கள் இல்லை record பண்ணுங்கள்';return;}
