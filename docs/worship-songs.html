@@ -27,9 +27,9 @@ audio{width:100%;margin-top:6px}
 <div class="names" id="names"></div>
 <div class="box">
 <label>1. ஆராதனை பாடல்</label>
-<button class="pick" id="p1">🎵 ஆராதனை பாடல் select பண்ணுங்கள்</button><div class="selname" id="n1"></div><input type="file" id="f1" accept="audio/*">
+<button class="pick" id="p1">🎵 ஆராதனை பாடல் select பண்ணுங்கள்</button><button class="pick" id="r1" style="background:#fdecea;border-color:#c62828;color:#c62828;margin-top:8px">🎤 ஆராதனை பாடல் record பண்ணுங்கள்</button><div class="selname" id="n1"></div><input type="file" id="f1" accept="audio/*">
 <label>2. அபிஷேக பாடல்</label>
-<button class="pick" id="p2">🎵 அபிஷேக பாடல் select பண்ணுங்கள்</button><div class="selname" id="n2"></div><input type="file" id="f2" accept="audio/*">
+<button class="pick" id="p2">🎵 அபிஷேக பாடல் select பண்ணுங்கள்</button><button class="pick" id="r2" style="background:#fdecea;border-color:#c62828;color:#c62828;margin-top:8px">🎤 அபிஷேக பாடல் record பண்ணுங்கள்</button><div class="selname" id="n2"></div><input type="file" id="f2" accept="audio/*">
 <button id="send">அனுப்புங்கள்</button>
 <div id="msg"></div>
 </div>
@@ -42,14 +42,14 @@ const namesEl=document.getElementById('names');
 NAMES.forEach(n=>{const b=document.createElement('button');b.className='name';b.textContent=n;
  b.onclick=()=>{sel=n;document.querySelectorAll('.name').forEach(x=>x.classList.toggle('sel',x.textContent===n));};
  namesEl.appendChild(b);});
-async function upload(file,kind){
+async function upload(file,kind){ file.name=file.name||'recorded-song.webm';
  const u=API+'?name='+encodeURIComponent(sel)+'&kind='+kind+'&filename='+encodeURIComponent(file.name);
  const r=await fetch(u,{method:'POST',headers:{'Content-Type':file.type||'audio/mpeg'},body:file});
  if(!r.ok) throw new Error('upload failed');
 }
 document.getElementById('send').onclick=async()=>{
  const msg=document.getElementById('msg');
- const f1=document.getElementById('f1').files[0], f2=document.getElementById('f2').files[0];
+ const f1=document.getElementById('f1').files[0]||window.rec1, f2=document.getElementById('f2').files[0]||window.rec2;
  if(!sel){msg.textContent='முதலில் உங்கள் பெயரை touch பண்ணுங்கள்';return;}
  if(!f1&&!f2){msg.textContent='பாடல் select பண்ணுங்கள்';return;}
  msg.textContent='அனுப்புகிறது… காத்திருங்கள்';
@@ -78,5 +78,26 @@ document.getElementById('p1').onclick=()=>document.getElementById('f1').click();
 document.getElementById('p2').onclick=()=>document.getElementById('f2').click();
 document.getElementById('f1').onchange=e=>{document.getElementById('n1').textContent=e.target.files[0]?'✅ '+e.target.files[0].name:'';};
 document.getElementById('f2').onchange=e=>{document.getElementById('n2').textContent=e.target.files[0]?'✅ '+e.target.files[0].name:'';};
+
+function recorder(btnId,slot,nameId,label){
+ let mr=null,chunks=[];
+ const btn=document.getElementById(btnId);
+ btn.onclick=async()=>{
+  if(mr&&mr.state==='recording'){mr.stop();return;}
+  try{
+   const stream=await navigator.mediaDevices.getUserMedia({audio:true});
+   chunks=[];mr=new MediaRecorder(stream);
+   mr.ondataavailable=e=>chunks.push(e.data);
+   mr.onstop=()=>{stream.getTracks().forEach(t=>t.stop());
+     const blob=new Blob(chunks,{type:mr.mimeType||'audio/webm'});
+     blob.name='recorded-song.webm';window[slot]=blob;
+     btn.textContent='🎤 '+label+' record பண்ணுங்கள்';
+     document.getElementById(nameId).textContent='✅ Record aayiduchu';};
+   mr.start();btn.textContent='⏹️ Mudinja indha button touch pannunga';
+  }catch(e){document.getElementById(nameId).textContent='Mic permission kudunga';}
+ };
+}
+recorder('r1','rec1','n1','ஆராதனை பாடல்');
+recorder('r2','rec2','n2','அபிஷேக பாடல்');
 load();
 </script></body></html>
