@@ -164,7 +164,7 @@ function recorder(btnId,slot,nameId,label,textId){
  };
 }
 function clearSong(id){
- document.getElementById(id).value='';document.getElementById(id==='t1'?'choose1':'choose2').textContent=id==='t1'?'🎵 <b>ஆராதனை பாடல்கள்</b> <span style="font-weight:400;font-size:15px;opacity:.7">— touch பண்ணி choose பண்ணுங்கள்</span>':'🎵 <b>அபிஷேக பாடல்கள்</b> <span style="font-weight:400;font-size:15px;opacity:.7">— touch பண்ணி choose பண்ணுங்கள்</span>';document.getElementById(id==='t1'?'n1':'n2').innerHTML='';
+ document.getElementById(id).value='';document.getElementById(id==='t1'?'choose1':'choose2').innerHTML=id==='t1'?'🎵 <b>ஆராதனை பாடல்கள்</b> <span style="font-weight:400;font-size:15px;opacity:.7">— touch பண்ணி choose பண்ணுங்கள்</span>':'🎵 <b>அபிஷேக பாடல்கள்</b> <span style="font-weight:400;font-size:15px;opacity:.7">— touch பண்ணி choose பண்ணுங்கள்</span>';document.getElementById(id==='t1'?'n1':'n2').innerHTML='';
  document.getElementById(id==='t1'?'p1':'p2').innerHTML='';
  document.getElementById(id).focus();
 }
