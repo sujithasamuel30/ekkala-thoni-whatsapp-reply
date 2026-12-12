@@ -196,7 +196,7 @@ async function autoLink(id){
    const vid=d.url.split('v=')[1];
    document.getElementById(id==='t1'?'p1':'p2').innerHTML=
     '<iframe width="100%" height="200" style="border:0;border-radius:12px;margin-top:8px" src="https://www.youtube.com/embed/'+vid+'" allowfullscreen></iframe>'
-    +'<button onclick="clearSong(\''+id+'\')" style="width:100%;margin-top:8px;background:#fff;color:#c62828;border:2px solid #c62828;border-radius:12px;padding:12px;font-size:18px">🗑️ இது தப்பான பாடல் — Delete பண்ணி மறுபடியும் பாடுங்கள்</button>';
+    +'<button onclick="clearSong(\''+id+'\')" style="width:100%;margin-top:8px;background:#fff;color:#c62828;border:2px solid #c62828;border-radius:12px;padding:12px;font-size:18px">🗑️ இது தப்பான பாடல் என்றால், மறுபடியும் type செய்தோ record செய்தோ அனுப்பவும்</button>';
   }
  }catch(e){}
 }
