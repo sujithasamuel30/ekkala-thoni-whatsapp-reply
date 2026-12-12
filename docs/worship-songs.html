@@ -226,10 +226,10 @@ const PRAISE=[["அகதியின் வாழ்வு", "https://www.lovel
 const list1=document.getElementById('list1');
 function renderList(el,data,textId,q){
  el.innerHTML='';
- const items=data.filter(([t])=>!q||t.toLowerCase().includes(q)).slice(0,100);
- items.forEach(([t,u])=>{
+ const items=data.map((x,i)=>[x[0],x[1],i+1]).filter(([t])=>!q||t.toLowerCase().includes(q)).slice(0,100);
+ items.forEach(([t,u,num])=>{
   const b=document.createElement('button');
-  b.textContent=t;
+  b.textContent=num+'. '+t;
   b.style.cssText='display:block;width:100%;text-align:left;padding:13px;font-size:18px;background:#fff;border:0;border-bottom:1px solid #ddd';
   b.onclick=()=>{document.getElementById(textId).value=t+'\n📝 '+u;el.style.display='none';document.getElementById(textId==='t1'?'s1':'s2').style.display='none';document.getElementById(textId==='t1'?'choose1':'choose2').textContent='🎵 '+t;document.getElementById(textId==='t1'?'n1':'n2').innerHTML='✅ <b>'+t+'</b>';autoLink(textId);};
   el.appendChild(b);
