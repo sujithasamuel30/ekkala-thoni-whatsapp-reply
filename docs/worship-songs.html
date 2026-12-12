@@ -92,7 +92,7 @@ async function sendKind(kind,btn){
  try{await uploadText(t,kind);
   msg.innerHTML='';
   btn.textContent='✅ send';btn.style.background='linear-gradient(180deg,#b45309,#7c2d12)';showSentDlg(id==='t1'?'aaradhanai':'abishegam');document.getElementById(id==='t1'?'p1':'p2').innerHTML='';document.getElementById(id==='t1'?'choose1':'choose2').style.display='block';document.getElementById(id==='t1'?'send1':'send2').parentElement.style.display='flex';
-  setTimeout(()=>{btn.disabled=false;btn.textContent=old;btn.style.background='';},2500);
+  setTimeout(()=>{btn.disabled=false;btn.textContent=old;btn.style.background='linear-gradient(180deg,#b45309,#7c2d12)';},2500);
   box.value='';load();
  }catch(e){msg.textContent='அனுப்ப முடியவில்லை. மீண்டும் try பண்ணுங்கள்';btn.disabled=false;btn.textContent=old;btn.style.background='';}
 }
