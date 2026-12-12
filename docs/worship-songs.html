@@ -166,7 +166,7 @@ function recorder(btnId,slot,nameId,label,textId){
 recorder('r1','rec1','n1','ஆராதனை பாடல்','t1');
 recorder('r2','rec2','n2','அபிஷேக பாடல்','t2');
 function clearSong(id){
- document.getElementById(id).value='';
+ document.getElementById(id).value='';document.getElementById(id==='t1'?'choose1':'choose2').textContent=id==='t1'?'🎵 ஆராதனை பாடல்கள் — touch பண்ணி choose பண்ணுங்கள்':'🎵 அபிஷேக பாடல்கள் — touch பண்ணி choose பண்ணுங்கள்';document.getElementById(id==='t1'?'n1':'n2').innerHTML='';
  document.getElementById(id==='t1'?'p1':'p2').innerHTML='';
  document.getElementById(id).focus();
 }
@@ -230,7 +230,7 @@ function renderList(el,data,textId,q){
   const b=document.createElement('button');
   b.textContent=t;
   b.style.cssText='display:block;width:100%;text-align:left;padding:13px;font-size:18px;background:#fff;border:0;border-bottom:1px solid #ddd';
-  b.onclick=()=>{document.getElementById(textId).value=t+'\n📝 '+u;el.style.display='none';autoLink(textId);};
+  b.onclick=()=>{document.getElementById(textId).value=t+'\n📝 '+u;el.style.display='none';document.getElementById(textId==='t1'?'s1':'s2').style.display='none';document.getElementById(textId==='t1'?'choose1':'choose2').textContent='🎵 '+t;document.getElementById(textId==='t1'?'n1':'n2').innerHTML='✅ <b>'+t+'</b>';autoLink(textId);};
   el.appendChild(b);
  });
  if(!items.length)el.innerHTML='<div style="padding:14px;font-size:18px">Paadal kidaikala, vera per type pannunga</div>';
