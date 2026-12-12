@@ -54,7 +54,7 @@ audio{width:100%;margin-top:6px}
 
 <div id="msg"></div>
 </div>
-<div class="box"><button onclick="location.href='worship-songs-selected.html'" style="width:100%;background:#4a2c14;color:#ffe1a8;border:2px solid #e3b34e;border-radius:14px;padding:16px;font-size:20px;font-weight:bold">🎵 நீங்கள் தெரிந்தெடுத்த பாடலை அறிந்துகொள்ள விரும்பினால், இங்கே touch பண்ணவும்</button><div id="listWrap" style="display:none;margin-top:14px"><h2 style="margin:0">இந்த வாரம் ஆராதனைக்காக தெரிந்தெடுக்கப்பட்ட பாடல்கள்</h2><div id="list">Loading…</div></div></div>
+<div class="box"><button onclick="location.href='worship-songs-selected.html'" style="width:100%;background:#4a2c14;color:#ffe1a8;border:2px solid #e3b34e;border-radius:14px;padding:16px;font-size:20px;font-weight:bold">🎵 நீங்கள் தெரிந்தெடுத்த பாடலை அறிந்துகொள்ள விரும்பினால், இங்கே touch பண்ணவும்</button></div></div>
 <script>
 const API='https://ekkala-thoni-whatsapp-reply.onrender.com/api/worship-songs';
 const NAMES=['Sis. ஜோஸ்பின் ஜான்','Sis. ஜாய் திலகம்','Sis. ஜேனட் செல்வின்','Sis. ரூபி ஜேசுதாஸ்','Sis. கிருபாவதி','Sis. சுபா'];
@@ -90,7 +90,7 @@ async function sendKind(kind,btn){
   msg.textContent='⚠️ இந்த பாடல் already select பண்ணியாச்சு. வேற பாடல் போடுங்கள்';btn.disabled=false;btn.textContent=old;btn.style.background='';return;}
  msg.textContent='அனுப்புகிறது… காத்திருங்கள்';
  try{await uploadText(t,kind);
-  msg.innerHTML='<span class="done">✅ பாடல் வந்துவிட்டது. நன்றி!</span>';
+  msg.innerHTML='';
   btn.textContent='✅ send';btn.style.background='linear-gradient(180deg,#b45309,#7c2d12)';showSentDlg(id==='t1'?'aaradhanai':'abishegam');document.getElementById(id==='t1'?'p1':'p2').innerHTML='';
   setTimeout(()=>{btn.disabled=false;btn.textContent=old;btn.style.background='';},2500);
   box.value='';load();
@@ -121,7 +121,7 @@ if(false)document.getElementById('send').onclick=async()=>{
   if(f1) await upload(f1,'aaradhanai');
   if(t2) await uploadText(t2,'abishegam');
   if(f2) await upload(f2,'abishegam');
-  msg.innerHTML='<span class="done">✅ பாடல் வந்துவிட்டது. நன்றி!</span>';
+  msg.innerHTML='';
   document.getElementById('t1').value='';document.getElementById('t2').value='';window.rec1=null;window.rec2=null;
   document.getElementById('f1').onchange=e=>{document.getElementById('n1').textContent=e.target.files[0]?'✅ '+e.target.files[0].name:'';};
 document.getElementById('f2').onchange=e=>{document.getElementById('n2').textContent=e.target.files[0]?'✅ '+e.target.files[0].name:'';};
