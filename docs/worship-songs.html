@@ -168,7 +168,19 @@ function clearSong(id){
  document.getElementById(id==='t1'?'p1':'p2').innerHTML='';
  document.getElementById(id).focus();
 }
+function dupCheck(id){
+ const t=document.getElementById(id).value.trim();
+ const norm=x=>x.toLowerCase().replace(/[^\p{L}\p{N}]/gu,'');
+ const first=t.split('\n')[0];
+ if(first&&allSongs.some(s=>s.text&&norm(s.text.split('\n')[0])===norm(first))){
+  document.getElementById(id==='t1'?'p1':'p2').innerHTML=
+   '<div style="background:#fff3e0;border:2px solid #e65100;border-radius:12px;padding:12px;margin-top:8px;font-size:18px;line-height:1.6">⚠️ இந்த பாடல் இந்த வாரம் already select பண்ணியாச்சு. வேற பாடலை பாடவும்.</div>';
+  return true;
+ }
+ return false;
+}
 async function autoLink(id){
+ if(dupCheck(id))return;
  const box=document.getElementById(id);const t=box.value.trim();
  if(!t||t.includes('youtube.com'))return;
  try{const d=await (await fetch(API+'/search?q='+encodeURIComponent(t))).json();
