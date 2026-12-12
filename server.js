@@ -434,6 +434,18 @@ function saveVoicePoints(list) {
   try { fs.writeFileSync(VOICE_POINTS_FILE, JSON.stringify(list, null, 2)); }
   catch (e) { log({ event: 'voice_points_save_error', error: String(e).slice(0, 200) }); }
 }
+// Worship songs (2026-12-11): 6 early-morning worship members upload
+// 1 aaradhanai + 1 abishega song each; Sujitha chooses the day herself.
+const WORSHIP_SONGS_DIR = path.join(__dirname, 'worship-songs');
+const WORSHIP_SONGS_FILE = path.join(__dirname, 'worship-songs.json');
+const MAX_SONG_BYTES = 25 * 1024 * 1024;
+function loadWorshipSongs() {
+  try { const a = JSON.parse(fs.readFileSync(WORSHIP_SONGS_FILE, 'utf8')); return Array.isArray(a) ? a : []; } catch { return []; }
+}
+function saveWorshipSongs(list) {
+  try { fs.writeFileSync(WORSHIP_SONGS_FILE, JSON.stringify(list, null, 2)); }
+  catch (e) { log({ event: 'worship_songs_save_error', error: String(e).slice(0, 200) }); }
+}
 const DRY_RUN = true; // Auto-reply CANCELLED 2026-12-10 (Sujitha: "Adhu vendam cancel pannidalam") — forced on in code because this Render service was created manually, so the DRY_RUN env var in render.yaml never reaches it. To re-enable, restore: process.env.DRY_RUN === '1' || !PHONE_NUMBER_ID || !ACCESS_TOKEN
 // Reply delay: the auto-reply goes out this long AFTER the member messages,
 // not immediately (Sujitha, 2026-11-21 — "two hours"). Change with
@@ -1453,6 +1465,60 @@ const server = http.createServer((req, res) => {
     res.writeHead(405, { 'Content-Type': 'application/json' });
     res.end(JSON.stringify({ error: 'method not allowed' }));
     return;
+  }
+
+  if (url.pathname === '/api/worship-songs' || url.pathname.startsWith('/api/worship-songs/')) {
+    res.setHeader('Access-Control-Allow-Origin', '*');
+    res.setHeader('Access-Control-Allow-Methods', 'GET, POST, DELETE, OPTIONS');
+    res.setHeader('Access-Control-Allow-Headers', 'Content-Type');
+    if (req.method === 'OPTIONS') { res.writeHead(204); res.end(); return; }
+    if (req.method === 'GET' && url.pathname === '/api/worship-songs') {
+      const list = loadWorshipSongs().slice().sort((a,b)=>String(b.receivedAt||'').localeCompare(String(a.receivedAt||'')));
+      res.writeHead(200, {'Content-Type':'application/json'});
+      res.end(JSON.stringify({songs:list.map(p=>({id:p.id,name:p.name,kind:p.kind,filename:p.filename,receivedAt:p.receivedAt,size:p.size,ext:p.ext,url:'/api/worship-songs/'+p.id}))}));
+      return;
+    }
+    if (req.method === 'GET') {
+      const id = url.pathname.split('/').pop();
+      if (!/^[A-Za-z0-9_-]+$/.test(id||'')) { res.writeHead(400); res.end('bad id'); return; }
+      const entry = loadWorshipSongs().find(p=>p.id===id);
+      if (!entry) { res.writeHead(404); res.end('not found'); return; }
+      const file = path.join(WORSHIP_SONGS_DIR, entry.file);
+      if (!fs.existsSync(file)) { res.writeHead(404); res.end('audio missing'); return; }
+      res.writeHead(200, {'Content-Type':voiceMime(entry.ext),'Content-Length':fs.statSync(file).size});
+      fs.createReadStream(file).pipe(res); return;
+    }
+    if (req.method === 'DELETE') {
+      const id = url.pathname.split('/').pop();
+      const list = loadWorshipSongs(); const idx = list.findIndex(p=>p.id===id);
+      if (idx<0) { res.writeHead(404,{'Content-Type':'application/json'}); res.end(JSON.stringify({error:'not found'})); return; }
+      const entry=list[idx]; list.splice(idx,1); saveWorshipSongs(list);
+      try{fs.unlinkSync(path.join(WORSHIP_SONGS_DIR,entry.file));}catch{}
+      res.writeHead(200,{'Content-Type':'application/json'}); res.end(JSON.stringify({ok:true,id})); return;
+    }
+    if (req.method === 'POST' && url.pathname === '/api/worship-songs') {
+      const name = String(url.searchParams.get('name')||'').slice(0,60);
+      const kind = url.searchParams.get('kind')==='abishegam' ? 'abishegam' : 'aaradhanai';
+      const filename = String(url.searchParams.get('filename')||'song').slice(0,120);
+      if (!name) { res.writeHead(400,{'Content-Type':'application/json'}); res.end(JSON.stringify({error:'name required'})); return; }
+      const chunks=[]; let size=0, tooBig=false;
+      req.on('data',chunk=>{ if(tooBig) return; size+=chunk.length;
+        if(size>MAX_SONG_BYTES){tooBig=true;res.writeHead(413,{'Content-Type':'application/json'});res.end(JSON.stringify({error:'song too large'}));req.destroy();}
+        else chunks.push(chunk); });
+      req.on('end',()=>{ if(tooBig) return; const buf=Buffer.concat(chunks);
+        if(!buf.length){res.writeHead(400,{'Content-Type':'application/json'});res.end(JSON.stringify({error:'empty'}));return;}
+        const ext=voiceExt(req.headers['content-type']||filename);
+        const id=Date.now().toString(36)+'-'+Math.random().toString(36).slice(2,8);
+        fs.mkdirSync(WORSHIP_SONGS_DIR,{recursive:true});
+        const file=id+'.'+ext; fs.writeFileSync(path.join(WORSHIP_SONGS_DIR,file),buf);
+        const list=loadWorshipSongs();
+        list.push({id,file,ext,size:buf.length,name,kind,filename,receivedAt:new Date().toISOString()});
+        saveWorshipSongs(list);
+        log({event:'worship_song',id,name,kind,size:buf.length});
+        res.writeHead(200,{'Content-Type':'application/json'});res.end(JSON.stringify({ok:true,id}));
+      }); return;
+    }
+    res.writeHead(405,{'Content-Type':'application/json'});res.end(JSON.stringify({error:'method not allowed'}));return;
   }
 
   res.writeHead(404, { 'Content-Type': 'text/plain' });
