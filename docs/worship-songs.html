@@ -94,7 +94,7 @@ async function load(){
   const d=await (await fetch(API)).json();allSongs=d.songs;
   if(!d.songs.length){el.textContent='இன்னும் பாடல் வரவில்லை';return;}
   el.innerHTML=d.songs.map(s=>'<div class="song"><b>'+s.name+'</b> — '+(s.kind==='abishegam'?'அபிஷேக பாடல்':'ஆராதனை பாடல்')+
-   (s.text?'<div style="font-size:19px;margin-top:4px">🎵 '+s.text+'</div>':'<audio controls preload="none" src="https://ekkala-thoni-whatsapp-reply.onrender.com'+s.url+'"></audio>')+'</div>').join('');
+   (s.text?'<div style="font-size:19px;margin-top:4px">🎵 '+s.text.replace(/(https?:\/\/[^\s]+)/g,'<a href="$1" target="_blank" style="color:#1565c0;word-break:break-all">$1</a>')+'</div>':'<audio controls preload="none" src="https://ekkala-thoni-whatsapp-reply.onrender.com'+s.url+'"></audio>')+'</div>').join('');
  }catch(e){el.textContent='Loading…';}
 }
 document.getElementById('f1').onchange=e=>{document.getElementById('n1').textContent=e.target.files[0]?'✅ '+e.target.files[0].name:'';};
