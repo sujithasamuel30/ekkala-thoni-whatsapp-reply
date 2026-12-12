@@ -91,7 +91,7 @@ async function sendKind(kind,btn){
  msg.textContent='அனுப்புகிறது… காத்திருங்கள்';
  try{await uploadText(t,kind);
   msg.innerHTML='<span class="done">✅ பாடல் வந்துவிட்டது. நன்றி!</span>';
-  btn.textContent='✅ send';btn.style.background='#2e7d32';showSentDlg(id==='t1'?'aaradhanai':'abishegam');
+  btn.textContent='✅ send';btn.style.background='#2e7d32';showSentDlg(id==='t1'?'aaradhanai':'abishegam');document.getElementById(id==='t1'?'p1':'p2').innerHTML='';
   setTimeout(()=>{btn.disabled=false;btn.textContent=old;btn.style.background='';},2500);
   box.value='';load();
  }catch(e){msg.textContent='அனுப்ப முடியவில்லை. மீண்டும் try பண்ணுங்கள்';btn.disabled=false;btn.textContent=old;btn.style.background='';}
@@ -138,7 +138,7 @@ async function load(){
   const d=await (await fetch(API)).json();allSongs=d.songs;
   if(!d.songs.length){el.textContent='இன்னும் பாடல் வரவில்லை';return;}
   el.innerHTML=d.songs.map(s=>'<div class="song"><b>'+s.name+'</b> — '+(s.kind==='abishegam'?'அபிஷேக பாடல்':'ஆராதனை பாடல்')+
-   (s.text?'<div style="font-size:19px;margin-top:4px">🎵 '+s.text.replace(/(https?:\/\/[^\s]+)/g,'<a href="$1" target="_blank" style="color:#1565c0;word-break:break-all">$1</a>')+'</div>'+(s.text.match(/v=([A-Za-z0-9_-]{11})/)?'<iframe id="ytf'+id+'" width="100%" height="200" style="border:0;border-radius:12px;margin-top:8px" src="https://www.youtube.com/embed/'+s.text.match(/v=([A-Za-z0-9_-]{11})/)[1]+'" allowfullscreen></iframe>':''):'<audio controls preload="none" src="https://ekkala-thoni-whatsapp-reply.onrender.com'+s.url+'"></audio>')+'</div><button onclick="delSong(\''+s.id+'\')" style="margin-top:8px;background:#fff;color:#c62828;border:2px solid #c62828;border-radius:10px;padding:8px 16px;font-size:17px">🗑️ Delete</button></div>').join('');
+   (s.text?'<div style="font-size:19px;margin-top:4px">🎵 '+s.text.replace(/(https?:\/\/[^\s]+)/g,'<a href="$1" target="_blank" style="color:#1565c0;word-break:break-all">$1</a>')+'</div>'+(s.text.match(/v=([A-Za-z0-9_-]{11})/)?'<iframe width="100%" height="200" style="border:0;border-radius:12px;margin-top:8px" src="https://www.youtube.com/embed/'+s.text.match(/v=([A-Za-z0-9_-]{11})/)[1]+'" allowfullscreen></iframe>':''):'<audio controls preload="none" src="https://ekkala-thoni-whatsapp-reply.onrender.com'+s.url+'"></audio>')+'</div><button onclick="delSong(\''+s.id+'\')" style="margin-top:8px;background:#fff;color:#c62828;border:2px solid #c62828;border-radius:10px;padding:8px 16px;font-size:17px">🗑️ Delete</button></div>').join('');
  }catch(e){el.textContent='Loading…';}
 }
 document.getElementById('f1').onchange=e=>{document.getElementById('n1').textContent=e.target.files[0]?'✅ '+e.target.files[0].name:'';};
