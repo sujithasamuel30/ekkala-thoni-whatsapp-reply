@@ -1476,11 +1476,15 @@ const server = http.createServer((req, res) => {
       const q = String(url.searchParams.get('q')||'').slice(0,200);
       if (!q) { res.writeHead(400,{'Content-Type':'application/json'}); res.end(JSON.stringify({error:'q required'})); return; }
       fetch('https://www.youtube.com/results?search_query='+encodeURIComponent(q+' Tamil Christian song'),{headers:{'User-Agent':'Mozilla/5.0'}})
-        .then(r=>r.text()).then(html=>{
-          const m = html.match(/"videoId":"([A-Za-z0-9_-]{11})"/);
-          if (!m) { res.writeHead(404,{'Content-Type':'application/json'}); res.end(JSON.stringify({error:'not found'})); return; }
+        .then(r=>r.text()).then(async html=>{
+          const ids=[...new Set([...html.matchAll(/"videoId":"([A-Za-z0-9_-]{11})"/g)].map(x=>x[1]))].slice(0,8);
+          for(const id of ids){
+            try{const o=await fetch('https://www.youtube.com/oembed?url=https://www.youtube.com/watch?v='+id+'&format=json');
+              if(o.ok){res.writeHead(200,{'Content-Type':'application/json'});res.end(JSON.stringify({url:'https://www.youtube.com/watch?v='+id}));return;}}catch(e){}
+          }
+          if (!ids.length) { res.writeHead(404,{'Content-Type':'application/json'}); res.end(JSON.stringify({error:'not found'})); return; }
           res.writeHead(200,{'Content-Type':'application/json'});
-          res.end(JSON.stringify({url:'https://www.youtube.com/watch?v='+m[1]}));
+          res.end(JSON.stringify({url:'https://www.youtube.com/watch?v='+ids[0]}));
         }).catch(e=>{res.writeHead(502,{'Content-Type':'application/json'});res.end(JSON.stringify({error:'search failed'}));});
       return;
     }
