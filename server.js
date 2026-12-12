@@ -1489,15 +1489,23 @@ const server = http.createServer((req, res) => {
       if (!q) { res.writeHead(400,{'Content-Type':'application/json'}); res.end(JSON.stringify({error:'q required'})); return; }
       (async()=>{
         try{
-          const sr = await (await fetch('https://www.bing.com/search?q='+encodeURIComponent(q+' Tamil song lyrics'),{headers:{'User-Agent':'Mozilla/5.0'}})).text();
-          const links=[...sr.matchAll(/<a[^>]+href="(https?:\/\/[^"]+)"/g)].map(m=>m[1]).filter(u=>!u.includes('bing.com')&&!u.includes('microsoft.com'));
-          for(const link of links.slice(0,5)){
+          let links=[];
+          for(const engine of ['https://html.duckduckgo.com/html/?q=','https://lite.duckduckgo.com/lite/?q=','https://www.bing.com/search?q=']){
+            try{
+              const sr = await (await fetch(engine+encodeURIComponent(q+' Tamil Christian song lyrics'),{headers:{'User-Agent':'Mozilla/5.0 (Windows NT 10.0; Win64; x64)'}})).text();
+              links.push(...[...sr.matchAll(/uddg=([^&"]+)/g)].map(m=>decodeURIComponent(m[1])));
+              links.push(...[...sr.matchAll(/<a[^>]+href="(https?:\/\/[^"]+)"/g)].map(m=>m[1]).filter(u=>!u.includes('bing.com')&&!u.includes('microsoft.com')&&!u.includes('duckduckgo.com')));
+            }catch(e){}
+            if(links.length>=5)break;
+          }
+          links=[...new Set(links)];
+          for(const link of links.slice(0,8)){
             try{
               const html=await (await fetch(link,{headers:{'User-Agent':'Mozilla/5.0'}})).text();
               const text=html.replace(/<script[\s\S]*?<\/script>/g,'').replace(/<style[\s\S]*?<\/style>/g,'')
                 .replace(/<br\s*\/?>/g,'\n').replace(/<\/p>/g,'\n').replace(/<[^>]+>/g,' ')
                 .replace(/&nbsp;/g,' ').replace(/&amp;/g,'&');
-              const lines=text.split('\n').map(l=>l.trim()).filter(l=>/[\u0B80-\u0BFF]/.test(l)&&l.length>5&&l.length<120);
+              const lines=text.split('\n').map(l=>l.trim()).filter(l=>/[\u0B80-\u0BFF]/.test(l)&&l.length>5&&l.length<200);
               if(lines.length>=3){
                 res.writeHead(200,{'Content-Type':'application/json'});
                 res.end(JSON.stringify({text:lines.slice(0,10).join('\n'),source:link}));
