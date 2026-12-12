@@ -1472,6 +1472,18 @@ const server = http.createServer((req, res) => {
     res.setHeader('Access-Control-Allow-Methods', 'GET, POST, DELETE, OPTIONS');
     res.setHeader('Access-Control-Allow-Headers', 'Content-Type');
     if (req.method === 'OPTIONS') { res.writeHead(204); res.end(); return; }
+    if (req.method === 'GET' && url.pathname === '/api/worship-songs/search') {
+      const q = String(url.searchParams.get('q')||'').slice(0,200);
+      if (!q) { res.writeHead(400,{'Content-Type':'application/json'}); res.end(JSON.stringify({error:'q required'})); return; }
+      fetch('https://www.youtube.com/results?search_query='+encodeURIComponent(q+' Tamil Christian song'),{headers:{'User-Agent':'Mozilla/5.0'}})
+        .then(r=>r.text()).then(html=>{
+          const m = html.match(/"videoId":"([A-Za-z0-9_-]{11})"/);
+          if (!m) { res.writeHead(404,{'Content-Type':'application/json'}); res.end(JSON.stringify({error:'not found'})); return; }
+          res.writeHead(200,{'Content-Type':'application/json'});
+          res.end(JSON.stringify({url:'https://www.youtube.com/watch?v='+m[1]}));
+        }).catch(e=>{res.writeHead(502,{'Content-Type':'application/json'});res.end(JSON.stringify({error:'search failed'}));});
+      return;
+    }
     if (req.method === 'GET' && url.pathname === '/api/worship-songs') {
       const list = loadWorshipSongs().slice().sort((a,b)=>String(b.receivedAt||'').localeCompare(String(a.receivedAt||'')));
       res.writeHead(200, {'Content-Type':'application/json'});
