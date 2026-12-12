@@ -91,7 +91,7 @@ async function sendKind(kind,btn){
  msg.textContent='அனுப்புகிறது… காத்திருங்கள்';
  try{await uploadText(t,kind);
   msg.innerHTML='<span class="done">✅ பாடல் வந்துவிட்டது. நன்றி!</span>';
-  btn.textContent='✅ send';btn.style.background='#2e7d32';showSentDlg(id==='t1'?'aaradhanai':'abishegam');document.getElementById(id==='t1'?'p1':'p2').innerHTML='';
+  btn.textContent='✅ send';btn.style.background='linear-gradient(180deg,#b45309,#7c2d12)';showSentDlg(id==='t1'?'aaradhanai':'abishegam');document.getElementById(id==='t1'?'p1':'p2').innerHTML='';
   setTimeout(()=>{btn.disabled=false;btn.textContent=old;btn.style.background='';},2500);
   box.value='';load();
  }catch(e){msg.textContent='அனுப்ப முடியவில்லை. மீண்டும் try பண்ணுங்கள்';btn.disabled=false;btn.textContent=old;btn.style.background='';}
