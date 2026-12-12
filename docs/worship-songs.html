@@ -1,0 +1,72 @@
+<!DOCTYPE html>
+<html lang="ta"><head><meta charset="utf-8">
+<meta name="viewport" content="width=device-width,initial-scale=1">
+<meta name="robots" content="noindex">
+<title>ஆராதனை பாடல்கள்</title>
+<style>
+body{font-family:system-ui,sans-serif;background:#fff8e1;margin:0;padding:16px;color:#222}
+h1{text-align:center;font-size:28px;margin:8px 0 2px}
+.sub{text-align:center;color:#555;margin-bottom:16px}
+.names{display:grid;grid-template-columns:1fr 1fr;gap:10px;max-width:560px;margin:auto}
+button.name{font-size:20px;font-weight:700;padding:16px 6px;border-radius:14px;border:2px solid #b8860b;background:#fff}
+button.name.sel{background:#1b5e20;color:#fff;border-color:#1b5e20}
+.box{max-width:560px;margin:18px auto;background:#fff;border-radius:16px;padding:16px;box-shadow:0 2px 8px #0002}
+label{display:block;font-size:20px;font-weight:700;margin:14px 0 6px}
+input[type=file]{font-size:17px;width:100%}
+#send{width:100%;font-size:22px;font-weight:800;padding:16px;border:0;border-radius:14px;background:#1b5e20;color:#fff;margin-top:18px}
+#msg{text-align:center;font-size:19px;font-weight:700;margin-top:12px;min-height:26px}
+.song{border-top:1px solid #ddd;padding:10px 0}
+.song b{font-size:18px}
+audio{width:100%;margin-top:6px}
+.done{color:#1b5e20;font-weight:800}
+</style></head><body>
+<h1>🎵 ஆராதனை பாடல்கள்</h1>
+<div class="sub">EKKALA THONI MINISTRIES<br>உங்கள் பெயரை touch பண்ணுங்கள்</div>
+<div class="names" id="names"></div>
+<div class="box">
+<label>1. ஆராதனை பாடல்</label>
+<input type="file" id="f1" accept="audio/*">
+<label>2. அபிஷேக பாடல்</label>
+<input type="file" id="f2" accept="audio/*">
+<button id="send">அனுப்புங்கள்</button>
+<div id="msg"></div>
+</div>
+<div class="box"><h2 style="margin:0">வந்த பாடல்கள்</h2><div id="list">Loading…</div></div>
+<script>
+const API='https://ekkala-thoni-whatsapp-reply.onrender.com/api/worship-songs';
+const NAMES=['ஜோஸ்பின் ஜான்','ஜாய் திலகம்','ஜேனட் செல்வின்','ரூபி ஜேசுதாஸ்','கிருபாவதி','சுபா'];
+let sel='';
+const namesEl=document.getElementById('names');
+NAMES.forEach(n=>{const b=document.createElement('button');b.className='name';b.textContent=n;
+ b.onclick=()=>{sel=n;document.querySelectorAll('.name').forEach(x=>x.classList.toggle('sel',x.textContent===n));};
+ namesEl.appendChild(b);});
+async function upload(file,kind){
+ const u=API+'?name='+encodeURIComponent(sel)+'&kind='+kind+'&filename='+encodeURIComponent(file.name);
+ const r=await fetch(u,{method:'POST',headers:{'Content-Type':file.type||'audio/mpeg'},body:file});
+ if(!r.ok) throw new Error('upload failed');
+}
+document.getElementById('send').onclick=async()=>{
+ const msg=document.getElementById('msg');
+ const f1=document.getElementById('f1').files[0], f2=document.getElementById('f2').files[0];
+ if(!sel){msg.textContent='முதலில் உங்கள் பெயரை touch பண்ணுங்கள்';return;}
+ if(!f1&&!f2){msg.textContent='பாடல் select பண்ணுங்கள்';return;}
+ msg.textContent='அனுப்புகிறது… காத்திருங்கள்';
+ try{
+  if(f1) await upload(f1,'aaradhanai');
+  if(f2) await upload(f2,'abishegam');
+  msg.innerHTML='<span class="done">✅ பாடல் வந்துவிட்டது. நன்றி!</span>';
+  document.getElementById('f1').value='';document.getElementById('f2').value='';
+  load();
+ }catch(e){msg.textContent='அனுப்ப முடியவில்லை. மீண்டும் try பண்ணுங்கள்';}
+};
+async function load(){
+ const el=document.getElementById('list');
+ try{
+  const d=await (await fetch(API)).json();
+  if(!d.songs.length){el.textContent='இன்னும் பாடல் வரவில்லை';return;}
+  el.innerHTML=d.songs.map(s=>'<div class="song"><b>'+s.name+'</b> — '+(s.kind==='abishegam'?'அபிஷேக பாடல்':'ஆராதனை பாடல்')+
+   '<audio controls preload="none" src="https://ekkala-thoni-whatsapp-reply.onrender.com'+s.url+'"></audio></div>').join('');
+ }catch(e){el.textContent='Loading…';}
+}
+load();
+</script></body></html>
