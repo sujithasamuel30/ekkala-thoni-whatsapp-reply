@@ -1484,6 +1484,32 @@ const server = http.createServer((req, res) => {
         }).catch(e=>{res.writeHead(502,{'Content-Type':'application/json'});res.end(JSON.stringify({error:'search failed'}));});
       return;
     }
+    if (req.method === 'GET' && url.pathname === '/api/worship-songs/lyrics') {
+      const q = String(url.searchParams.get('q')||'').slice(0,200);
+      if (!q) { res.writeHead(400,{'Content-Type':'application/json'}); res.end(JSON.stringify({error:'q required'})); return; }
+      (async()=>{
+        try{
+          const sr = await (await fetch('https://html.duckduckgo.com/html/?q='+encodeURIComponent(q+' Tamil song lyrics'),{headers:{'User-Agent':'Mozilla/5.0'}})).text();
+          const links=[...sr.matchAll(/uddg=([^&"]+)/g)].map(m=>decodeURIComponent(m[1]));
+          for(const link of links.slice(0,5)){
+            try{
+              const html=await (await fetch(link,{headers:{'User-Agent':'Mozilla/5.0'}})).text();
+              const text=html.replace(/<script[\s\S]*?<\/script>/g,'').replace(/<style[\s\S]*?<\/style>/g,'')
+                .replace(/<br\s*\/?>/g,'\n').replace(/<\/p>/g,'\n').replace(/<[^>]+>/g,' ')
+                .replace(/&nbsp;/g,' ').replace(/&amp;/g,'&');
+              const lines=text.split('\n').map(l=>l.trim()).filter(l=>/[\u0B80-\u0BFF]/.test(l)&&l.length>5&&l.length<120);
+              if(lines.length>=3){
+                res.writeHead(200,{'Content-Type':'application/json'});
+                res.end(JSON.stringify({text:lines.slice(0,10).join('\n'),source:link}));
+                return;
+              }
+            }catch(e){}
+          }
+          res.writeHead(404,{'Content-Type':'application/json'});res.end(JSON.stringify({error:'not found'}));
+        }catch(e){res.writeHead(502,{'Content-Type':'application/json'});res.end(JSON.stringify({error:'failed'}));}
+      })();
+      return;
+    }
     if (req.method === 'GET' && url.pathname === '/api/worship-songs') {
       const list = loadWorshipSongs().slice().sort((a,b)=>String(b.receivedAt||'').localeCompare(String(a.receivedAt||'')));
       res.writeHead(200, {'Content-Type':'application/json'});
