@@ -54,7 +54,7 @@ audio{width:100%;margin-top:6px}
 
 <div id="msg"></div>
 </div>
-<div class="box"><button onclick="location.href='worship-songs-selected.html'" style="width:100%;background:#4a2c14;color:#ffe1a8;border:2px solid #e3b34e;border-radius:14px;padding:16px;font-size:20px;font-weight:bold">🎵 இந்த வாரம் நீங்கள் தெரிந்தெடுத்த பாடலை அறிந்துகொள்ள</button><div id="listWrap" style="display:none;margin-top:14px"><h2 style="margin:0">இந்த வாரம் ஆராதனைக்காக தெரிந்தெடுக்கப்பட்ட பாடல்கள்</h2><div id="list">Loading…</div></div></div>
+<div class="box"><button onclick="location.href='worship-songs-selected.html'" style="width:100%;background:#4a2c14;color:#ffe1a8;border:2px solid #e3b34e;border-radius:14px;padding:16px;font-size:20px;font-weight:bold">🎵 நீங்கள் தெரிந்தெடுத்த பாடலை அறிந்துகொள்ள விரும்பினால், இங்கே touch பண்ணவும்</button><div id="listWrap" style="display:none;margin-top:14px"><h2 style="margin:0">இந்த வாரம் ஆராதனைக்காக தெரிந்தெடுக்கப்பட்ட பாடல்கள்</h2><div id="list">Loading…</div></div></div>
 <script>
 const API='https://ekkala-thoni-whatsapp-reply.onrender.com/api/worship-songs';
 const NAMES=['Sis. ஜோஸ்பின் ஜான்','Sis. ஜாய் திலகம்','Sis. ஜேனட் செல்வின்','Sis. ரூபி ஜேசுதாஸ்','Sis. கிருபாவதி','Sis. சுபா'];
@@ -135,7 +135,7 @@ async function delSong(id){
 async function load(){
  const el=document.getElementById('list');
  try{
-  const d=await (await fetch(API)).json();allSongs=d.songs;
+  const d=await (await fetch(API)).json();allSongs=d.songs;NAMES.forEach(n=>{const kinds=new Set(d.songs.filter(s=>s.name===n).map(s=>s.kind));if(kinds.has('aaradhanai')&&kinds.has('abishegam')){document.querySelectorAll('.name').forEach(b=>{if(b.textContent===n){b.disabled=true;b.style.opacity=.45;b.textContent=n+' ✅';}});}});
   if(!d.songs.length){el.textContent='இன்னும் பாடல் வரவில்லை';return;}
   const groups={};d.songs.forEach(s=>{(groups[s.name]=groups[s.name]||[]).push(s);});
   el.innerHTML=Object.keys(groups).map(name=>'<div style="border:3px solid #e3b34e;border-radius:16px;padding:16px;margin-top:16px;background:#fffdf5"><div style="font-size:23px;font-weight:bold;color:#4a2c14">'+name+'</div>'+groups[name].sort((a,b)=>(a.kind==='aaradhanai'?0:1)-(b.kind==='aaradhanai'?0:1)).map(s=>'<div class="song" style="margin-top:12px"><b>'+(s.kind==='abishegam'?'அபிஷேக பாடல்':'ஆராதனை பாடல்')+'</b>'+(s.text?'<div style="font-size:19px;margin-top:4px">🎵 '+s.text.replace(/(https?:\/\/[^\s]+)/g,'<a href="$1" target="_blank" style="color:#1565c0;word-break:break-all">$1</a>')+'</div>'+(s.text.match(/v=([A-Za-z0-9_-]{11})/)?'<iframe width="100%" height="200" style="border:0;border-radius:12px;margin-top:8px" src="https://www.youtube.com/embed/'+s.text.match(/v=([A-Za-z0-9_-]{11})/)[1]+'" allowfullscreen></iframe>':''):'')+'</div><button onclick="delSong(\''+s.id+'\')" style="margin-top:8px;background:#fff;color:#c62828;border:2px solid #c62828;border-radius:10px;padding:8px 16px;font-size:17px">🗑️ Delete</button>').join('')+'</div>').join('');
