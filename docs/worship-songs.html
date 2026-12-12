@@ -24,7 +24,7 @@ label{display:block;font-size:20px;font-weight:700;margin:14px 0 6px}
 input[type=file]{display:none}
 .pick{width:100%;font-size:20px;font-weight:800;padding:16px;border-radius:14px;border:2px solid #1b5e20;background:#e8f5e9;color:#1b5e20}
 .selname{font-size:16px;color:#333;margin-top:6px;word-break:break-all}
-#send{width:100%;font-size:22px;font-weight:800;padding:16px;border:0;border-radius:14px;background:#1b5e20;color:#fff;margin-top:18px}
+.sendbtn{width:100%;font-size:22px;font-weight:800;padding:16px;border:0;border-radius:14px;background:#1b5e20;color:#fff;margin-top:18px}
 #msg{text-align:center;font-size:19px;font-weight:700;margin-top:12px;min-height:26px}
 .song{border-top:1px solid #ddd;padding:10px 0}
 .song b{font-size:18px}
@@ -41,10 +41,10 @@ audio{width:100%;margin-top:6px}
 3️⃣ கடைசியாக <b>அனுப்புங்கள்</b> touch பண்ணுங்கள்<br>
 🎤 விருப்பம் இருந்தால் மட்டும் record பண்ணி பாடலாம்</div>
 <label>1. ஆராதனை பாடல்</label>
-<textarea id="t1" rows="4" placeholder="ஆராதனை பாடல் பெயர் type பண்ணுங்கள்" style="width:100%;font-size:20px;line-height:1.6;padding:14px;border-radius:12px;border:2px solid #b8860b;box-sizing:border-box"></textarea><button class="pick" id="r1" style="background:#fdecea;border-color:#c62828;color:#c62828;margin-top:8px">🎤 ஆராதனை பாடல் record பண்ணுங்கள்</button><div class="selname" id="n1"></div><div id="p1"></div><input type="file" id="f1" accept="audio/*">
+<textarea id="t1" rows="4" placeholder="ஆராதனை பாடல் பெயர் type பண்ணுங்கள்" style="width:100%;font-size:20px;line-height:1.6;padding:14px;border-radius:12px;border:2px solid #b8860b;box-sizing:border-box"></textarea><button class="pick" id="r1" style="background:#fdecea;border-color:#c62828;color:#c62828;margin-top:8px">🎤 ஆராதனை பாடல் record பண்ணுங்கள்</button><div class="selname" id="n1"></div><div id="p1"></div><button class="sendbtn" id="send1">ஆராதனை பாடல் அனுப்புங்கள்</button><input type="file" id="f1" accept="audio/*">
 <label>2. அபிஷேக பாடல்</label>
-<textarea id="t2" rows="4" placeholder="அபிஷேக பாடல் பெயர் type பண்ணுங்கள்" style="width:100%;font-size:20px;line-height:1.6;padding:14px;border-radius:12px;border:2px solid #b8860b;box-sizing:border-box"></textarea><button class="pick" id="r2" style="background:#fdecea;border-color:#c62828;color:#c62828;margin-top:8px">🎤 அபிஷேக பாடல் record பண்ணுங்கள்</button><div class="selname" id="n2"></div><div id="p2"></div><input type="file" id="f2" accept="audio/*">
-<button id="send">அனுப்புங்கள்</button>
+<textarea id="t2" rows="4" placeholder="அபிஷேக பாடல் பெயர் type பண்ணுங்கள்" style="width:100%;font-size:20px;line-height:1.6;padding:14px;border-radius:12px;border:2px solid #b8860b;box-sizing:border-box"></textarea><button class="pick" id="r2" style="background:#fdecea;border-color:#c62828;color:#c62828;margin-top:8px">🎤 அபிஷேக பாடல் record பண்ணுங்கள்</button><div class="selname" id="n2"></div><div id="p2"></div><button class="sendbtn" id="send2">அபிஷேக பாடல் அனுப்புங்கள்</button><input type="file" id="f2" accept="audio/*">
+
 <div id="msg"></div>
 </div>
 <div class="box"><h2 style="margin:0">வந்த பாடல்கள்</h2><div id="list">Loading…</div></div>
@@ -66,7 +66,26 @@ async function upload(file,kind){ file.name=file.name||'recorded-song.webm';
  const r=await fetch(u,{method:'POST',headers:{'Content-Type':file.type||'audio/mpeg'},body:file});
  if(!r.ok) throw new Error('upload failed');
 }
-document.getElementById('send').onclick=async()=>{
+async function sendKind(kind){
+ const id=kind==='aaradhanai'?'t1':'t2';
+ const box=document.getElementById(id);
+ await autoLink(id);
+ const msg=document.getElementById('msg');
+ if(!sel){msg.textContent='முதலில் உங்கள் பெயரை touch பண்ணுங்கள்';return;}
+ const t=box.value.trim();
+ if(!t){msg.textContent='பாடல் பெயர் type பண்ணுங்கள் இல்லை record பண்ணுங்கள்';return;}
+ const norm=x=>x.toLowerCase().replace(/[^\p{L}\p{N}]/gu,'');
+ if(allSongs.some(s=>s.text&&norm(s.text)===norm(t))){
+  msg.textContent='⚠️ இந்த பாடல் already select பண்ணியாச்சு. வேற பாடல் போடுங்கள்';return;}
+ msg.textContent='அனுப்புகிறது… காத்திருங்கள்';
+ try{await uploadText(t,kind);
+  msg.innerHTML='<span class="done">✅ பாடல் வந்துவிட்டது. நன்றி!</span>';
+  box.value='';load();
+ }catch(e){msg.textContent='அனுப்ப முடியவில்லை. மீண்டும் try பண்ணுங்கள்';}
+}
+document.getElementById('send1').onclick=()=>sendKind('aaradhanai');
+document.getElementById('send2').onclick=()=>sendKind('abishegam');
+if(false)document.getElementById('send').onclick=async()=>{
  for(const id of ['t1','t2']){
   const box=document.getElementById(id);const t=box.value.trim();
   if(t&&!t.includes('youtube.com')){
