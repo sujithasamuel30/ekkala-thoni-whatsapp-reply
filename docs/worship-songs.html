@@ -199,6 +199,7 @@ async function autoLink(id){
     +'<a href="https://www.google.com/search?q='+encodeURIComponent(t+' Tamil song lyrics')+'" target="_blank" style="flex:1;text-align:center;background:#1565c0;color:#fff;padding:14px;border-radius:12px;font-size:18px;font-weight:bold;text-decoration:none">📝 தமிழ் text</a></div>';
    document.getElementById(id==='t1'?'p1':'p2').innerHTML=
     '<iframe width="100%" height="200" style="border:0;border-radius:12px;margin-top:8px" src="https://www.youtube.com/embed/'+vid+'" allowfullscreen></iframe>'
+    +'<a href="'+url+'" target="_blank" style="display:block;text-align:center;background:#c00;color:#fff;padding:12px;border-radius:10px;font-size:18px;text-decoration:none;margin:6px 0">▶️ YouTube-ல் பார்க்க touch பண்ணுங்கள்</a>'
     +'<button onclick="clearSong(\''+id+'\')" style="width:100%;margin-top:8px;background:#fff;color:#c62828;border:2px solid #c62828;border-radius:12px;padding:12px;font-size:18px">YouTube பாடல் சரியா?<br>✅ சரி — Send<br>❌ தவறு — Delete, புதிய பாடல் தெரிந்தெடுக்கவும்.</button>';
   }
  }catch(e){}
