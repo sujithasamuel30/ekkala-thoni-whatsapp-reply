@@ -138,7 +138,7 @@ async function load(){
   const d=await (await fetch(API)).json();allSongs=d.songs;
   if(!d.songs.length){el.textContent='இன்னும் பாடல் வரவில்லை';return;}
   el.innerHTML=d.songs.map(s=>'<div class="song"><b>'+s.name+'</b> — '+(s.kind==='abishegam'?'அபிஷேக பாடல்':'ஆராதனை பாடல்')+
-   (s.text?'<div style="font-size:19px;margin-top:4px">🎵 '+s.text.replace(/(https?:\/\/[^\s]+)/g,'<a href="$1" target="_blank" style="color:#1565c0;word-break:break-all">$1</a>')+'</div>'+(s.text.match(/v=([A-Za-z0-9_-]{11})/)?'<iframe width="100%" height="200" style="border:0;border-radius:12px;margin-top:8px" src="https://www.youtube.com/embed/'+s.text.match(/v=([A-Za-z0-9_-]{11})/)[1]+'" allowfullscreen></iframe>':''):'<audio controls preload="none" src="https://ekkala-thoni-whatsapp-reply.onrender.com'+s.url+'"></audio>')+'</div><button onclick="delSong(\''+s.id+'\')" style="margin-top:8px;background:#fff;color:#c62828;border:2px solid #c62828;border-radius:10px;padding:8px 16px;font-size:17px">🗑️ Delete</button></div>').join('');
+   (s.text?'<div style="font-size:19px;margin-top:4px">🎵 '+s.text.replace(/(https?:\/\/[^\s]+)/g,'<a href="$1" target="_blank" style="color:#1565c0;word-break:break-all">$1</a>')+'</div>'+(s.text.match(/v=([A-Za-z0-9_-]{11})/)?'<iframe id="ytf'+id+'" width="100%" height="200" style="border:0;border-radius:12px;margin-top:8px" src="https://www.youtube.com/embed/'+s.text.match(/v=([A-Za-z0-9_-]{11})/)[1]+'" allowfullscreen></iframe>':''):'<audio controls preload="none" src="https://ekkala-thoni-whatsapp-reply.onrender.com'+s.url+'"></audio>')+'</div><button onclick="delSong(\''+s.id+'\')" style="margin-top:8px;background:#fff;color:#c62828;border:2px solid #c62828;border-radius:10px;padding:8px 16px;font-size:17px">🗑️ Delete</button></div>').join('');
  }catch(e){el.textContent='Loading…';}
 }
 document.getElementById('f1').onchange=e=>{document.getElementById('n1').textContent=e.target.files[0]?'✅ '+e.target.files[0].name:'';};
@@ -198,10 +198,10 @@ async function autoLink(id){
    const vid=d.url.split('v=')[1];
    document.getElementById(id==='t1'?'p1':'p2').innerHTML+=
     '<div style="display:flex;gap:8px;margin-top:8px">'
-    +'<a href="'+d.url+'" target="_blank" style="flex:1;text-align:center;background:#c62828;color:#fff;padding:14px;border-radius:12px;font-size:18px;font-weight:bold;text-decoration:none">▶️ YouTube பாடல்</a>'
+    +'<button onclick="var f=document.getElementById(\'ytf'+id+'\');f.style.display=f.style.display===\'none\'?\'block\':\'none\'" style="flex:1;text-align:center;background:#c62828;color:#fff;padding:14px;border-radius:12px;font-size:18px;font-weight:bold;border:none">▶️ YouTube பாடல்</button>'
     +'<a href="https://www.google.com/search?q='+encodeURIComponent(t+' Tamil song lyrics')+'" target="_blank" style="flex:1;text-align:center;background:#1565c0;color:#fff;padding:14px;border-radius:12px;font-size:18px;font-weight:bold;text-decoration:none">📝 தமிழ் text</a></div>';
    document.getElementById(id==='t1'?'p1':'p2').innerHTML=
-    '<iframe width="100%" height="200" style="border:0;border-radius:12px;margin-top:8px" src="https://www.youtube.com/embed/'+vid+'" allowfullscreen></iframe>'
+    '<iframe id="ytf'+id+'" width="100%" height="200" style="border:0;border-radius:12px;margin-top:8px" src="https://www.youtube.com/embed/'+vid+'" allowfullscreen></iframe>'
     +'<a href="'+url+'" target="_blank" style="display:block;text-align:center;background:#c00;color:#fff;padding:12px;border-radius:10px;font-size:18px;text-decoration:none;margin:6px 0">▶️ YouTube-ல் பார்க்க touch பண்ணுங்கள்</a>'
     +'<button onclick="clearSong(\''+id+'\')" style="width:100%;margin-top:8px;background:#fff;color:#c62828;border:2px solid #c62828;border-radius:12px;padding:12px;font-size:18px">YouTube பாடல் சரியா?<br>✅ சரி — Send<br>❌ தவறு — Delete, புதிய பாடல் தெரிந்தெடுக்கவும்.</button>';
   }
