@@ -100,7 +100,7 @@ document.getElementById('send1').onclick=e=>sendKind('aaradhanai',e.target);
 document.getElementById('send2').onclick=e=>sendKind('abishegam',e.target);
 if(false)document.getElementById('send').onclick=async()=>{
  for(const id of ['t1','t2']){
-  const box=document.getElementById(id);const t=box.value.trim().split('\n')[0];
+  const box=document.getElementById(id);const t=box.value.trim().split('\n')[0];const tamilUrl=(box.value.match(/https?:\/\/\S+/)||[])[0]||'';
   if(t&&!t.includes('youtube.com')){
    try{const d=await (await fetch(API+'/search?q='+encodeURIComponent(t))).json();
     if(d.url) box.value=t+'\n▶️ '+d.url;
@@ -184,7 +184,7 @@ function dupCheck(id){
 }
 async function autoLink(id){
  if(dupCheck(id))return;
- const box=document.getElementById(id);const t=box.value.trim().split('\n')[0];
+ const box=document.getElementById(id);const t=box.value.trim().split('\n')[0];const tamilUrl=(box.value.match(/https?:\/\/\S+/)||[])[0]||'';
  if(!t||t.includes('youtube.com'))return;
  try{const d=await (await fetch(API+'/search?q='+encodeURIComponent(t))).json();
   if(d.url){
@@ -199,7 +199,8 @@ async function autoLink(id){
    document.getElementById(id==='t1'?'p1':'p2').innerHTML=
     '<div style="display:flex;gap:8px;margin-top:8px">'
     +'<button onclick="var f=document.getElementById(\'ytf'+id+'\');f.style.display=f.style.display===\'none\'?\'block\':\'none\'" style="flex:1;text-align:center;background:#c62828;color:#fff;padding:14px;border-radius:12px;font-size:18px;font-weight:bold;border:none">▶️ YouTube பாடல்</button>'
-    +'<a href="https://www.google.com/search?q='+encodeURIComponent(t+' Tamil song lyrics')+'" target="_blank" style="flex:1;text-align:center;background:#1565c0;color:#fff;padding:14px;border-radius:12px;font-size:18px;font-weight:bold;text-decoration:none">📝 தமிழ் text</a></div>'
+    +'<button onclick="var f=document.getElementById(\'txf'+id+'\');f.style.display=f.style.display===\'none\'?\'block\':\'none\'" style="flex:1;text-align:center;background:#1565c0;color:#fff;padding:14px;border-radius:12px;font-size:18px;font-weight:bold;border:none">📝 தமிழ் text</button></div>'
+    +'<iframe id="txf'+id+'" width="100%" height="320" style="display:none;border:2px solid #1565c0;border-radius:12px;margin-top:8px;background:#fff" src="'+tamilUrl+'"></iframe>'
     +'<iframe id="ytf'+id+'" width="100%" height="200" style="border:0;border-radius:12px;margin-top:8px" src="https://www.youtube.com/embed/'+vid+'" allowfullscreen></iframe>'
     +'<button onclick="clearSong(\''+id+'\')" style="width:100%;margin-top:8px;background:#fff;color:#c62828;border:2px solid #c62828;border-radius:12px;padding:12px;font-size:18px">YouTube பாடல் சரியா?<br>✅ சரி — Send<br>❌ தவறு — Delete, புதிய பாடல் தெரிந்தெடுக்கவும்.</button>';
   }
