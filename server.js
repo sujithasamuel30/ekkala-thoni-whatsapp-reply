@@ -1490,7 +1490,7 @@ const server = http.createServer((req, res) => {
       (async()=>{
         try{
           let links=[];
-          for(const engine of ['https://html.duckduckgo.com/html/?q=','https://lite.duckduckgo.com/lite/?q=','https://www.bing.com/search?q=']){
+          for(const engine of ['https://html.duckduckgo.com/html/?q=','https://lite.duckduckgo.com/lite/?q=','https://www.bing.com/search?format=rss&q=']){
             try{
               const sr = await (await fetch(engine+encodeURIComponent(q+' Tamil Christian song lyrics'),{headers:{'User-Agent':'Mozilla/5.0 (Windows NT 10.0; Win64; x64)'}})).text();
               links.push(...[...sr.matchAll(/uddg=([^&"]+)/g)].map(m=>decodeURIComponent(m[1])));
