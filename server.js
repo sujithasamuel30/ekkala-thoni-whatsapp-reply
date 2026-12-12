@@ -1489,8 +1489,8 @@ const server = http.createServer((req, res) => {
       if (!q) { res.writeHead(400,{'Content-Type':'application/json'}); res.end(JSON.stringify({error:'q required'})); return; }
       (async()=>{
         try{
-          const sr = await (await fetch('https://html.duckduckgo.com/html/?q='+encodeURIComponent(q+' Tamil song lyrics'),{headers:{'User-Agent':'Mozilla/5.0'}})).text();
-          const links=[...sr.matchAll(/uddg=([^&"]+)/g)].map(m=>decodeURIComponent(m[1]));
+          const sr = await (await fetch('https://www.bing.com/search?q='+encodeURIComponent(q+' Tamil song lyrics'),{headers:{'User-Agent':'Mozilla/5.0'}})).text();
+          const links=[...sr.matchAll(/<a[^>]+href="(https?:\/\/[^"]+)"/g)].map(m=>m[1]).filter(u=>!u.includes('bing.com')&&!u.includes('microsoft.com'));
           for(const link of links.slice(0,5)){
             try{
               const html=await (await fetch(link,{headers:{'User-Agent':'Mozilla/5.0'}})).text();
