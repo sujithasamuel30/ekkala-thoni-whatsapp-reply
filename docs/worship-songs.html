@@ -115,7 +115,7 @@ function recorder(btnId,slot,nameId,label,textId){
   if(recording){recording=false;if(recog)try{recog.stop();}catch(e){}
    btn.textContent='🎤 '+label+' record பண்ணுங்கள்';
    btn.style.background='#fdecea';btn.style.color='#c62828';
-   document.getElementById(nameId).textContent='✅ முடிந்தது. இப்போ அனுப்புங்கள் touch பண்ணுங்கள்';
+   document.getElementById(nameId).textContent='✅ முடிந்தது. Song link தேடுகிறது…';autoLink(textId);
    return;}
   const SR=window.SpeechRecognition||window.webkitSpeechRecognition;
   if(!SR){document.getElementById(nameId).textContent='Indha phone-la voice text varadhu, type pannunga';return;}
@@ -132,6 +132,16 @@ function recorder(btnId,slot,nameId,label,textId){
 }
 recorder('r1','rec1','n1','ஆராதனை பாடல்','t1');
 recorder('r2','rec2','n2','அபிஷேக பாடல்','t2');
+async function autoLink(id){
+ const box=document.getElementById(id);const t=box.value.trim();
+ if(!t||t.includes('youtube.com'))return;
+ try{const d=await (await fetch(API+'/search?q='+encodeURIComponent(t))).json();
+  if(d.url&&!box.value.includes('youtube.com'))
+   box.value=box.value.trim()+'\n▶️ '+d.url+'\n📝 https://www.google.com/search?q='+encodeURIComponent(t+' Tamil song lyrics');
+ }catch(e){}
+}
+['t1','t2'].forEach(id=>{let tm;const b=document.getElementById(id);
+ b.addEventListener('input',()=>{clearTimeout(tm);tm=setTimeout(()=>autoLink(id),2500);});});
 function gsearch(btnId,textId){
  document.getElementById(btnId).onclick=()=>{
   const t=document.getElementById(textId).value.trim();
