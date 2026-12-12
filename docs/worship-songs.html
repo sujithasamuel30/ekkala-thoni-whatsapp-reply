@@ -2,6 +2,16 @@
 <html lang="ta"><head><meta charset="utf-8">
 <meta name="viewport" content="width=device-width,initial-scale=1">
 <meta name="robots" content="noindex">
+<meta http-equiv="Cache-Control" content="no-cache, no-store, must-revalidate">
+<meta http-equiv="Pragma" content="no-cache">
+<script>
+try{
+ if(!sessionStorage.getItem('ws-fresh')){
+  sessionStorage.setItem('ws-fresh','1');
+  location.replace(location.pathname+'?v='+Date.now());
+ }
+}catch(e){}
+</script>
 <title>ஆராதனை பாடல்கள்</title>
 <style>
 body{font-family:system-ui,sans-serif;background:#fff8e1;margin:0;padding:16px;color:#222}
