@@ -32,9 +32,9 @@ audio{width:100%;margin-top:6px}
 3️⃣ பாடி முடிந்ததும் அதே button மீண்டும் touch பண்ணுங்கள்<br>
 4️⃣ கடைசியாக <b>அனுப்புங்கள்</b> touch பண்ணுங்கள்</div>
 <label>1. ஆராதனை பாடல்</label>
-<button class="pick" id="p1">🎵 ஆராதனை பாடல் select பண்ணுங்கள்</button><button class="pick" id="r1" style="background:#fdecea;border-color:#c62828;color:#c62828;margin-top:8px">🎤 ஆராதனை பாடல் record பண்ணுங்கள்</button><div class="selname" id="n1"></div><input type="file" id="f1" accept="audio/*">
+<input type="text" id="t1" placeholder="ஆராதனை பாடல் பெயர் type பண்ணுங்கள்" style="width:100%;font-size:19px;padding:14px;border-radius:12px;border:2px solid #b8860b;box-sizing:border-box"><button class="pick" id="r1" style="background:#fdecea;border-color:#c62828;color:#c62828;margin-top:8px">🎤 ஆராதனை பாடல் record பண்ணுங்கள்</button><div class="selname" id="n1"></div><input type="file" id="f1" accept="audio/*">
 <label>2. அபிஷேக பாடல்</label>
-<button class="pick" id="p2">🎵 அபிஷேக பாடல் select பண்ணுங்கள்</button><button class="pick" id="r2" style="background:#fdecea;border-color:#c62828;color:#c62828;margin-top:8px">🎤 அபிஷேக பாடல் record பண்ணுங்கள்</button><div class="selname" id="n2"></div><input type="file" id="f2" accept="audio/*">
+<input type="text" id="t2" placeholder="அபிஷேக பாடல் பெயர் type பண்ணுங்கள்" style="width:100%;font-size:19px;padding:14px;border-radius:12px;border:2px solid #b8860b;box-sizing:border-box"><button class="pick" id="r2" style="background:#fdecea;border-color:#c62828;color:#c62828;margin-top:8px">🎤 அபிஷேக பாடல் record பண்ணுங்கள்</button><div class="selname" id="n2"></div><input type="file" id="f2" accept="audio/*">
 <button id="send">அனுப்புங்கள்</button>
 <div id="msg"></div>
 </div>
@@ -47,6 +47,11 @@ const namesEl=document.getElementById('names');
 NAMES.forEach(n=>{const b=document.createElement('button');b.className='name';b.textContent=n;
  b.onclick=()=>{sel=n;document.querySelectorAll('.name').forEach(x=>x.classList.toggle('sel',x.textContent===n));};
  namesEl.appendChild(b);});
+async function uploadText(text,kind){
+ const u=API+'?name='+encodeURIComponent(sel)+'&kind='+kind+'&text='+encodeURIComponent(text);
+ const r=await fetch(u,{method:'POST'});
+ if(!r.ok) throw new Error('failed');
+}
 async function upload(file,kind){ file.name=file.name||'recorded-song.webm';
  const u=API+'?name='+encodeURIComponent(sel)+'&kind='+kind+'&filename='+encodeURIComponent(file.name);
  const r=await fetch(u,{method:'POST',headers:{'Content-Type':file.type||'audio/mpeg'},body:file});
@@ -56,16 +61,17 @@ document.getElementById('send').onclick=async()=>{
  const msg=document.getElementById('msg');
  const f1=document.getElementById('f1').files[0]||window.rec1, f2=document.getElementById('f2').files[0]||window.rec2;
  if(!sel){msg.textContent='முதலில் உங்கள் பெயரை touch பண்ணுங்கள்';return;}
- if(!f1&&!f2){msg.textContent='பாடல் select பண்ணுங்கள்';return;}
+ const t1=document.getElementById('t1').value.trim(),t2=document.getElementById('t2').value.trim();
+ if(!f1&&!f2&&!t1&&!t2){msg.textContent='பாடல் பெயர் type பண்ணுங்கள் இல்லை record பண்ணுங்கள்';return;}
  msg.textContent='அனுப்புகிறது… காத்திருங்கள்';
  try{
+  if(t1) await uploadText(t1,'aaradhanai');
   if(f1) await upload(f1,'aaradhanai');
+  if(t2) await uploadText(t2,'abishegam');
   if(f2) await upload(f2,'abishegam');
   msg.innerHTML='<span class="done">✅ பாடல் வந்துவிட்டது. நன்றி!</span>';
-  document.getElementById('f1').value='';document.getElementById('f2').value='';
-  document.getElementById('p1').onclick=()=>document.getElementById('f1').click();
-document.getElementById('p2').onclick=()=>document.getElementById('f2').click();
-document.getElementById('f1').onchange=e=>{document.getElementById('n1').textContent=e.target.files[0]?'✅ '+e.target.files[0].name:'';};
+  document.getElementById('t1').value='';document.getElementById('t2').value='';window.rec1=null;window.rec2=null;
+  document.getElementById('f1').onchange=e=>{document.getElementById('n1').textContent=e.target.files[0]?'✅ '+e.target.files[0].name:'';};
 document.getElementById('f2').onchange=e=>{document.getElementById('n2').textContent=e.target.files[0]?'✅ '+e.target.files[0].name:'';};
 load();
  }catch(e){msg.textContent='அனுப்ப முடியவில்லை. மீண்டும் try பண்ணுங்கள்';}
@@ -76,11 +82,9 @@ async function load(){
   const d=await (await fetch(API)).json();
   if(!d.songs.length){el.textContent='இன்னும் பாடல் வரவில்லை';return;}
   el.innerHTML=d.songs.map(s=>'<div class="song"><b>'+s.name+'</b> — '+(s.kind==='abishegam'?'அபிஷேக பாடல்':'ஆராதனை பாடல்')+
-   '<audio controls preload="none" src="https://ekkala-thoni-whatsapp-reply.onrender.com'+s.url+'"></audio></div>').join('');
+   (s.text?'<div style="font-size:19px;margin-top:4px">🎵 '+s.text+'</div>':'<audio controls preload="none" src="https://ekkala-thoni-whatsapp-reply.onrender.com'+s.url+'"></audio>')+'</div>').join('');
  }catch(e){el.textContent='Loading…';}
 }
-document.getElementById('p1').onclick=()=>document.getElementById('f1').click();
-document.getElementById('p2').onclick=()=>document.getElementById('f2').click();
 document.getElementById('f1').onchange=e=>{document.getElementById('n1').textContent=e.target.files[0]?'✅ '+e.target.files[0].name:'';};
 document.getElementById('f2').onchange=e=>{document.getElementById('n2').textContent=e.target.files[0]?'✅ '+e.target.files[0].name:'';};
 
