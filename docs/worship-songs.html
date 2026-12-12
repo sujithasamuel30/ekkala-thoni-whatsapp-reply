@@ -24,6 +24,7 @@ label{display:block;font-size:20px;font-weight:700;margin:14px 0 6px}
 input[type=file]{display:none}
 .pick{width:100%;font-size:20px;font-weight:800;padding:16px;border-radius:14px;border:2px solid #1b5e20;background:#e8f5e9;color:#1b5e20}
 .selname{font-size:16px;color:#333;margin-top:6px;word-break:break-all}
+.sendbtn:active{transform:scale(.97);filter:brightness(.85)}
 .sendbtn{width:100%;font-size:22px;font-weight:800;padding:16px;border:0;border-radius:14px;background:#1b5e20;color:#fff;margin-top:18px}
 #msg{text-align:center;font-size:19px;font-weight:700;margin-top:12px;min-height:26px}
 .song{border-top:1px solid #ddd;padding:10px 0}
@@ -66,27 +67,31 @@ async function upload(file,kind){ file.name=file.name||'recorded-song.webm';
  const r=await fetch(u,{method:'POST',headers:{'Content-Type':file.type||'audio/mpeg'},body:file});
  if(!r.ok) throw new Error('upload failed');
 }
-async function sendKind(kind){
+async function sendKind(kind,btn){
+ const old=btn.textContent;btn.disabled=true;
+ btn.textContent='⏳ அனுப்புகிறது…';btn.style.background='#888';
  const id=kind==='aaradhanai'?'t1':'t2';
  const box=document.getElementById(id);
  const msg=document.getElementById('msg');
  msg.textContent='அனுப்புகிறது… காத்திருங்கள்';
  if(!box.value.includes('youtube.com'))
   await Promise.race([autoLink(id),new Promise(r=>setTimeout(r,6000))]);
- if(!sel){msg.textContent='முதலில் உங்கள் பெயரை touch பண்ணுங்கள்';return;}
+ if(!sel){msg.textContent='முதலில் உங்கள் பெயரை touch பண்ணுங்கள்';btn.disabled=false;btn.textContent=old;btn.style.background='';return;}
  const t=box.value.trim();
- if(!t){msg.textContent='பாடல் பெயர் type பண்ணுங்கள் இல்லை record பண்ணுங்கள்';return;}
+ if(!t){msg.textContent='பாடல் பெயர் type பண்ணுங்கள் இல்லை record பண்ணுங்கள்';btn.disabled=false;btn.textContent=old;btn.style.background='';return;}
  const norm=x=>x.toLowerCase().replace(/[^\p{L}\p{N}]/gu,'');
  if(allSongs.some(s=>s.text&&norm(s.text)===norm(t))){
-  msg.textContent='⚠️ இந்த பாடல் already select பண்ணியாச்சு. வேற பாடல் போடுங்கள்';return;}
+  msg.textContent='⚠️ இந்த பாடல் already select பண்ணியாச்சு. வேற பாடல் போடுங்கள்';btn.disabled=false;btn.textContent=old;btn.style.background='';return;}
  msg.textContent='அனுப்புகிறது… காத்திருங்கள்';
  try{await uploadText(t,kind);
   msg.innerHTML='<span class="done">✅ பாடல் வந்துவிட்டது. நன்றி!</span>';
+  btn.textContent='✅ அனுப்பியாச்சு';btn.style.background='#2e7d32';
+  setTimeout(()=>{btn.disabled=false;btn.textContent=old;btn.style.background='';},2500);
   box.value='';load();
- }catch(e){msg.textContent='அனுப்ப முடியவில்லை. மீண்டும் try பண்ணுங்கள்';}
+ }catch(e){msg.textContent='அனுப்ப முடியவில்லை. மீண்டும் try பண்ணுங்கள்';btn.disabled=false;btn.textContent=old;btn.style.background='';}
 }
-document.getElementById('send1').onclick=()=>sendKind('aaradhanai');
-document.getElementById('send2').onclick=()=>sendKind('abishegam');
+document.getElementById('send1').onclick=e=>sendKind('aaradhanai',e.target);
+document.getElementById('send2').onclick=e=>sendKind('abishegam',e.target);
 if(false)document.getElementById('send').onclick=async()=>{
  for(const id of ['t1','t2']){
   const box=document.getElementById(id);const t=box.value.trim();
@@ -98,12 +103,12 @@ if(false)document.getElementById('send').onclick=async()=>{
  }
  const msg=document.getElementById('msg');
  const f1=document.getElementById('f1').files[0]||window.rec1, f2=document.getElementById('f2').files[0]||window.rec2;
- if(!sel){msg.textContent='முதலில் உங்கள் பெயரை touch பண்ணுங்கள்';return;}
+ if(!sel){msg.textContent='முதலில் உங்கள் பெயரை touch பண்ணுங்கள்';btn.disabled=false;btn.textContent=old;btn.style.background='';return;}
  const t1=document.getElementById('t1').value.trim(),t2=document.getElementById('t2').value.trim();
  if(!f1&&!f2&&!t1&&!t2){msg.textContent='பாடல் பெயர் type பண்ணுங்கள் இல்லை record பண்ணுங்கள்';return;}
  const norm=x=>x.toLowerCase().replace(/[^\p{L}\p{N}]/gu,'');
  const dup=[t1,t2].filter(Boolean).find(t=>allSongs.some(s=>s.text&&norm(s.text)===norm(t)));
- if(dup){msg.textContent='⚠️ இந்த பாடல் already select பண்ணியாச்சு. வேற பாடல் போடுங்கள்';return;}
+ if(dup){msg.textContent='⚠️ இந்த பாடல் already select பண்ணியாச்சு. வேற பாடல் போடுங்கள்';btn.disabled=false;btn.textContent=old;btn.style.background='';return;}
  msg.textContent='அனுப்புகிறது… காத்திருங்கள்';
  try{
   if(t1) await uploadText(t1,'aaradhanai');
@@ -115,7 +120,7 @@ if(false)document.getElementById('send').onclick=async()=>{
   document.getElementById('f1').onchange=e=>{document.getElementById('n1').textContent=e.target.files[0]?'✅ '+e.target.files[0].name:'';};
 document.getElementById('f2').onchange=e=>{document.getElementById('n2').textContent=e.target.files[0]?'✅ '+e.target.files[0].name:'';};
 load();
- }catch(e){msg.textContent='அனுப்ப முடியவில்லை. மீண்டும் try பண்ணுங்கள்';}
+ }catch(e){msg.textContent='அனுப்ப முடியவில்லை. மீண்டும் try பண்ணுங்கள்';btn.disabled=false;btn.textContent=old;btn.style.background='';}
 };
 async function delSong(id){
  if(!confirm('Indha song delete pannalama?'))return;
