@@ -40,12 +40,12 @@ audio{width:100%;margin-top:6px}
 <div style="margin-top:8px;font-size:18px">உங்கள் பெயரை touch பண்ணுங்கள்</div></div>
 <div class="names" id="names"></div>
 <div class="box" id="songbox" style="display:none">
-<label>1. ஆராதனை பாடல்</label>
-<button class="pick" id="choose1" style="width:100%;padding:14px;font-size:19px;border-radius:12px;border:2px solid #2e7d32;background:#e8f5e9;margin-bottom:8px">🎵 ஆராதனை பாடல்கள் — touch பண்ணி choose பண்ணுங்கள்</button>
+<label><span style="display:inline-block;background:#1b5e20;color:#fff;padding:8px 18px;border-radius:12px">1. ஆராதனை பாடல்</span></label>
+<button class="pick" id="choose1" style="width:100%;padding:14px;font-size:19px;border-radius:12px;border:2px solid #2e7d32;background:#e8f5e9;margin-bottom:8px">🎵 <b>ஆராதனை பாடல்கள்</b> <span style="font-weight:400;font-size:15px;opacity:.7">— touch பண்ணி choose பண்ணுங்கள்</span></button>
 <input id="s1" placeholder="🔍 பாடல் பெயர் type பண்ணி search பண்ணுங்கள்" style="display:none;width:100%;font-size:19px;padding:14px;border-radius:12px;border:2px solid #2e7d32;box-sizing:border-box;margin-bottom:8px"><div id="list1" style="display:none;max-height:320px;overflow:auto;border:2px solid #2e7d32;border-radius:12px;margin-bottom:8px"></div>
 <textarea id="t1" style="display:none" rows="4" placeholder="ஆராதனை பாடல் பெயர் type பண்ணுங்கள்" style="width:100%;font-size:20px;line-height:1.6;padding:14px;border-radius:12px;border:2px solid #b8860b;box-sizing:border-box"></textarea><div class="selname" id="n1"></div><div id="p1"></div><div class="btnrow"><button onclick="clearSong('t1')" style="background:#ef9a9a;color:#fff;border-color:#ef9a9a">🗑️ delete</button><button class="sendbtn" id="send1" style="background:linear-gradient(180deg,#ffd54f,#f9a825);color:#3d2b00;font-weight:800;font-size:20px;border:2px solid #f57f17;box-shadow:0 3px 8px #0003">send</button></div><input type="file" id="f1" accept="audio/*">
-<label>2. அபிஷேக பாடல்</label>
-<button class="pick" id="choose2" style="width:100%;padding:14px;font-size:19px;border-radius:12px;border:2px solid #6a1b9a;background:#f3e5f5;margin-bottom:8px">🎵 அபிஷேக பாடல்கள் — touch பண்ணி choose பண்ணுங்கள்</button>
+<label><span style="display:inline-block;background:#6a1b9a;color:#fff;padding:8px 18px;border-radius:12px">2. அபிஷேக பாடல்</span></label>
+<button class="pick" id="choose2" style="width:100%;padding:14px;font-size:19px;border-radius:12px;border:2px solid #6a1b9a;background:#f3e5f5;margin-bottom:8px">🎵 <b>அபிஷேக பாடல்கள்</b> <span style="font-weight:400;font-size:15px;opacity:.7">— touch பண்ணி choose பண்ணுங்கள்</span></button>
 <input id="s2" placeholder="🔍 பாடல் பெயர் type பண்ணி search பண்ணுங்கள்" style="display:none;width:100%;font-size:19px;padding:14px;border-radius:12px;border:2px solid #6a1b9a;box-sizing:border-box;margin-bottom:8px"><div id="list2" style="display:none;max-height:320px;overflow:auto;border:2px solid #6a1b9a;border-radius:12px;margin-bottom:8px"></div>
 <textarea id="t2" style="display:none" rows="4" placeholder="அபிஷேக பாடல் பெயர் type பண்ணுங்கள்" style="width:100%;font-size:20px;line-height:1.6;padding:14px;border-radius:12px;border:2px solid #b8860b;box-sizing:border-box"></textarea><div class="selname" id="n2"></div><div id="p2"></div><div class="btnrow"><button onclick="clearSong('t2')" style="background:#ef9a9a;color:#fff;border-color:#ef9a9a">🗑️ delete</button><button class="sendbtn" id="send2" style="background:linear-gradient(180deg,#ffd54f,#f9a825);color:#3d2b00;font-weight:800;font-size:20px;border:2px solid #f57f17;box-shadow:0 3px 8px #0003">send</button></div><input type="file" id="f2" accept="audio/*">
 
@@ -166,7 +166,7 @@ function recorder(btnId,slot,nameId,label,textId){
 recorder('r1','rec1','n1','ஆராதனை பாடல்','t1');
 recorder('r2','rec2','n2','அபிஷேக பாடல்','t2');
 function clearSong(id){
- document.getElementById(id).value='';document.getElementById(id==='t1'?'choose1':'choose2').textContent=id==='t1'?'🎵 ஆராதனை பாடல்கள் — touch பண்ணி choose பண்ணுங்கள்':'🎵 அபிஷேக பாடல்கள் — touch பண்ணி choose பண்ணுங்கள்';document.getElementById(id==='t1'?'n1':'n2').innerHTML='';
+ document.getElementById(id).value='';document.getElementById(id==='t1'?'choose1':'choose2').textContent=id==='t1'?'🎵 <b>ஆராதனை பாடல்கள்</b> <span style="font-weight:400;font-size:15px;opacity:.7">— touch பண்ணி choose பண்ணுங்கள்</span>':'🎵 <b>அபிஷேக பாடல்கள்</b> <span style="font-weight:400;font-size:15px;opacity:.7">— touch பண்ணி choose பண்ணுங்கள்</span>';document.getElementById(id==='t1'?'n1':'n2').innerHTML='';
  document.getElementById(id==='t1'?'p1':'p2').innerHTML='';
  document.getElementById(id).focus();
 }
