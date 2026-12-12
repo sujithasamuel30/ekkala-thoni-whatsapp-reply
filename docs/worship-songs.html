@@ -26,6 +26,11 @@ audio{width:100%;margin-top:6px}
 <div class="sub">EKKALA THONI MINISTRIES<br>உங்கள் பெயரை touch பண்ணுங்கள்</div>
 <div class="names" id="names"></div>
 <div class="box">
+<div style="font-size:19px;line-height:1.7"><b>எப்படி அனுப்புவது?</b><br>
+1️⃣ உங்கள் பெயரை touch பண்ணுங்கள்<br>
+2️⃣ 🎤 Record button touch பண்ணி பாடுங்கள்<br>
+3️⃣ பாடி முடிந்ததும் அதே button மீண்டும் touch பண்ணுங்கள்<br>
+4️⃣ கடைசியாக <b>அனுப்புங்கள்</b> touch பண்ணுங்கள்</div>
 <label>1. ஆராதனை பாடல்</label>
 <button class="pick" id="p1">🎵 ஆராதனை பாடல் select பண்ணுங்கள்</button><button class="pick" id="r1" style="background:#fdecea;border-color:#c62828;color:#c62828;margin-top:8px">🎤 ஆராதனை பாடல் record பண்ணுங்கள்</button><div class="selname" id="n1"></div><input type="file" id="f1" accept="audio/*">
 <label>2. அபிஷேக பாடல்</label>
@@ -92,8 +97,8 @@ function recorder(btnId,slot,nameId,label){
      const blob=new Blob(chunks,{type:mr.mimeType||'audio/webm'});
      blob.name='recorded-song.webm';window[slot]=blob;
      btn.textContent='🎤 '+label+' record பண்ணுங்கள்';
-     document.getElementById(nameId).textContent='✅ Record aayiduchu';};
-   mr.start();btn.textContent='⏹️ Mudinja indha button touch pannunga';
+     btn.style.background='#fdecea';btn.style.color='#c62828';document.getElementById(nameId).textContent='✅ Record முடிந்தது. இப்போ கீழே அனுப்புங்கள் button touch பண்ணுங்கள்';};
+   mr.start();btn.textContent='🔴 Record ஆகிறது… பாடி முடிந்ததும் இந்த button touch பண்ணுங்கள்';btn.style.background='#c62828';btn.style.color='#fff';
   }catch(e){document.getElementById(nameId).textContent='Mic permission kudunga';}
  };
 }
