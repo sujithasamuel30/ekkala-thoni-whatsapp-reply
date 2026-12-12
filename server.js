@@ -1475,7 +1475,7 @@ const server = http.createServer((req, res) => {
     if (req.method === 'GET' && url.pathname === '/api/worship-songs') {
       const list = loadWorshipSongs().slice().sort((a,b)=>String(b.receivedAt||'').localeCompare(String(a.receivedAt||'')));
       res.writeHead(200, {'Content-Type':'application/json'});
-      res.end(JSON.stringify({songs:list.map(p=>({id:p.id,name:p.name,kind:p.kind,filename:p.filename,receivedAt:p.receivedAt,size:p.size,ext:p.ext,url:'/api/worship-songs/'+p.id}))}));
+      res.end(JSON.stringify({songs:list.map(p=>({id:p.id,name:p.name,kind:p.kind,filename:p.filename,receivedAt:p.receivedAt,size:p.size,ext:p.ext,text:p.text||'',url:'/api/worship-songs/'+p.id}))}));
       return;
     }
     if (req.method === 'GET') {
@@ -1501,6 +1501,14 @@ const server = http.createServer((req, res) => {
       const kind = url.searchParams.get('kind')==='abishegam' ? 'abishegam' : 'aaradhanai';
       const filename = String(url.searchParams.get('filename')||'song').slice(0,120);
       if (!name) { res.writeHead(400,{'Content-Type':'application/json'}); res.end(JSON.stringify({error:'name required'})); return; }
+      const text = String(url.searchParams.get('text')||'').slice(0,300);
+      if (text) {
+        const id=Date.now().toString(36)+'-'+Math.random().toString(36).slice(2,8);
+        const list=loadWorshipSongs();
+        list.push({id,file:'',ext:'txt',size:0,name,kind,filename:'',text,receivedAt:new Date().toISOString()});
+        saveWorshipSongs(list);
+        res.writeHead(200,{'Content-Type':'application/json'});res.end(JSON.stringify({ok:true,id}));return;
+      }
       const chunks=[]; let size=0, tooBig=false;
       req.on('data',chunk=>{ if(tooBig) return; size+=chunk.length;
         if(size>MAX_SONG_BYTES){tooBig=true;res.writeHead(413,{'Content-Type':'application/json'});res.end(JSON.stringify({error:'song too large'}));req.destroy();}
