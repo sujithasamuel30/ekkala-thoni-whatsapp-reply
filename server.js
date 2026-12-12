@@ -1489,6 +1489,21 @@ const server = http.createServer((req, res) => {
       if (!q) { res.writeHead(400,{'Content-Type':'application/json'}); res.end(JSON.stringify({error:'q required'})); return; }
       (async()=>{
         try{
+          try{
+            const yt=await (await fetch('https://www.youtube.com/results?search_query='+encodeURIComponent(q+' Tamil Christian song'),{headers:{'User-Agent':'Mozilla/5.0'}})).text();
+            const vid=(yt.match(/"videoId":"([A-Za-z0-9_-]{11})"/)||[])[1];
+            if(vid){
+              const page=await (await fetch('https://www.youtube.com/watch?v='+vid,{headers:{'User-Agent':'Mozilla/5.0'}})).text();
+              const desc=(page.match(/"shortDescription":"((?:[^"\\]|\\.)*)"/)||[])[1]||'';
+              const clean=desc.replace(/\\n/g,'\n').replace(/\\u0026/g,'&');
+              const lines=clean.split('\n').map(l=>l.trim()).filter(l=>/[\u0B80-\u0BFF]/.test(l)&&l.length>5&&l.length<200&&!l.includes('http'));
+              if(lines.length>=2){
+                res.writeHead(200,{'Content-Type':'application/json'});
+                res.end(JSON.stringify({text:lines.slice(0,6).join('\n')}));
+                return;
+              }
+            }
+          }catch(e){}
           let links=[];
           for(const engine of ['https://html.duckduckgo.com/html/?q=','https://lite.duckduckgo.com/lite/?q=','https://www.bing.com/search?format=rss&q=']){
             try{
