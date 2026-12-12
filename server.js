@@ -190,7 +190,7 @@ const NAME_ALIASES = {
 };
 const MAX_CUSTOM_NAMES = 200;
 const MAX_NAME_LEN = 60;
-function normName(n) { return String(n || '').trim().replace(/\s+/g, ' ').replace(/^sis\.\s*/i, '').toLowerCase(); }
+function normName(n) { return String(n || '').trim().replace(/\s+/g, ' ').replace(/^sis\.\s*/i, '').replace(/[.,]+$/,'').toLowerCase(); }
 function cleanName(n) { return String(n || '').trim().replace(/\s+/g, ' '); }
 // Every displayed name carries the "Sis." prefix (Sujitha, 2026-12-04).
 function withSis(n) { const c = cleanName(n); return /^sis\.\s/i.test(c) ? c : 'Sis. ' + c; }
