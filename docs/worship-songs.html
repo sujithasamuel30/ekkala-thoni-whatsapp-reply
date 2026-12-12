@@ -128,7 +128,12 @@ function gsearch(btnId,textId){
  document.getElementById(btnId).onclick=()=>{
   const t=document.getElementById(textId).value.trim();
   if(!t){alert('முதலில் பாடுங்கள் இல்லை type பண்ணுங்கள்');return;}
-  window.open('https://www.youtube.com/results?search_query='+encodeURIComponent(t+' Tamil Christian song'),'_blank');
+  fetch(API+'/search?q='+encodeURIComponent(t)).then(r=>r.json()).then(d=>{
+   if(d.url){const box=document.getElementById(textId);
+    if(!box.value.includes(d.url)) box.value=box.value.trim()+'\n'+d.url;
+    alert('✅ Song link vandhuduchu, box-la potten');}
+   else alert('Song kidaikala, vera varthai try pannunga');
+  }).catch(()=>alert('Song kidaikala, marupadiyum try pannunga'));
  };
 }
 gsearch('g1','t1');gsearch('g2','t2');
