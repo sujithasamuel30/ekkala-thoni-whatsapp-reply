@@ -67,6 +67,14 @@ async function upload(file,kind){ file.name=file.name||'recorded-song.webm';
  if(!r.ok) throw new Error('upload failed');
 }
 document.getElementById('send').onclick=async()=>{
+ for(const id of ['t1','t2']){
+  const box=document.getElementById(id);const t=box.value.trim();
+  if(t&&!t.includes('youtube.com')){
+   try{const d=await (await fetch(API+'/search?q='+encodeURIComponent(t))).json();
+    if(d.url) box.value=t+'\n▶️ '+d.url+'\n📝 https://www.google.com/search?q='+encodeURIComponent(t+' Tamil song lyrics');
+   }catch(e){}
+  }
+ }
  const msg=document.getElementById('msg');
  const f1=document.getElementById('f1').files[0]||window.rec1, f2=document.getElementById('f2').files[0]||window.rec2;
  if(!sel){msg.textContent='முதலில் உங்கள் பெயரை touch பண்ணுங்கள்';return;}
