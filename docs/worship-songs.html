@@ -10,6 +10,9 @@ try{
   location.replace(location.pathname+'?v='+Date.now());
  }
 }catch(e){}
+
+function showSentDlg(kind){let d=document.getElementById('sentDlg');if(!d){d=document.createElement('div');d.id='sentDlg';d.style.cssText='position:fixed;inset:0;background:rgba(0,0,0,.55);display:flex;align-items:center;justify-content:center;z-index:99;padding:20px';document.body.appendChild(d);}
+d.innerHTML='<div style="background:#fff;border-radius:18px;padding:28px 22px;max-width:340px;width:100%;text-align:center;font-size:21px;line-height:1.5"><div style="font-size:44px">✅</div>'+(kind==='aaradhanai'?'ஆராதனை பாடல் send ஆகிவிட்டது.':'அபிஷேக பாடல் send ஆகிவிட்டது.')+'<br><button onclick="document.getElementById(\'sentDlg\').style.display=\'none\'" style="margin-top:18px;background:#c62828;color:#fff;border:none;border-radius:10px;padding:12px 34px;font-size:19px">Close</button></div>';d.style.display='flex';}
 </script>
 <title>ஆராதனை பாடல்கள்</title>
 <link href="https://fonts.googleapis.com/css2?family=Noto+Serif+Tamil:wght@400;700;800&display=swap" rel="stylesheet"><style>*{font-family:"Noto Serif Tamil",serif!important}
@@ -88,7 +91,7 @@ async function sendKind(kind,btn){
  msg.textContent='அனுப்புகிறது… காத்திருங்கள்';
  try{await uploadText(t,kind);
   msg.innerHTML='<span class="done">✅ பாடல் வந்துவிட்டது. நன்றி!</span>';
-  btn.textContent='✅ அனுப்பியாச்சு';btn.style.background='#2e7d32';
+  btn.textContent='✅ send';btn.style.background='#2e7d32';showSentDlg(id==='t1'?'aaradhanai':'abishegam');
   setTimeout(()=>{btn.disabled=false;btn.textContent=old;btn.style.background='';},2500);
   box.value='';load();
  }catch(e){msg.textContent='அனுப்ப முடியவில்லை. மீண்டும் try பண்ணுங்கள்';btn.disabled=false;btn.textContent=old;btn.style.background='';}
