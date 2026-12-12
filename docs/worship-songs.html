@@ -6,8 +6,7 @@
 <meta http-equiv="Pragma" content="no-cache">
 <script>
 try{
- if(!sessionStorage.getItem('ws-fresh')){
-  sessionStorage.setItem('ws-fresh','1');
+ if(location.search.indexOf('v=')<0){
   location.replace(location.pathname+'?v='+Date.now());
  }
 }catch(e){}
@@ -38,9 +37,9 @@ audio{width:100%;margin-top:6px}
 <div class="box">
 <div style="font-size:19px;line-height:1.7"><b>எப்படி அனுப்புவது?</b><br>
 1️⃣ உங்கள் பெயரை touch பண்ணுங்கள்<br>
-2️⃣ 🎤 Record button touch பண்ணி பாடுங்கள்<br>
-3️⃣ பாடி முடிந்ததும் அதே button மீண்டும் touch பண்ணுங்கள்<br>
-4️⃣ கடைசியாக <b>அனுப்புங்கள்</b> touch பண்ணுங்கள்</div>
+2️⃣ இரண்டு box-லும் பாடல் பெயரை type பண்ணுங்கள்<br>
+3️⃣ கடைசியாக <b>அனுப்புங்கள்</b> touch பண்ணுங்கள்<br>
+🎤 விருப்பம் இருந்தால் மட்டும் record பண்ணி பாடலாம்</div>
 <label>1. ஆராதனை பாடல்</label>
 <input type="text" id="t1" placeholder="ஆராதனை பாடல் பெயர் type பண்ணுங்கள்" style="width:100%;font-size:19px;padding:14px;border-radius:12px;border:2px solid #b8860b;box-sizing:border-box"><button class="pick" id="r1" style="background:#fdecea;border-color:#c62828;color:#c62828;margin-top:8px">🎤 ஆராதனை பாடல் record பண்ணுங்கள்</button><div class="selname" id="n1"></div><input type="file" id="f1" accept="audio/*">
 <label>2. அபிஷேக பாடல்</label>
