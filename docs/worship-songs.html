@@ -12,7 +12,9 @@ button.name{font-size:20px;font-weight:700;padding:16px 6px;border-radius:14px;b
 button.name.sel{background:#1b5e20;color:#fff;border-color:#1b5e20}
 .box{max-width:560px;margin:18px auto;background:#fff;border-radius:16px;padding:16px;box-shadow:0 2px 8px #0002}
 label{display:block;font-size:20px;font-weight:700;margin:14px 0 6px}
-input[type=file]{font-size:17px;width:100%}
+input[type=file]{display:none}
+.pick{width:100%;font-size:20px;font-weight:800;padding:16px;border-radius:14px;border:2px solid #1b5e20;background:#e8f5e9;color:#1b5e20}
+.selname{font-size:16px;color:#333;margin-top:6px;word-break:break-all}
 #send{width:100%;font-size:22px;font-weight:800;padding:16px;border:0;border-radius:14px;background:#1b5e20;color:#fff;margin-top:18px}
 #msg{text-align:center;font-size:19px;font-weight:700;margin-top:12px;min-height:26px}
 .song{border-top:1px solid #ddd;padding:10px 0}
@@ -25,9 +27,9 @@ audio{width:100%;margin-top:6px}
 <div class="names" id="names"></div>
 <div class="box">
 <label>1. ஆராதனை பாடல்</label>
-<input type="file" id="f1" accept="audio/*">
+<button class="pick" id="p1">🎵 ஆராதனை பாடல் select பண்ணுங்கள்</button><div class="selname" id="n1"></div><input type="file" id="f1" accept="audio/*">
 <label>2. அபிஷேக பாடல்</label>
-<input type="file" id="f2" accept="audio/*">
+<button class="pick" id="p2">🎵 அபிஷேக பாடல் select பண்ணுங்கள்</button><div class="selname" id="n2"></div><input type="file" id="f2" accept="audio/*">
 <button id="send">அனுப்புங்கள்</button>
 <div id="msg"></div>
 </div>
@@ -56,7 +58,11 @@ document.getElementById('send').onclick=async()=>{
   if(f2) await upload(f2,'abishegam');
   msg.innerHTML='<span class="done">✅ பாடல் வந்துவிட்டது. நன்றி!</span>';
   document.getElementById('f1').value='';document.getElementById('f2').value='';
-  load();
+  document.getElementById('p1').onclick=()=>document.getElementById('f1').click();
+document.getElementById('p2').onclick=()=>document.getElementById('f2').click();
+document.getElementById('f1').onchange=e=>{document.getElementById('n1').textContent=e.target.files[0]?'✅ '+e.target.files[0].name:'';};
+document.getElementById('f2').onchange=e=>{document.getElementById('n2').textContent=e.target.files[0]?'✅ '+e.target.files[0].name:'';};
+load();
  }catch(e){msg.textContent='அனுப்ப முடியவில்லை. மீண்டும் try பண்ணுங்கள்';}
 };
 async function load(){
@@ -68,5 +74,9 @@ async function load(){
    '<audio controls preload="none" src="https://ekkala-thoni-whatsapp-reply.onrender.com'+s.url+'"></audio></div>').join('');
  }catch(e){el.textContent='Loading…';}
 }
+document.getElementById('p1').onclick=()=>document.getElementById('f1').click();
+document.getElementById('p2').onclick=()=>document.getElementById('f2').click();
+document.getElementById('f1').onchange=e=>{document.getElementById('n1').textContent=e.target.files[0]?'✅ '+e.target.files[0].name:'';};
+document.getElementById('f2').onchange=e=>{document.getElementById('n2').textContent=e.target.files[0]?'✅ '+e.target.files[0].name:'';};
 load();
 </script></body></html>
