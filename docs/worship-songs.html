@@ -36,7 +36,7 @@ audio{width:100%;margin-top:6px}
 <h1>🎵 ஆராதனை பாடல்கள்</h1>
 <div class="sub">EKKALA THONI MINISTRIES<br>உங்கள் பெயரை touch பண்ணுங்கள்</div>
 <div class="names" id="names"></div>
-<div class="box">
+<div class="box" id="songbox" style="display:none">
 <div style="font-size:19px;line-height:1.7"><b>எப்படி அனுப்புவது?</b><br>
 1️⃣ உங்கள் பெயரை touch பண்ணுங்கள்<br>
 2️⃣ ஆராதனை பாடலை type பண்ணுங்கள், இல்லை 🎤 record touch பண்ணி பாடுங்கள்<br>
@@ -56,7 +56,7 @@ const NAMES=['ஜோஸ்பின் ஜான்','ஜாய் திலக�
 let sel='';let allSongs=[];
 const namesEl=document.getElementById('names');
 NAMES.forEach(n=>{const b=document.createElement('button');b.className='name';b.textContent=n;
- b.onclick=()=>{sel=n;document.querySelectorAll('.name').forEach(x=>x.classList.toggle('sel',x.textContent===n));};
+ b.onclick=()=>{sel=n;document.getElementById('songbox').style.display='block';document.getElementById('songbox').scrollIntoView({behavior:'smooth'});document.querySelectorAll('.name').forEach(x=>x.classList.toggle('sel',x.textContent===n));};
  namesEl.appendChild(b);});
 async function uploadText(text,kind){
  const u=API+'?name='+encodeURIComponent(sel)+'&kind='+kind+'&text='+encodeURIComponent(text);
