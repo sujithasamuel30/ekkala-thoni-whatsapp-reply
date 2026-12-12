@@ -176,7 +176,7 @@ function dupCheck(id){
  const first=t.split('\n')[0];
  if(first&&allSongs.some(s=>s.text&&norm(s.text.split('\n')[0])===norm(first))){
   document.getElementById(id==='t1'?'p1':'p2').innerHTML=
-   '<div style="background:#fff3e0;border:2px solid #e65100;border-radius:12px;padding:12px;margin-top:8px;font-size:18px;line-height:1.6">⚠️ இந்த வாரம் ஏற்கனவே ஆராதனையில் இந்த பாடலை பாடிவிட்டாயிற்று, அதனால் வேற பாடலை தேர்ந்தெடுக்கவும்.</div>';
+   '<div style="background:#fff3e0;border:2px solid #e65100;border-radius:12px;padding:12px;margin-top:8px;font-size:18px;line-height:1.6">⚠️ இந்த வாரம் ஏற்கனவே ஆராதனையில் இந்த பாடலை பாடிவிட்டாயிற்று, அதனால் வேற பாடலை தேர்ந்தெடுக்கவும்.<br><button onclick="this.parentElement.remove()" style="margin-top:10px;background:#c62828;color:#fff;border:0;border-radius:10px;padding:10px 22px;font-size:18px;font-weight:bold">Close</button></div>';
   return true;
  }
  return false;
