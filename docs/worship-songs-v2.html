@@ -225,7 +225,7 @@ const PRAISE=[["அகதியின் வாழ்வு", "https://www.lovel
 const list1=document.getElementById('list1');
 function renderList(el,data,textId,q){
  el.innerHTML='';
- const items=data.map((x,i)=>[x[0],x[1],i+1]).filter(([t])=>!q||t.toLowerCase().includes(q)).slice(0,100);
+ const items=data.map((x,i)=>[x[0],x[1],i+1]).filter(([t])=>!q||t.toLowerCase().includes(q)).slice(0,3000);
  items.forEach(([t,u,num])=>{
   const b=document.createElement('button');
   b.textContent=num+'. '+t;
