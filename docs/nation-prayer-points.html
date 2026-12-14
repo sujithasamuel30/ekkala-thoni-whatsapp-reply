@@ -10,15 +10,15 @@
 <link href="https://fonts.googleapis.com/css2?family=Noto+Serif+Tamil:wght@400;700;900&display=swap" rel="stylesheet">
 <style>
 * { box-sizing: border-box; }
-body { font-family: 'Noto Serif Tamil', serif; margin: 0; background: #fdf8ec; color: #111; }
+body { font-family: 'Noto Serif Tamil', serif; margin: 0; background: linear-gradient(180deg,#1a0533,#5b1049 45%,#a83232 75%,#e08a2e); color: #111; min-height: 100vh; }
 .wrap { max-width: 640px; margin: 0 auto; padding: 16px 12px 40px; }
-header { text-align: center; background: #1b4fc6; color: #fff; border-radius: 14px; padding: 16px 10px 14px; }
+header { text-align: center; background: rgba(26,5,51,0.85); border: 2px solid #d4af37; color: #fff; border-radius: 14px; padding: 16px 10px 14px; }
 header .logo { width: 96px; height: 96px; border-radius: 50%; background: #fff; border: 3px solid #d4af37; display: block; margin: 0 auto 10px; }
 header h1 { font-size: 28px; font-weight: 900; margin: 0 0 4px; }
 header .globe { font-size: 40px; }
 header .date { font-size: 15px; opacity: 0.95; }
 header .time { font-size: 17px; font-weight: 700; margin-top: 4px; }
-.sectitle { text-align: center; font-size: 24px; font-weight: 900; margin: 24px 0 4px; }
+.sectitle { color: #ffe9a8; text-align: center; font-size: 24px; font-weight: 900; margin: 24px 0 4px; }
 .pointsbox { background: #fff8e1; border: 2px solid #d4af37; border-radius: 12px; padding: 14px 16px; margin-top: 16px; }
 .pointsbox .point { font-size: 18px; font-weight: 700; line-height: 1.7; margin: 12px 0; }
 .pointsbox .point .num { color: #7a5c00; font-weight: 700; }
@@ -26,7 +26,7 @@ header .time { font-size: 17px; font-weight: 700; margin-top: 4px; }
 .pointsbox .empty { font-size: 17px; color: #555; line-height: 1.6; }
 .doneopt { display: block; width: 100%; margin-top: 20px; padding: 16px; font-family: inherit; font-size: 21px; font-weight: 900; color: #fff; background: #2e7d32; border: 2px solid #2e7d32; border-radius: 12px; cursor: pointer; }
 .donehint { background: #16224a; color: #fff; border: 2px solid #d4af37; border-radius: 12px; padding: 14px 16px; margin-top: 20px; font-size: 19px; font-weight: 700; line-height: 1.6; text-align: center; }
-.count { text-align: center; font-size: 26px; font-weight: 900; margin: 10px 0 8px; }
+.count { color: #fff; text-align: center; font-size: 26px; font-weight: 900; margin: 10px 0 8px; }
 .bar { height: 14px; background: #e8e0c8; border-radius: 8px; overflow: hidden; }
 .bar > div { height: 100%; background: #b8860b; width: 0%; transition: width 0.3s; }
 .donebox { background: #e8f5e9; border: 2px solid #4caf50; border-radius: 12px; padding: 12px 14px; margin-top: 16px; }
@@ -56,7 +56,7 @@ header .time { font-size: 17px; font-weight: 700; margin-top: 4px; }
 .closed .reopen { margin-top: 18px; padding: 12px 20px; font-family: inherit; font-size: 17px; font-weight: 700; color: #333; background: #fff; border: 2px solid #999; border-radius: 999px; cursor: pointer; }
 .note { text-align: center; color: #888; font-size: 13px; margin-top: 16px; }
 .offline { text-align: center; color: #b26a00; font-size: 14px; margin-top: 10px; }
-footer { text-align: center; color: #888; font-size: 14px; margin-top: 20px; font-style: italic; }
+footer { text-align: center; color: #ffe9a8; font-size: 14px; margin-top: 20px; font-style: italic; }
 /* Monthly perfect box (Sujitha, 2026-12-07): small box at the bottom
    showing who marked Nation Prayer done in EVERY week of the month. */
 .monthlybox { background: #1a2440; border: 2px solid #1a2440; border-radius: 12px; padding: 12px 14px; margin-top: 20px; }
