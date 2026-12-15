@@ -300,8 +300,8 @@ function showAssignment(name) {
   var a = day && day[normN(name)];
   if (!a) return false;
   assignName = name;
-  document.getElementById('assignFamily').textContent = 'குடும்பம்: Sister ' + a.f;
-  document.getElementById('assignKid').textContent = a.g + ': ' + a.k;
+  document.getElementById('assignFamily').innerHTML = '<span style="color:#1d4ed8">குடும்பம்:</span> Sis. ' + a.f;
+  document.getElementById('assignKid').innerHTML = '<span style="color:' + (a.g==='சிறுமி' ? '#db2777' : '#059669') + '">' + a.g + ':</span> ' + a.k;
   var pt = PRAYER_POINTS[indiaDateStr()];
   var ppbox = document.getElementById('assignPpBox');
   if (pt) {
