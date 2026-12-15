@@ -227,6 +227,9 @@ function normN(n){ return String(n || '').trim().replace(/\s+/g, ' ').replace(/^
 // Display-only: the stored/API value stays "Sis. X" so done
 // matching keeps working.
 function dispName(n){ return n || ''; }
+// Daily background colours (Sujitha, 2026-12-15)
+var BG=['#fdf8ec','#e0f2fe','#dcfce7','#fce7f3','#ede9fe','#fef3c7','#ffe4e6'];
+document.body.style.background=BG[new Date(Date.now()+5.5*3600000).getUTCDay()];
 var done = [];
 var TYPE = 'prayer';
 var extraNames = [];
