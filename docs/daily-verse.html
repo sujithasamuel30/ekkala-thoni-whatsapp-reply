@@ -98,4 +98,131 @@ el('voiceSendBtn').onclick=function(){if(vState!=='ready'||!vBlob)return;if(need
  .then(function(r){if(!r.ok)throw 0;return r.json()})
  .then(function(){vState='idle';vBlob=null;el('voicePreview').hidden=true;return markVerseDone().then(function(){vStatus('');el('verseDoneBtn').style.display='none';hideNameBox();showPop('Memory Verse Done','','linear-gradient(160deg,#2563eb,#16a34a)','')}).catch(function(){vStatus('Memory Verse Done button touch பண்ணுங்கள்.','#b91c1c');showPop('Memory Verse Done','Button touch பண்ணுங்கள்','linear-gradient(160deg,#2563eb,#16a34a)','')})})
  .catch(function(){el('voiceSendBtn').disabled=false;vStatus('Voice அனுப்ப முடியவில்லை. மீண்டும் Send touch பண்ணுங்கள்.','#b91c1c')})};
-</script><script>(function(){setInterval(function(){try{var a=document.activeElement;if(a&&(/INPUT|TEXTAREA|SELECT/.test(a.tagName)||a.isContentEditable))return;var ins=document.querySelectorAll('input:not([type=file]),textarea');for(var i=0;i<ins.length;i++){if(ins[i].value&&ins[i].value.trim())return}var med=document.querySelectorAll('audio,video');for(var j=0;j<med.length;j++){if(!med[j].paused&&!med[j].ended)return}var sel=document.querySelectorAll('.selname');for(var k=0;k<sel.length;k++){if(sel[k].textContent.trim())return}if(window.__recording||window.recording)return;if(document.querySelector('.popwrap.show'))return;location.reload()}catch(e){}},10000)})();</script></body></html>
+</script><script>(function(){setInterval(function(){try{var a=document.activeElement;if(a&&(/INPUT|TEXTAREA|SELECT/.test(a.tagName)||a.isContentEditable))return;var ins=document.querySelectorAll('input:not([type=file]),textarea');for(var i=0;i<ins.length;i++){if(ins[i].value&&ins[i].value.trim())return}var med=document.querySelectorAll('audio,video');for(var j=0;j<med.length;j++){if(!med[j].paused&&!med[j].ended)return}var sel=document.querySelectorAll('.selname');for(var k=0;k<sel.length;k++){if(sel[k].textContent.trim())return}if(window.__recording||window.recording)return;if(document.querySelector('.popwrap.show'))return;location.reload()}catch(e){}},10000)})();</script><script>
+/* English -> Tamil live transliteration for name inputs (Sujitha, 2026-12-16).
+   Typing English (Rachel) shows Tamil (ரேச்சல்) live. Duplicate check:
+   a typed English name that matches an existing Tamil name resolves to
+   that existing name, so submit shows/highlights the existing box/list
+   entry instead of saving a duplicate. */
+(function(){
+var WORDS={'rachel':'ரேச்சல்','christy':'கிறிஸ்டி','christina':'கிறிஸ்டினா','jesus':'இயேசு','mary':'மேரி','john':'ஜான்','joy':'ஜாய்','grace':'கிரேஸ்','esther':'எஸ்தர்','stella':'ஸ்டெல்லா','helen':'ஹெலன்','dora':'டோரா','ruby':'ரூபி','mercy':'மெர்சி','gladys':'கிளாடிஸ்','janet':'ஜேனட்','julie':'ஜூலி','rosemary':'ரோஸ்மேரி','selvi':'செல்வி','selva':'செல்வ','kumar':'குமார்','selvakumar':'செல்வகுமார்','suresh':'சுரேஷ்','nelson':'நெல்சன்','francis':'பிரான்சிஸ்','moses':'மோசஸ்','prem':'பிரேம்','starlin':'ஸ்டார்லின்','benita':'பெனிட்டா','betty':'பெட்டி','mabel':'மேபிள்','king':'கிங்','ani':'அணி','anne':'அணி','anitha':'அனிதா','anita':'அனிதா','sujitha':'சுஜிதா','suba':'சுபா','vasantha':'வசந்தா','ajila':'அஜிலா','vanaja':'வனஜா','jeya':'ஜெய','jaya':'ஜெய','anantha':'ஆனந்த','ananda':'ஆனந்த','selvin':'செல்வின்','jerlin':'ஜெர்லின்','srilatha':'ஸ்ரீலதா','kasthuri':'கஸ்தூரி','shanthi':'சாந்தி','santhi':'சாந்தி','shanti':'சாந்தி','mangalam':'மங்களம்','kiruba':'கிருபா','kirupa':'கிருபா','hepsi':'ஹெப்சி','thilagam':'திலகம்','kanakaraj':'கனகராஜ்','kanagaraj':'கனகராஜ்','jeyasingh':'ஜெயசிங்','munusamy':'முனுசாமி','sakunthala':'சகுந்தலா','sakuntala':'சகுந்தலா','blesi':'பிளசி','blessi':'பிளசி','deborah':'தெபொராள்','jemila':'ஜெமிலா','kalaivani':'கலைவாணி','suganthi':'சுகந்தி','hemalatha':'ஹேமலதா','meenakumari':'மீனாகுமாரி','rukmini':'ருக்மணி','sharly':'ஷர்லி','jessly':'ஜெஸ்லி','sharmy':'ஷர்மி','sharmi':'ஷர்மி','ponrani':'பொன்ராணி','sumathi':'சுமதி','sathiyavani':'சத்தியவாணி','sathyavani':'சத்தியவாணி','mispa':'மிஸ்பா','babisha':'பபிஷா','hilsiya':'ஹில்சியா','rajula':'ரஜூலா','viji':'விஜி','suji':'சுஜி','d':'D','priya':'பிரியா','divya':'திவ்யா','kavitha':'கவிதா','deepa':'தீபா','preethi':'பிரீதி','anbu':'அன்பு','arul':'அருள்','nirmala':'நிர்மலா','revathi':'ரேவதி','gomathi':'கோமதி','lakshmi':'லட்சுமி','parvathi':'பார்வதி','saranya':'சரண்யா','vijaya':'விஜயா','kirubavathi':'கிருபாவதி','kirupavathy':'கிருபாவதி','mallika':'மல்லிகா','malliga':'மல்லிகா','selvakumari':'செல்வகுமாரி','selva kumari':'செல்வகுமாரி','rani':'ராணி','vani':'வாணி','mani':'மணி','ponni':'பொன்னி','thangam':'தங்கம்'};
+var FULL={'christy selva kumar':'கிறிஸ்டி செல்வகுமார்','christy selvakumar':'கிறிஸ்டி செல்வகுமார்','selva kumar':'செல்வகுமார்','rose mary':'ரோஸ் மேரி','joy dason':'ஜாய்தாசன்','joy thilagam':'ஜாய் திலகம்','stella esther':'ஸ்டெல்லா எஸ்தர்','stella kanakaraj':'ஸ்டெல்லா கனகராஜ்'};
+var CONS={'zh':'ழ','ng':'ங','nj':'ஞ','ch':'ச','sh':'ஷ','th':'த','dh':'த','bh':'ப','ph':'ப','kh':'க','gh':'க','jh':'ஜ','k':'க','g':'க','c':'க','s':'ச','j':'ஜ','t':'ட','d':'ட','n':'ந','p':'ப','b':'ப','m':'ம','y':'ய','r':'ர','l':'ல','v':'வ','w':'வ','z':'ஜ','f':'ஃப','h':'ஹ','q':'க','x':'க்ஸ'};
+var VOW={'aa':['ஆ','ா'],'ee':['ஈ','ீ'],'ii':['ஈ','ீ'],'oo':['ஊ','ூ'],'uu':['ஊ','ூ'],'ai':['ஐ','ை'],'au':['ஔ','ௌ'],'ei':['ஏ','ே'],'a':['அ',''],'e':['எ','ெ'],'i':['இ','ி'],'o':['ஒ','ொ'],'u':['உ','ு']};
+function transWord(w){
+  var lw=w.toLowerCase();
+  if(WORDS[lw])return WORDS[lw];
+  if(typeof NAME_ALIASES!=='undefined'&&NAME_ALIASES[lw])return NAME_ALIASES[lw].replace(/^Sis\.\s*/i,'');
+  var out='',i=0;
+  while(i<lw.length){
+    var two=lw.substr(i,2),one=lw[i];
+    if(VOW[two]&&!(two==='ai'&&i>0&&lw[i-1]==='a')){out+=VOW[two][0];i+=2;continue;}
+    if(VOW[one]){out+=VOW[one][0];i++;continue;}
+    var cons=null,clen=0;
+    if(CONS[two]&&two!=='ng'||(two==='ng'&&i+2<lw.length&&VOW[lw[i+2]])){cons=CONS[two];clen=2;}
+    else if(CONS[one]){cons=CONS[one];clen=1;}
+    if(!cons){out+=w[i];i++;continue;}
+    var j=i+clen;
+    /* final -y as vowel i (mercy, sharmy) */
+    if(lw[j]==='y'&&j===lw.length-1){out+=cons+'ி';i=j+1;continue;}
+    var v2=lw.substr(j,2),v1=lw[j];
+    if(v2.length===2&&VOW[v2]){out+=cons+VOW[v2][1];i=j+2;continue;}
+    if(VOW[v1]){
+      var sign=VOW[v1][1];
+      /* word-final single a in names is usually long aa (suba, dora) */
+      if(v1==='a'&&j===lw.length-1&&lw.length>2)sign='ா';
+      out+=cons+sign;i=j+1;continue;
+    }
+    /* consonant with no vowel: pulli; final n -> ன் */
+    if(j>=lw.length&&(one==='n'))cons='ன';
+    if(clen===1&&one==='n'&&j<lw.length&&!VOW[lw[j]]&&lw.substr(j,2)!=='th'&&lw.substr(j,2)!=='dh')cons='ன';
+    out+=cons+'்';i=j;
+  }
+  return out;
+}
+function convertName(raw){
+  var trail=/\s$/.test(raw)?' ':'';
+  var t=raw.trim().replace(/\s+/g,' ');
+  if(!t)return '';
+  var lt=t.toLowerCase();
+  if(FULL[lt])return FULL[lt]+trail;
+  if(typeof NAME_ALIASES!=='undefined'&&NAME_ALIASES[lt])return NAME_ALIASES[lt].replace(/^Sis\.\s*/i,'')+trail;
+  return t.split(' ').map(transWord).join(' ')+trail;
+}
+window.__engToTamil=convertName;
+/* Duplicate guard aliases: Tamil form <-> existing English custom name,
+   so neither spelling creates a second box (Rachel / ரேச்சல்,
+   Christy selva kumar / கிறிஸ்டி செல்வகுமார்). */
+if(typeof NAME_ALIASES!=='undefined'){
+  NAME_ALIASES['rachel']='Sis. ரேச்சல்';
+  NAME_ALIASES['ரேச்சல்']='Sis. Rachel';
+  NAME_ALIASES['christy selva kumar']='Sis. கிறிஸ்டி செல்வகுமார்';
+  NAME_ALIASES['christy selvakumar']='Sis. கிறிஸ்டி செல்வகுமார்';
+  NAME_ALIASES['கிறிஸ்டி செல்வகுமார்']='Sis. Christy selva kumar';
+}
+/* Fuzzy duplicate guard: transliterated spelling variant of an existing
+   Tamil name (vowel-length / ஷ-ச differences) resolves to the existing
+   name instead of saving a duplicate. Only on a unique skeleton match. */
+if(typeof validList==='function'&&typeof allNames==='function'){
+  var origValid=validList;
+  var skel=function(n){return String(n||'').replace(/^sis\.\s*/i,'').toLowerCase().replace(/[\s.]/g,'').replace(/[ாிீுூெேைொோௌ்]/g,'').replace(/ஷ/g,'ச').replace(/ஸ/g,'ச').replace(/ஜ/g,'ச').replace(/ஹ/g,'').replace(/ஆ/g,'அ').replace(/ஈ/g,'இ').replace(/ஊ/g,'உ').replace(/ஏ/g,'எ').replace(/ஓ/g,'ஒ')};
+  validList=function(a){
+    var r=origValid(a);
+    if(r.length||!Array.isArray(a)||!a.length)return r;
+    var k=skel(a[0]);
+    if(k.length<3)return r;
+    var hits=allNames().filter(function(n){return skel(n)===k});
+    return hits.length===1?hits:r;
+  };
+}
+/* Daily page: if typed English matches a name already in today's done
+   lists (Tamil or English form), use that existing name — no duplicate. */
+function dailyCanon(input){
+  try{
+    if(typeof dailyState==='undefined')return;
+    var all=(dailyState.verse||[]).concat(dailyState.reading||[]);
+    var cur=input.value.trim(),raw=(input.dataset.rawEnglish||'').trim().toLowerCase();
+    for(var i=0;i<all.length;i++){
+      var ex=all[i].replace(/^Sis\.\s*/i,'');
+      if(ex===cur||ex.toLowerCase()===raw||convertName(ex)===cur||(raw&&convertName(raw)===ex)||FULL[ex.toLowerCase()]===cur){
+        if(input.value!==ex){input.value=ex;input.dataset.lastRendered=ex;}
+        return;
+      }
+    }
+  }catch(e){}
+}
+function attach(input){
+  if(!input||input.dataset.translit)return;
+  input.dataset.translit='1';
+  input.placeholder='English / Tamil type பண்ணுங்கள்';
+  var raw='',last='';
+  input.addEventListener('input',function(){
+    var v=input.value;
+    if(v===last)return;
+    if(last&&v.indexOf(last)===0){
+      var added=v.slice(last.length);
+      if(/^[A-Za-z .'-]+$/.test(added)){raw+=added;}
+      else{raw='';last=v;input.dataset.rawEnglish='';return;}
+    }else if(last&&last.indexOf(v)===0){
+      var del=last.length-v.length;
+      while(del-->0&&raw)raw=raw.slice(0,-1);
+    }else if(/^[A-Za-z .'-]*$/.test(v)){
+      raw=v;
+    }else{
+      raw='';last=v;input.dataset.rawEnglish='';return;
+    }
+    input.dataset.rawEnglish=raw;
+    var conv=convertName(raw);
+    input.value=conv;last=conv;input.dataset.lastRendered=conv;
+    try{input.setSelectionRange(conv.length,conv.length)}catch(e){}
+    if(typeof syncWay2==='function')syncWay2();
+  });
+  ['nameNextBtn','verseDoneBtn','readingDoneBtn'].forEach(function(id){
+    var b=document.getElementById(id);
+    if(b)b.addEventListener('click',function(){dailyCanon(input)},true);
+  });
+}
+['myName','joinInput','nameInput'].forEach(function(id){attach(document.getElementById(id))});
+})();
+</script>
+</body></html>
