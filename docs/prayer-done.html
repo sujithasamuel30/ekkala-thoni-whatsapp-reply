@@ -264,7 +264,16 @@ function normN(n){ return String(n || '').trim().replace(/\s+/g, ' ').replace(/^
 // Display names as stored "Sis. X" (Sujitha, 2026-12-09: no full "Sister", just "Sis.").
 // Display-only: the stored/API value stays "Sis. X" so done
 // matching keeps working.
-function dispName(n){ return n || ''; }
+function dispName(n){
+  if (!n) return '';
+  // All names in Tamil in the boxes (Sujitha, 2026-12-16): display-only,
+  // stored/API value unchanged so Done matching keeps working.
+  var bare = String(n).replace(/^sis\.\s*/i, '');
+  var TAMIL_DISPLAY = { 'rachel': 'ரேச்சல்', 'christy selva kumar': 'கிறிஸ்டி செல்வகுமார்', 'அனிதா d': 'அனிதா டி' };
+  var t = TAMIL_DISPLAY[bare.toLowerCase()];
+  if (!t && /[A-Za-z]/.test(bare) && window.__engToTamil) t = window.__engToTamil(bare);
+  return 'Sis. ' + (t || bare);
+}
 // Daily background colours (Sujitha, 2026-12-15)
 var BG=['#fdf8ec','#e0f2fe','#dcfce7','#fce7f3','#ede9fe','#fef3c7','#ffe4e6'];
 document.body.style.background=BG[new Date(Date.now()+5.5*3600000).getUTCDay()];
@@ -416,7 +425,7 @@ function allNames() {
   });
   // Tamil alphabetical order (Sujitha, 2026-12-11): people find
   // their name box easily.
-  out.sort(function(a, b){ return normN(a).localeCompare(normN(b), 'ta'); });
+  out.sort(function(a, b){ return normN(dispName(a)).localeCompare(normN(dispName(b)), 'ta'); });
   return out;
 }
 // English spellings members type when they have no Tamil keyboard
