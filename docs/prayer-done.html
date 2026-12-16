@@ -103,11 +103,11 @@ body { font-family: 'Noto Serif Tamil', serif; margin: 0; background: #fdf8ec; c
 .assigndialog .assignname-family { background: #dbeafe; }
 .assigndialog .assignname-girl { background: #fce7f3; }
 .assigndialog .assignname-boy { background: #d1fae5; }
-.assigndialog .commonbox { background: #4a2c35; border: 2px solid #d9b48f; border-radius: 14px; overflow: hidden; margin: 0 0 14px; text-align: left; }
-.assigndialog .commonhead { background: #3d232c; color: #ff3b30; font-size: 24px; font-weight: 900; text-align: center; padding: 12px 10px; border-bottom: 6px solid #d9b48f; }
-.assigndialog .commonlist { margin: 0; padding: 14px 16px 8px 34px; color: #fff; font-size: 18px; font-weight: 700; line-height: 1.65; }
-.assigndialog .commonlist li { margin: 0 0 12px; }
-.assigndialog .commonnote { background: #3d232c; color: #ffd60a; font-size: 17px; font-weight: 700; line-height: 1.65; text-align: center; padding: 12px 14px; border-top: 6px solid #d9b48f; }
+.assigndialog .pointlist { margin: 0; padding: 12px 14px 4px 36px; text-align: left; font-size: 18px; font-weight: 700; line-height: 1.6; color: #111827; }
+.assigndialog .pointlist li { margin: 0 0 10px; }
+.assigndialog .pointlist-family { background: #eff6ff; }
+.assigndialog .pointlist-girl { background: #fdf2f8; }
+.assigndialog .pointlist-boy { background: #ecfdf5; }
 .assigndialog .ppbox { background: #fff8e1; border: 2px solid #d4af37; border-radius: 12px; padding: 14px; margin-top: 14px; text-align: left; }
 .assigndialog .pphead { font-size: 18px; font-weight: 900; color: #7a5c00; margin: 0 0 6px; text-align: center; }
 .assigndialog .pptext { font-size: 17px; font-weight: 700; line-height: 1.6; color: #333; white-space: pre-line; }
@@ -218,16 +218,20 @@ footer { text-align: center; color: #888; font-size: 14px; margin-top: 20px; fon
 
 <div class="assigndialog" id="assignDialog"><div class="card">
 <h2>உங்களுக்கு கொடுக்கப்பட்ட ஜெப விவரங்கள்</h2>
-<div class="assignsec"><div class="assignbar assignbar-family">குடும்பம்</div><div class="assignname assignname-family" id="assignFamily"></div></div>
-<div class="assignsec"><div class="assignbar" id="assignKidBar"></div><div class="assignname" id="assignKid"></div></div>
-<div class="commonbox" id="assignCommonBox" hidden><div class="commonhead">ஜெப விண்ணப்பம்!</div><ul class="commonlist">
-<li>மனப்பாட வசனம், வேத வாசிப்பு, ஜெபம் இவைகளை செய்து குரூப்பில் போடும்படி ஜெபிப்போம்.</li>
-<li>சிறு பிள்ளைகள் முதல் முதியோர்கள் வரை கையிட்டு செய்கின்ற காரியங்களில் கர்த்தரால் வழிநடத்தப்பட ஜெபிப்போம்.</li>
-<li>குடும்பங்கள் செய்கிற வியாபாரங்கள் மற்றும் வேலைகள் ஆசீர்வதிக்கப்பட ஜெபிப்போம்.</li>
-<li>கர்ப்பத்தின் கனிக்காக காத்திருக்கும் சகோதரிகளுக்காக ஜெபிப்போம்.</li>
-<li>திருமணத்துக்காக காத்திருக்கிற சகோதரிகளுக்காக மற்றும் திருமணம் ஆன குடும்ப உறவுகளுக்காக ஜெபிப்போம்.</li>
-<li>இன்று பிறந்தநாள் மற்றும் திருமணநாள் காணும் குடும்பங்களுக்காக ஜெபிப்போம்.</li>
-</ul><div class="commonnote">Note: மேலே உங்களுக்கு பெயர் கொடுக்கப்பட்ட குடும்பத்தினருக்கு இந்த குறிப்புகளை அடிப்படையாக வைத்து ஜெபிக்கவும்.</div></div>
+<div class="assignsec"><div class="assignbar assignbar-family">குடும்பம்</div><div class="assignname assignname-family" id="assignFamily"></div><ol class="pointlist pointlist-family" id="assignFamilyPoints" hidden>
+<li>மனப்பாட வசனம், வேத வாசிப்பு, ஜெபம் செய்து குரூப்பில் போட ஜெபிப்போம்.</li>
+<li>கையிட்டு செய்கிற தொழில்களை கர்த்தர் ஆசீர்வதிக்க ஜெபிப்போம்.</li>
+<li>இந்த குடும்பத்தை கர்த்தர் வழிநடத்தி ஆசீர்வதிக்க ஜெபிப்போம்.</li>
+<li>கணவன் மனைவி உறவை கர்த்தர் பலப்படுத்த ஜெபிப்போம்.</li>
+<li>இன்று பிறந்தநாள், திருமணநாள் காண்பவர்களுக்காக ஜெபிப்போம்.</li>
+</ol></div>
+<div class="assignsec"><div class="assignbar" id="assignKidBar"></div><div class="assignname" id="assignKid"></div><ol class="pointlist" id="assignKidPoints" hidden>
+<li>மனப்பாட வசனம், வேத வாசிப்பு, ஜெபம் செய்து குரூப்பில் போட ஜெபிப்போம்.</li>
+<li>படிக்கிற படிப்பை ஆசீர்வதிக்க ஜெபிப்போம்.</li>
+<li>இந்த சிறு பிள்ளையை கர்த்தர் வழிநடத்தி ஆசீர்வதிக்க ஜெபிப்போம்.</li>
+<li>பெற்றோருக்கு கீழ்ப்படிந்து நடக்க ஜெபிப்போம்.</li>
+<li>பிறந்தநாள் காணும் பிள்ளைகளை ஆசீர்வதிக்க ஜெபிப்போம்.</li>
+</ol></div>
 <div class="ppbox" id="assignPpBox"><div class="pphead">முக்கிய ஜெப குறிப்பு</div><div class="pptext" id="assignPoint"></div></div>
 <div class="assignbtns"><button id="assignDoneBtn" type="button">Chain Prayer Done</button><button id="assignOkBtn" type="button">OK</button></div>
 </div></div>
@@ -335,10 +339,14 @@ function showAssignment(name) {
   var kidName = document.getElementById('assignKid');
   kidName.textContent = a.k;
   kidName.className = 'assignname ' + (a.g==='சிறுமி' ? 'assignname-girl' : 'assignname-boy');
-  // Common prayer points (Sujitha, 2026-12-16): set now, display
-  // only from Batch 3 start, Saturday 19-12-2026 (India date).
+  // Family/kid prayer points (Sujitha, 2026-12-16): short points
+  // inside each name box, display only from Batch 3 start,
+  // Saturday 19-12-2026 (India date). Done button stays at bottom.
   var showCommon = indiaDateStr() >= '2026-12-19';
-  document.getElementById('assignCommonBox').hidden = !showCommon;
+  document.getElementById('assignFamilyPoints').hidden = !showCommon;
+  var kidPoints = document.getElementById('assignKidPoints');
+  kidPoints.hidden = !showCommon;
+  kidPoints.className = 'pointlist ' + (a.g==='சிறுமி' ? 'pointlist-girl' : 'pointlist-boy');
   var pt = PRAYER_POINTS[indiaDateStr()];
   var ppbox = document.getElementById('assignPpBox');
   if (pt) {
