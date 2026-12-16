@@ -350,9 +350,9 @@ function showAssignment(name) {
   kidName.className = 'assignname ' + (a.g==='சிறுமி' ? 'assignname-girl' : 'assignname-boy');
   document.getElementById('assignKidSec').className = 'assignsec ' + (a.g==='சிறுமி' ? 'assignsec-girl' : 'assignsec-boy');
   // Family/kid prayer points (Sujitha, 2026-12-16): short points
-  // inside each name box. Shown now so Sujitha can check them
-  // (2026-12-16). Done button stays at bottom.
-  var showCommon = true;
+  // inside each name box. Display from Thursday 17-12-2026 India
+  // date onward. Done button stays at bottom.
+  var showCommon = indiaDateStr() >= '2026-12-17';
   document.getElementById('assignFamilyPoints').hidden = !showCommon;
   var kidPoints = document.getElementById('assignKidPoints');
   kidPoints.hidden = !showCommon;
