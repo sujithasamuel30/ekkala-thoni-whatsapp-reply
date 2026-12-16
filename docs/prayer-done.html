@@ -514,6 +514,15 @@ function localToggle(name) {
 // else -> blocked with a message. A name with no assignment today
 // goes straight to the Done confirm.
 function toggleName(name) {
+  // New joiner with no prayer names yet (Sujitha, 2026-12-16): a
+  // custom (typed/join) name with no assignment today only gets the
+  // waiting dialog — never a Done mark. Once names are given (an
+  // ASSIGN entry exists), the normal assignment + Done flow applies.
+  var _day = ASSIGN[indiaDateStr()];
+  if (isCustomName(name) && !(_day && _day[normN(name)])) {
+    showBlockDialog('இன்னும் உங்களுக்கு ஜெபப் பெயர் கொடுக்கவில்லை. வருகிற திங்கட்கிழமை முதல் ஜெபிப்பதற்கான பெயர் விவரங்கள் கொடுக்கப்படும். அதுவரை காத்திருங்கள்.');
+    return;
+  }
   var mine = getMine();
   if (mine && normN(mine) === normN(name)) {
     if (done.indexOf(name) >= 0) { undoName(name); return; }
