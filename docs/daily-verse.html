@@ -8,7 +8,7 @@ h1{font-size:26px;color:#ffd93b;border:3px solid #ffd93b;border-radius:18px;padd
 .btn.on{outline:4px solid #ffd93b;filter:brightness(.75)}#verseDoneBtn,#readingDoneBtn{display:block;visibility:visible}
 .list{font-size:17px;line-height:1.5;margin-top:6px}
 #voiceStatus{font-size:18px;font-weight:900;line-height:1.5}
-.way{border:2px solid #e5c07b;border-radius:14px;padding:10px;margin:10px 0;background:#fffdf5}.wayh{font-size:20px;margin-bottom:6px}.sbtn{font-size:17px;padding:10px 8px;margin:4px auto;border-radius:12px}.vrow{display:flex;gap:6px;flex-wrap:wrap}.vrow .btn{flex:1 1 30%;width:auto;margin:4px 0}.foot{font-size:18px;color:#ffd93b;font-weight:900}
+.way{border:2px solid #e5c07b;border-radius:14px;padding:10px;margin:10px 0;background:#fffdf5}.wayh{font-size:20px;margin-bottom:6px}.badge{display:inline-block;color:#fff;font-size:18px;font-weight:900;padding:6px 14px;border-radius:999px;margin-right:6px;vertical-align:middle}.badge1{background:#16a34a}.badge2{background:#7c3aed}.sbtn{font-size:17px;padding:10px 8px;margin:4px auto;border-radius:12px}.vrow{display:flex;gap:6px;flex-wrap:wrap}.vrow .btn{flex:1 1 30%;width:auto;margin:4px 0}.foot{font-size:18px;color:#ffd93b;font-weight:900}
 </style></head><body>
 <h1 id="dailyDate"></h1>
 <div class="box" style="background:#dcfce7"><div class="t">👤 உங்கள் பெயர்</div><input class="dname" id="myName" placeholder="உங்கள் பெயர் type பண்ணுங்கள்" autocomplete="off" value=""></div>
@@ -17,9 +17,9 @@ h1{font-size:26px;color:#ffd93b;border:3px solid #ffd93b;border-radius:18px;padd
 <div class="box daily" style="background:#e0f2fe"><div class="t">📚 2 வேத வாசிப்பு</div><div class="x" id="readingTa"></div><hr><div class="x" id="readingEn"></div></div>
 <div class="box daily" style="background:#ffe4e6"><div class="t">🙏 ஜெப குறிப்பு</div><div class="x" id="prayerTa"></div><hr><div class="x" id="prayerEn"></div></div>
 <div class="box"><div class="t">வசனம் send பண்ண 2 வழி</div>
-<div class="way"><div class="wayh">1️⃣ Group-ல் send பண்ணுங்கள்</div>
+<div class="way"><div class="wayh"><span class="badge badge1">வழி 1</span> Group-ல் send பண்ணுங்கள்</div>
 <a class="btn sbtn" style="background:#25D366" href="https://chat.whatsapp.com/Ges7G2U0C1LBfuC0DXfsrh">💬 Ekkala Thoni 1 Group</a></div>
-<div class="way"><div class="wayh">2️⃣ இங்கேயே Voice + Done</div>
+<div class="way"><div class="wayh"><span class="badge badge2">வழி 2</span> இங்கேயே Voice + Done</div>
 <div class="vrow"><button class="btn sbtn" id="voiceRecBtn" style="background:#16a34a">🎙️ Voice Record</button><button class="btn sbtn" id="voiceSendBtn" style="background:#7a5c00" disabled>📤 Voice Send</button><button class="btn sbtn" id="voiceDeleteBtn" style="background:#b91c1c">🗑️ Delete</button></div>
 <div id="voicePreview" hidden><audio id="voiceAudio" controls style="width:100%"></audio></div>
 <div id="voiceStatus"></div>
