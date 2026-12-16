@@ -218,7 +218,7 @@ footer { text-align: center; color: #888; font-size: 14px; margin-top: 20px; fon
 
 <div class="assigndialog" id="assignDialog"><div class="card">
 <h2>உங்களுக்கு கொடுக்கப்பட்ட ஜெப விவரங்கள்</h2>
-<div class="assignsec"><div class="assignbar assignbar-family">இந்த குடும்பம்</div><div class="assignname assignname-family" id="assignFamily"></div><ol class="pointlist pointlist-family" id="assignFamilyPoints" hidden>
+<div class="assignsec"><div class="assignbar assignbar-family">எக்காள தொனி குடும்பம்</div><div class="assignname assignname-family" id="assignFamily"></div><ol class="pointlist pointlist-family" id="assignFamilyPoints" hidden>
 <li>மனப்பாட வசனம், வேத வாசிப்பு, ஜெபம் செய்து குரூப்பில் போடவும், மற்றும் ஊழியங்களில் இணைந்து செயல்படவும் ஜெபிப்போம்.</li>
 <li>கையிட்டு செய்கிற தொழில்களை கர்த்தர் ஆசீர்வதிக்க ஜெபிப்போம்.</li>
 <li>இந்த குடும்பத்தை கர்த்தர் வழிநடத்தி ஆசீர்வதிக்க ஜெபிப்போம்.</li>
@@ -227,7 +227,7 @@ footer { text-align: center; color: #888; font-size: 14px; margin-top: 20px; fon
 <li>இந்த குடும்பத்தில் இன்று பிறந்தநாள் திருமணநாள் காண்பவர்களுக்காக ஜெபிப்போம்.</li>
 </ol></div>
 <div class="assignsec"><div class="assignbar" id="assignKidBar"></div><div class="assignname" id="assignKid"></div><ol class="pointlist" id="assignKidPoints" hidden>
-<li>மனப்பாட வசனம், வேத வாசிப்பு, ஜெபம் செய்து குரூப்பில் போடவும், மற்றும் Saturday நடக்கிற Sunday Class-இல் இணைந்து செயல்படவும் ஜெபிப்போம்.</li>
+<li>மனப்பாட வசனம், வேத வாசிப்பு, ஜெபம் செய்து குரூப்பில் போடவும், மற்றும் சனிக்கிழமை தோறும் நடைபெறுகிற Sunday Class-இல் இணைந்து செயல்படவும் ஜெபிப்போம்.</li>
 <li>படிக்கிற பாடங்களை சுலபமாக படிக்க ஆவியானவர் உதவி செய்ய ஜெபிப்போம்.</li>
 <li>இந்த சிறு பிள்ளையை கர்த்தர் வழிநடத்தி ஆசீர்வதிக்க ஜெபிப்போம்.</li>
 <li>பெற்றோருக்கு கீழ்ப்படிந்து நடக்க ஜெபிப்போம்.</li>
@@ -335,15 +335,15 @@ function showAssignment(name) {
   assignName = name;
   document.getElementById('assignFamily').textContent = 'Sis. ' + a.f;
   var kidBar = document.getElementById('assignKidBar');
-  kidBar.textContent = 'இந்த ' + a.g;
+  kidBar.textContent = 'ஜீவ அப்பம் ' + a.g;
   kidBar.className = 'assignbar ' + (a.g==='சிறுமி' ? 'assignbar-girl' : 'assignbar-boy');
   var kidName = document.getElementById('assignKid');
   kidName.textContent = a.k;
   kidName.className = 'assignname ' + (a.g==='சிறுமி' ? 'assignname-girl' : 'assignname-boy');
   // Family/kid prayer points (Sujitha, 2026-12-16): short points
-  // inside each name box, display only from Batch 3 start,
-  // Saturday 19-12-2026 (India date). Done button stays at bottom.
-  var showCommon = indiaDateStr() >= '2026-12-19';
+  // inside each name box. Shown now so Sujitha can check them
+  // (2026-12-16). Done button stays at bottom.
+  var showCommon = true;
   document.getElementById('assignFamilyPoints').hidden = !showCommon;
   var kidPoints = document.getElementById('assignKidPoints');
   kidPoints.hidden = !showCommon;
