@@ -5,7 +5,7 @@ h1{font-size:26px;color:#ffd93b;border:3px solid #ffd93b;border-radius:18px;padd
 .t{font-size:21px;margin-bottom:4px}.x{font-size:19px}.r{font-size:19px;color:#b91c1c}.daily .t{font-size:23px}.daily .x{font-size:21px}.daily .r{font-size:21px}hr{border:1px solid #ddd;margin:6px}
 .dname{width:100%;font-size:21px;font-weight:900;padding:12px;border:3px solid #16a34a;border-radius:14px;text-align:center;font-family:inherit}
 .btn{display:block;width:100%;color:#fff;font-size:21px;font-weight:900;padding:14px;border:none;border-radius:16px;margin:8px auto;cursor:pointer;font-family:inherit;text-decoration:none;line-height:1.4}
-.btn.on{outline:4px solid #ffd93b;filter:brightness(.75)}
+.btn.on{outline:4px solid #ffd93b;filter:brightness(.75)}#verseDoneBtn,#readingDoneBtn{display:block;visibility:visible}
 .list{font-size:17px;line-height:1.5;margin-top:6px}
 #voiceStatus{font-size:18px;font-weight:900;line-height:1.5}
 .foot{font-size:18px;color:#ffd93b;font-weight:900}
@@ -24,10 +24,10 @@ h1{font-size:26px;color:#ffd93b;border:3px solid #ffd93b;border-radius:18px;padd
 <button class="btn" id="voiceDeleteBtn" style="background:#b91c1c">🗑️ Delete</button></div>
 <button class="btn" id="voiceSendBtn" style="background:#7a5c00" disabled>📤 Voice Send</button>
 <div id="voiceStatus"></div>
-<button class="btn" id="verseDoneBtn" style="background:#2563eb" onclick="toggleDone('verse')">✅ Memory Verse Done</button>
 <div class="list" id="verseList"></div>
-<button class="btn" id="readingDoneBtn" style="background:#9333ea" onclick="toggleDone('reading')">✅ Bible Reading + Prayer Done</button>
-<div class="list" id="readingList"></div></div>
+<button class="btn" id="verseDoneBtn" style="background:#2563eb" onclick="toggleDone('verse')">✅ Memory Verse Done</button>
+<div class="list" id="readingList"></div>
+<button class="btn" id="readingDoneBtn" style="background:#9333ea" onclick="toggleDone('reading')">✅ Bible Reading + Prayer Done</button></div>
 <a class="btn" style="background:#b91c1c;max-width:600px" href="https://sujithasamuel30.github.io/ekkala-thoni-whatsapp-reply/home-prayer-schedule.html">⬅️ முந்தைய பக்கம்</a>
 <p class="foot">May God bless you!<br>EKKALA THONI MINISTRIES</p>
 <button onclick="location.href='https://wa.me/15519986764'" style="position:fixed;top:10px;right:10px;z-index:9999;background:#d40000;color:#fff;border:none;border-radius:999px;padding:10px 16px;font-size:18px;font-weight:900">✕ Close</button>
