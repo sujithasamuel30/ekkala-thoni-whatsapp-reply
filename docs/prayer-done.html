@@ -279,18 +279,18 @@ var DONE_SHORT = 'Chain Prayer';
 // confirm only ONE name box per prayer list per day. The confirmed
 // name is remembered in localStorage, keyed by TYPE and prayer day.
 // Prayer day mirrors the server's prayerDayStr (server.js): the IST
-// date after shifting back 6h30m, because daily lists reset at
-// 6:30 AM IST, not midnight.
+// date after shifting back 4h30m, because daily lists reset at
+// 4:30 AM IST, not midnight.
 var stateLoaded = false;
 function prayerDayStr() {
-  var t = new Date(Date.now() + 5.5 * 3600000 - 6.5 * 3600000);
+  var t = new Date(Date.now() + 5.5 * 3600000 - 4.5 * 3600000);
   return t.toISOString().slice(0, 10);
 }
 function mineKey() { return 'prayer-done-mine-' + TYPE + '-' + prayerDayStr(); }
 function getMine() { try { return localStorage.getItem(mineKey()) || ''; } catch (e) { return ''; } }
 function setMine(name) { try { if (name) localStorage.setItem(mineKey(), name); else localStorage.removeItem(mineKey()); } catch (e) {} }
 // Self-heal (on every render, once the list has loaded): if my
-// confirmed name is no longer in today's done list (6:30 AM reset, or
+// confirmed name is no longer in today's done list (4:30 AM reset, or
 // someone else toggled it off), forget it so this phone can tap again.
 function healMine() {
   var m = getMine();
