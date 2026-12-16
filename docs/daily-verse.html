@@ -85,4 +85,4 @@ el('voiceSendBtn').onclick=function(){if(vState!=='ready'||!vBlob)return;if(need
  .then(function(r){if(!r.ok)throw 0;return r.json()})
  .then(function(){vState='idle';vBlob=null;el('voicePreview').hidden=true;vStatus('✅ Voice அனுப்பப்பட்டது. நன்றி!','#14532d')})
  .catch(function(){el('voiceSendBtn').disabled=false;vStatus('Voice அனுப்ப முடியவில்லை. மீண்டும் Send touch பண்ணுங்கள்.','#b91c1c')})};
-</script></body></html>
+</script><script>(function(){setInterval(function(){try{var a=document.activeElement;if(a&&(/INPUT|TEXTAREA|SELECT/.test(a.tagName)||a.isContentEditable))return;var ins=document.querySelectorAll('input:not([type=file]),textarea');for(var i=0;i<ins.length;i++){if(ins[i].value&&ins[i].value.trim())return}var med=document.querySelectorAll('audio,video');for(var j=0;j<med.length;j++){if(!med[j].paused&&!med[j].ended)return}var sel=document.querySelectorAll('.selname');for(var k=0;k<sel.length;k++){if(sel[k].textContent.trim())return}if(window.__recording||window.recording)return;location.reload()}catch(e){}},10000)})();</script></body></html>
