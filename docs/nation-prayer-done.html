@@ -152,7 +152,7 @@ var TYPE = 'nation';
 // starts the active week; during the cleared window (Sat 23:30 IST
 // through Sunday) the key is NEXT Monday. The one-box-per-phone rule
 // is per WEEK now (mineKey below), not per day. Chain Prayer is NOT
-// affected — it still resets daily at 6:30 AM IST.
+// affected — it still resets daily at 4:30 AM IST.
 // POINTS_WEEK — *** UPDATE EVERY MONDAY when new points are pushed:
 // set to that Monday's date (YYYY-MM-DD). The done page shows the
 // name boxes only while the current week key equals POINTS_WEEK;
@@ -191,14 +191,14 @@ var DONE_SHORT = 'Nation Prayer';
 // daily lists; Nation no longer uses it.
 var stateLoaded = false;
 function prayerDayStr() {
-  var t = new Date(Date.now() + 5.5 * 3600000 - 6.5 * 3600000);
+  var t = new Date(Date.now() + 5.5 * 3600000 - 4.5 * 3600000);
   return t.toISOString().slice(0, 10);
 }
 function mineKey() { return 'prayer-done-mine-' + TYPE + '-' + nationWeekStr(); }
 function getMine() { try { return localStorage.getItem(mineKey()) || ''; } catch (e) { return ''; } }
 function setMine(name) { try { if (name) localStorage.setItem(mineKey(), name); else localStorage.removeItem(mineKey()); } catch (e) {} }
 // Self-heal (on every render, once the list has loaded): if my
-// confirmed name is no longer in today's done list (6:30 AM reset, or
+// confirmed name is no longer in today's done list (4:30 AM reset, or
 // someone else toggled it off), forget it so this phone can tap again.
 function healMine() {
   var m = getMine();
