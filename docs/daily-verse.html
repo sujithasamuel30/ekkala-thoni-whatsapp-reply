@@ -21,13 +21,17 @@ h1{font-size:26px;color:#ffd93b;border:3px solid #ffd93b;border-radius:18px;padd
 <div class="way"><div class="wayh"><span class="badge badge1">வழி 1</span> Group-ல் send பண்ணுங்கள்</div>
 <a class="btn sbtn" style="background:#25D366" href="https://chat.whatsapp.com/Ges7G2U0C1LBfuC0DXfsrh">💬 Ekkala Thoni 1 Group</a></div>
 <div class="way"><div class="wayh"><span class="badge badge2">வழி 2</span> இங்கேயே Voice + Done</div>
-<div id="nameBox" style="background:#dcfce7;border:3px solid #16a34a;border-radius:18px;padding:16px;margin:14px 0"><div class="t">உங்கள் பெயர்</div><input class="dname" id="myName" placeholder="உங்கள் பெயர் type பண்ணுங்கள்" autocomplete="off" value=""></div>
+<div id="nameBox" style="background:#dcfce7;border:3px solid #16a34a;border-radius:18px;padding:16px;margin:14px 0"><div class="t">உங்கள் பெயர்</div><input class="dname" id="myName" placeholder="உங்கள் பெயர் type பண்ணுங்கள்" autocomplete="off" value=""><button class="btn" id="nameNextBtn" style="background:#16a34a;display:none;margin-top:14px">அடுத்து 👉</button></div>
 <div id="way2Options" style="display:none">
-<div class="vrow"><button class="btn sbtn" id="voiceRecBtn" style="background:#16a34a">🎙️ Voice Record</button><button class="btn sbtn" id="voiceSendBtn" style="background:#7a5c00" disabled>📤 Voice Send</button><button class="btn sbtn" id="voiceDeleteBtn" style="background:#b91c1c">🗑️ Delete</button></div>
-<div id="voicePreview" hidden><audio id="voiceAudio" controls style="width:100%"></audio></div>
-<div id="voiceStatus"></div>
+<div id="stepRecord"><div class="t" id="recordInstruction" style="font-size:22px;line-height:1.6;margin:10px 0">Voice Record பட்டனை அழுத்தி மனப்பாட வசனத்தை Record செய்யவும்</div>
+<button class="btn" id="voiceRecBtn" style="background:#16a34a;font-size:24px;padding:18px">🎙️ Voice Record</button>
 <button class="btn sbtn" id="verseDoneBtn" style="background:#2563eb" onclick="toggleDone('verse')">✅ Memory Verse Done</button>
-<button class="btn sbtn" id="readingDoneBtn" style="background:#9333ea" onclick="toggleDone('reading')">✅ Bible Reading + Prayer Done</button>
+<button id="changeNameBtn" style="background:none;border:none;color:#2563eb;font-size:17px;font-weight:900;font-family:inherit;text-decoration:underline;cursor:pointer;padding:8px">பெயர் மாற்ற</button></div>
+<div id="stepSend" style="display:none"><div class="t" style="font-size:22px;line-height:1.6;margin:10px 0">கேட்டு பார்த்து Voice Send அழுத்தவும்</div>
+<div id="voicePreview" hidden><audio id="voiceAudio" controls style="width:100%"></audio></div>
+<div class="vrow"><button class="btn sbtn" id="voiceSendBtn" style="background:#7a5c00;font-size:20px" disabled>📤 Voice Send</button><button class="btn sbtn" id="voiceDeleteBtn" style="background:#b91c1c;font-size:20px">🗑️ Delete</button></div></div>
+<div id="voiceStatus"></div>
+<div id="stepReading" style="display:none"><button class="btn sbtn" id="readingDoneBtn" style="background:#9333ea" onclick="toggleDone('reading')">✅ Bible Reading + Prayer Done</button></div>
 </div></div></div>
 <div class="popwrap" id="donePop"><div class="pop" id="donePopCard"><div class="emo" id="popEmo">🎉</div><div class="pt" id="popTitle"></div><div class="ps" id="popSub"></div><button id="popOk" onclick="hidePop()">OK</button></div></div>
 <a class="btn" style="background:#b91c1c;max-width:600px" href="https://sujithasamuel30.github.io/ekkala-thoni-whatsapp-reply/home-prayer-schedule.html">⬅️ முந்தைய பக்கம்</a>
@@ -61,13 +65,18 @@ el('readingTa').innerHTML=DAILY.readingTa;el('readingEn').innerHTML=DAILY.readin
 el('prayerTa').textContent=DAILY.prayerTa;el('prayerEn').textContent=DAILY.prayerEn;
 el('myName').value='';try{localStorage.removeItem('dailyMyName')}catch(e){}
 function myName(){return el('myName').value.trim()}
-function syncWay2(){el('way2Options').style.display=myName()?'block':'none'}
+var step='name';
+function showStep(st){step=st;el('nameBox').style.display=st==='name'?'block':'none';el('way2Options').style.display=st==='name'?'none':'block';el('stepRecord').style.display=st==='record'?'block':'none';el('stepSend').style.display=st==='send'?'block':'none';el('stepReading').style.display=st==='reading'?'block':'none';if(document.activeElement&&document.activeElement.blur)document.activeElement.blur();var f=st==='record'?el('voiceRecBtn'):st==='send'?el('voiceSendBtn'):st==='reading'?el('readingDoneBtn'):null;if(f)setTimeout(function(){if(document.querySelector('.popwrap.show'))return;try{f.focus({preventScroll:true})}catch(e){f.focus()}},60)}
+function syncWay2(){el('nameNextBtn').style.display=myName()?'block':'none'}
 el('myName').addEventListener('input',function(){syncWay2();renderDone()});
-syncWay2();
+el('myName').addEventListener('keydown',function(e){if(e.key==='Enter'&&myName())el('nameNextBtn').click()});
+el('nameNextBtn').onclick=function(){if(needName())return;vStatus('');if(isMine(dailyState.verse)&&!isMine(dailyState.reading))showStep('reading');else if(isMine(dailyState.verse)&&isMine(dailyState.reading)){showStep('reading');el('readingDoneBtn').style.display='none';vStatus('✅ Memory Verse Done. ✅ Bible Reading + Prayer Done. நன்றி!','#14532d')}else showStep('record')};
+el('changeNameBtn').onclick=function(){showStep('name');setTimeout(function(){el('myName').focus()},60)};
+syncWay2();showStep('name');
 function norm(n){return String(n||'').trim().replace(/\s+/g,' ').replace(/^sis\.\s*/i,'').toLowerCase()}
 function isMine(l){var m=norm(myName());return !!m&&l.some(function(n){return norm(n)===m})}
-function renderDone(){syncWay2();el('verseList').innerHTML=dailyState.verse.length?(dailyState.verse.length+' பேர்<br>'+dailyState.verse.join('<br>')):'—';el('readingList').innerHTML=dailyState.reading.length?(dailyState.reading.length+' பேர்<br>'+dailyState.reading.join('<br>')):'—';el('verseDoneBtn').classList.toggle('on',isMine(dailyState.verse));el('readingDoneBtn').classList.toggle('on',isMine(dailyState.reading))}
-var popOnClose=null;function hideNameBox(){el('nameBox').style.display='none';if(document.activeElement&&document.activeElement.blur)document.activeElement.blur()}function showPop(title,sub,bg,emo,onClose){el('popTitle').textContent=title;el('popSub').textContent=sub;el('popEmo').textContent=emo||'';el('donePopCard').style.background=bg;popOnClose=onClose||null;el('donePop').classList.add('show');setTimeout(function(){el('popOk').focus()},50)}function hidePop(){el('donePop').classList.remove('show');if(popOnClose){var f=popOnClose;popOnClose=null;f()}}
+function renderDone(){el('verseList').innerHTML=dailyState.verse.length?(dailyState.verse.length+' பேர்<br>'+dailyState.verse.join('<br>')):'—';el('readingList').innerHTML=dailyState.reading.length?(dailyState.reading.length+' பேர்<br>'+dailyState.reading.join('<br>')):'—';el('verseDoneBtn').classList.toggle('on',isMine(dailyState.verse));el('readingDoneBtn').classList.toggle('on',isMine(dailyState.reading))}
+var popOnClose=null;function hideNameBox(){showStep('reading')}function showPop(title,sub,bg,emo,onClose){el('popTitle').textContent=title;el('popSub').textContent=sub;el('popEmo').textContent=emo||'';el('donePopCard').style.background=bg;popOnClose=onClose||null;el('donePop').classList.add('show');setTimeout(function(){el('popOk').focus()},50)}function hidePop(){el('donePop').classList.remove('show');if(popOnClose){var f=popOnClose;popOnClose=null;f()}}
 function loadDone(){fetch(API).then(function(r){return r.json()}).then(function(s){dailyState=s;renderDone()}).catch(function(){})}
 loadDone();
 function needName(){if(myName())return false;showPop('முதலில் உங்கள் பெயர் type பண்ணுங்கள்','பெயர் போட்ட பிறகு Voice / Done touch பண்ணுங்கள்','linear-gradient(160deg,#f59e0b,#db2777,#7c3aed)','',function(){el('myName').scrollIntoView({behavior:'smooth',block:'center'});setTimeout(function(){el('myName').focus()},350)});return true}
@@ -82,10 +91,10 @@ el('voiceRecBtn').onclick=function(){
  vStatus('Microphone அனுமதி கேட்கிறது…');
  navigator.mediaDevices.getUserMedia({audio:true}).then(function(stream){vChunks=[];vRec=new MediaRecorder(stream);
   vRec.ondataavailable=function(e){if(e.data&&e.data.size)vChunks.push(e.data)};
-  vRec.onstop=function(){stream.getTracks().forEach(function(t){t.stop()});vBlob=new Blob(vChunks,{type:vRec.mimeType||'audio/webm'});vState='ready';el('voiceRecBtn').textContent='🎙️ மீண்டும் Voice Record';el('voiceRecBtn').style.background='#16a34a';el('voiceAudio').src=URL.createObjectURL(vBlob);el('voicePreview').hidden=false;el('voiceSendBtn').disabled=false;vStatus('Voice முடிந்தது. கேட்டு பார்த்து Send touch பண்ணுங்கள்.','#14532d')};
-  vRec.start();vState='recording';el('voiceRecBtn').textContent='⏹️ நிறுத்து (Stop)';el('voiceRecBtn').style.background='#d40000';vStatus('🔴 Recording… வசனம் சொல்லுங்கள்','#b91c1c');
+  vRec.onstop=function(){stream.getTracks().forEach(function(t){t.stop()});vBlob=new Blob(vChunks,{type:vRec.mimeType||'audio/webm'});vState='ready';el('recordInstruction').textContent='Voice Record பட்டனை அழுத்தி மனப்பாட வசனத்தை Record செய்யவும்';el('voiceRecBtn').textContent='🎙️ மீண்டும் Voice Record';el('voiceRecBtn').style.background='#16a34a';el('voiceAudio').src=URL.createObjectURL(vBlob);el('voicePreview').hidden=false;el('voiceSendBtn').disabled=false;showStep('send');vStatus('Voice முடிந்தது. கேட்டு பார்த்து Send touch பண்ணுங்கள்.','#14532d')};
+  vRec.start();vState='recording';el('voiceRecBtn').textContent='⏹️ நிறுத்து (Stop)';el('voiceRecBtn').style.background='#d40000';el('recordInstruction').textContent='வசனம் சொல்லுங்கள். முடிந்ததும் Stop அழுத்தவும்';vStatus('🔴 Recording…','#b91c1c');
  }).catch(function(){vStatus('Microphone அனுமதி கொடுங்கள்.','#b91c1c')})};
-el('voiceDeleteBtn').onclick=function(){vBlob=null;vState='idle';el('voicePreview').hidden=true;el('voiceAudio').removeAttribute('src');el('voiceSendBtn').disabled=true;el('voiceRecBtn').textContent='🎙️ Voice Record';vStatus('Voice delete பண்ணியாச்சு. மீண்டும் record பண்ணலாம்.','#b91c1c')};
+el('voiceDeleteBtn').onclick=function(){vBlob=null;vState='idle';el('voicePreview').hidden=true;el('voiceAudio').removeAttribute('src');el('voiceSendBtn').disabled=true;el('voiceRecBtn').textContent='🎙️ Voice Record';showStep('record');vStatus('Voice delete பண்ணியாச்சு. மீண்டும் record பண்ணலாம்.','#b91c1c')};
 el('voiceSendBtn').onclick=function(){if(vState!=='ready'||!vBlob)return;if(needName())return;el('voiceSendBtn').disabled=true;vStatus('Sending…');
  fetch(VOICE_API+'?kind=memory-verse&name='+encodeURIComponent(myName()),{method:'POST',headers:{'Content-Type':vBlob.type||'audio/webm'},body:vBlob})
  .then(function(r){if(!r.ok)throw 0;return r.json()})
