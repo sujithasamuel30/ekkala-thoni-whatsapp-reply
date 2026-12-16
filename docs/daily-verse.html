@@ -12,6 +12,7 @@ h1{font-size:26px;color:#ffd93b;border:3px solid #ffd93b;border-radius:18px;padd
 </style></head><body>
 <h1 id="dailyDate"></h1>
 <div class="box" style="background:#dcfce7"><div class="t">👤 உங்கள் பெயர்</div><input class="dname" id="myName" placeholder="உங்கள் பெயர் type பண்ணுங்கள்" autocomplete="off" value=""></div>
+<div class="box" style="background:#ffffff"><div class="t">✅ Done List</div><div class="list" id="verseList"></div><hr><div class="list" id="readingList"></div></div>
 <div class="box daily" style="background:#fff7cc"><div class="t">📖 மனப்பாட வசனம்</div><div class="x" id="verseTa"></div><div class="r" id="verseRefTa"></div><hr><div class="x" id="verseEn"></div><div class="r" id="verseRefEn"></div></div>
 <div class="box daily" style="background:#e0f2fe"><div class="t">📚 2 வேத வாசிப்பு</div><div class="x" id="readingTa"></div><hr><div class="x" id="readingEn"></div></div>
 <div class="box daily" style="background:#ffe4e6"><div class="t">🙏 ஜெப குறிப்பு</div><div class="x" id="prayerTa"></div><hr><div class="x" id="prayerEn"></div></div>
@@ -22,9 +23,7 @@ h1{font-size:26px;color:#ffd93b;border:3px solid #ffd93b;border-radius:18px;padd
 <div class="vrow"><button class="btn sbtn" id="voiceRecBtn" style="background:#16a34a">🎙️ Voice Record</button><button class="btn sbtn" id="voiceSendBtn" style="background:#7a5c00" disabled>📤 Voice Send</button><button class="btn sbtn" id="voiceDeleteBtn" style="background:#b91c1c">🗑️ Delete</button></div>
 <div id="voicePreview" hidden><audio id="voiceAudio" controls style="width:100%"></audio></div>
 <div id="voiceStatus"></div>
-<div class="list" id="verseList"></div>
 <button class="btn sbtn" id="verseDoneBtn" style="background:#2563eb" onclick="toggleDone('verse')">✅ Memory Verse Done</button>
-<div class="list" id="readingList"></div>
 <button class="btn sbtn" id="readingDoneBtn" style="background:#9333ea" onclick="toggleDone('reading')">✅ Bible Reading + Prayer Done</button></div></div>
 <a class="btn" style="background:#b91c1c;max-width:600px" href="https://sujithasamuel30.github.io/ekkala-thoni-whatsapp-reply/home-prayer-schedule.html">⬅️ முந்தைய பக்கம்</a>
 <p class="foot">May God bless you!<br>EKKALA THONI MINISTRIES</p>
@@ -60,7 +59,7 @@ el('myName').addEventListener('input',renderDone);
 function myName(){return el('myName').value.trim()}
 function norm(n){return String(n||'').trim().replace(/\s+/g,' ').replace(/^sis\.\s*/i,'').toLowerCase()}
 function isMine(l){var m=norm(myName());return !!m&&l.some(function(n){return norm(n)===m})}
-function renderDone(){el('verseList').innerHTML=dailyState.verse.length?('✅ '+dailyState.verse.length+' பேர் Done<br>'+dailyState.verse.join('<br>')):'';el('readingList').innerHTML=dailyState.reading.length?('✅ '+dailyState.reading.length+' பேர் Done<br>'+dailyState.reading.join('<br>')):'';el('verseDoneBtn').classList.toggle('on',isMine(dailyState.verse));el('readingDoneBtn').classList.toggle('on',isMine(dailyState.reading))}
+function renderDone(){el('verseList').innerHTML='✅ Memory Verse Done'+(dailyState.verse.length?(' — '+dailyState.verse.length+' பேர்<br>'+dailyState.verse.join('<br>')):'');el('readingList').innerHTML='✅ Bible Reading + Prayer Done'+(dailyState.reading.length?(' — '+dailyState.reading.length+' பேர்<br>'+dailyState.reading.join('<br>')):'');el('verseDoneBtn').classList.toggle('on',isMine(dailyState.verse));el('readingDoneBtn').classList.toggle('on',isMine(dailyState.reading))}
 function loadDone(){fetch(API).then(function(r){return r.json()}).then(function(s){dailyState=s;renderDone()}).catch(function(){})}
 loadDone();
 function needName(){if(myName())return false;alert('முதலில் உங்கள் பெயர் type பண்ணுங்கள்');el('myName').focus();window.scrollTo({top:0,behavior:'smooth'});return true}
@@ -82,6 +81,6 @@ el('voiceDeleteBtn').onclick=function(){vBlob=null;vState='idle';el('voicePrevie
 el('voiceSendBtn').onclick=function(){if(vState!=='ready'||!vBlob)return;if(needName())return;el('voiceSendBtn').disabled=true;vStatus('Sending…');
  fetch(VOICE_API+'?kind=memory-verse&name='+encodeURIComponent(myName()),{method:'POST',headers:{'Content-Type':vBlob.type||'audio/webm'},body:vBlob})
  .then(function(r){if(!r.ok)throw 0;return r.json()})
- .then(function(){vState='idle';vBlob=null;el('voicePreview').hidden=true;return markVerseDone().then(function(){vStatus('✅ Memory Verse Done. நன்றி!','#14532d');alert('✅ Memory Verse Done')}).catch(function(){vStatus('Memory Verse Done button touch பண்ணுங்கள்.','#b91c1c');alert('Memory Verse Done button touch பண்ணுங்கள்')})})
+ .then(function(){vState='idle';vBlob=null;el('voicePreview').hidden=true;return markVerseDone().then(function(){vStatus('✅ Memory Verse Done. நன்றி!','#14532d');el('verseDoneBtn').style.display='none';alert('✅ Memory Verse Done')}).catch(function(){vStatus('Memory Verse Done button touch பண்ணுங்கள்.','#b91c1c');alert('Memory Verse Done button touch பண்ணுங்கள்')})})
  .catch(function(){el('voiceSendBtn').disabled=false;vStatus('Voice அனுப்ப முடியவில்லை. மீண்டும் Send touch பண்ணுங்கள்.','#b91c1c')})};
 </script><script>(function(){setInterval(function(){try{var a=document.activeElement;if(a&&(/INPUT|TEXTAREA|SELECT/.test(a.tagName)||a.isContentEditable))return;var ins=document.querySelectorAll('input:not([type=file]),textarea');for(var i=0;i<ins.length;i++){if(ins[i].value&&ins[i].value.trim())return}var med=document.querySelectorAll('audio,video');for(var j=0;j<med.length;j++){if(!med[j].paused&&!med[j].ended)return}var sel=document.querySelectorAll('.selname');for(var k=0;k<sel.length;k++){if(sel[k].textContent.trim())return}if(window.__recording||window.recording)return;location.reload()}catch(e){}},10000)})();</script></body></html>
