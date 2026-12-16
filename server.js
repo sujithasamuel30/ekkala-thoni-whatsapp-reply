@@ -389,6 +389,9 @@ function loadPrayerDone() {
     if (today >= '2026-12-15' && (!week['2026-12-15'] || !week['2026-12-15'].length)) {
       week['2026-12-15'] = cleanList(['Sis. சுஜிதா', 'Sis. கிருபா முனுசாமி', 'Sis. ஸ்ரீலதா', 'Sis. ஜேனட் செல்வின்', 'Sis. ஹில்சியா', 'Sis. அணி', 'Sis. கிருபாவதி', 'Sis. அனிதா D', 'Sis. சாந்தி சுரேஷ்', 'Sis. ஜாய்தாசன்', 'Sis. ரோஸ்மேரி பிரான்சிஸ்']);
     }
+    if (today >= '2026-12-16' && (!week['2026-12-16'] || !week['2026-12-16'].length)) {
+      week['2026-12-16'] = cleanList(['Sis. ஸ்டெல்லா எஸ்தர்', 'Sis. ஜாய்தாசன்', 'Sis. சகுந்தலா', 'Sis. சுபா', 'Sis. வசந்தா', 'Sis. அனிதா D', 'Sis. ரோஸ்மேரி பிரான்சிஸ்', 'Sis. ஸ்ரீலதா', 'Sis. ஜேனட் செல்வின்', 'Sis. ஹில்சியா', 'Sis. சுஜிதா', 'Sis. அணி', 'Sis. செல்வகுமாரி']);
+    }
   }
   // Chain Prayer: DAILY (unchanged) — clears at 4:30 AM IST.
   // New shape: {date, prayer: [], nation: [], names: []}. Old shape
