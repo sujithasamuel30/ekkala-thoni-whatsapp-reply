@@ -92,7 +92,17 @@ body { font-family: 'Noto Serif Tamil', serif; margin: 0; background: #fdf8ec; c
 .assigndialog.show { display: flex; }
 .assigndialog .card { background: #fff; border-radius: 16px; padding: 26px 22px; max-width: 480px; width: 100%; text-align: center; box-shadow: 0 4px 24px rgba(0,0,0,0.18); }
 .assigndialog h2 { font-size: 22px; font-weight: 900; color: #7a5c00; margin: 0 0 14px; line-height: 1.5; }
-.assigndialog .aline { font-size: 19px; font-weight: 700; line-height: 1.7; margin: 4px 0; }
+/* Focused family/kids title bars (Sujitha, 2026-12-16): like the
+   daily-verse title bars — full-width coloured bar, name big below. */
+.assigndialog .assignsec { border-radius: 14px; overflow: hidden; margin: 0 0 14px; border: 2px solid #e5e7eb; }
+.assigndialog .assignbar { font-size: 23px; font-weight: 900; color: #fff; padding: 12px 10px; line-height: 1.4; }
+.assigndialog .assignbar-family { background: #1d4ed8; }
+.assigndialog .assignbar-girl { background: #db2777; }
+.assigndialog .assignbar-boy { background: #059669; }
+.assigndialog .assignname { font-size: 24px; font-weight: 900; line-height: 1.5; padding: 14px 10px; color: #111827; }
+.assigndialog .assignname-family { background: #dbeafe; }
+.assigndialog .assignname-girl { background: #fce7f3; }
+.assigndialog .assignname-boy { background: #d1fae5; }
 .assigndialog .ppbox { background: #fff8e1; border: 2px solid #d4af37; border-radius: 12px; padding: 14px; margin-top: 14px; text-align: left; }
 .assigndialog .pphead { font-size: 18px; font-weight: 900; color: #7a5c00; margin: 0 0 6px; text-align: center; }
 .assigndialog .pptext { font-size: 17px; font-weight: 700; line-height: 1.6; color: #333; white-space: pre-line; }
@@ -203,8 +213,8 @@ footer { text-align: center; color: #888; font-size: 14px; margin-top: 20px; fon
 
 <div class="assigndialog" id="assignDialog"><div class="card">
 <h2>உங்களுக்கு கொடுக்கப்பட்ட ஜெப விவரங்கள்</h2>
-<div class="aline" id="assignFamily"></div>
-<div class="aline" id="assignKid"></div>
+<div class="assignsec"><div class="assignbar assignbar-family">குடும்பம்</div><div class="assignname assignname-family" id="assignFamily"></div></div>
+<div class="assignsec"><div class="assignbar" id="assignKidBar"></div><div class="assignname" id="assignKid"></div></div>
 <div class="ppbox" id="assignPpBox"><div class="pphead">முக்கிய ஜெப குறிப்பு</div><div class="pptext" id="assignPoint"></div></div>
 <div class="assignbtns"><button id="assignDoneBtn" type="button">Chain Prayer Done</button><button id="assignOkBtn" type="button">OK</button></div>
 </div></div>
@@ -305,8 +315,13 @@ function showAssignment(name) {
   var a = day && day[normN(name)];
   if (!a) return false;
   assignName = name;
-  document.getElementById('assignFamily').innerHTML = '<span style="color:#1d4ed8">குடும்பம்:</span> Sis. ' + a.f;
-  document.getElementById('assignKid').innerHTML = '<span style="color:' + (a.g==='சிறுமி' ? '#db2777' : '#059669') + '">' + a.g + ':</span> ' + a.k;
+  document.getElementById('assignFamily').textContent = 'Sis. ' + a.f;
+  var kidBar = document.getElementById('assignKidBar');
+  kidBar.textContent = a.g;
+  kidBar.className = 'assignbar ' + (a.g==='சிறுமி' ? 'assignbar-girl' : 'assignbar-boy');
+  var kidName = document.getElementById('assignKid');
+  kidName.textContent = a.k;
+  kidName.className = 'assignname ' + (a.g==='சிறுமி' ? 'assignname-girl' : 'assignname-boy');
   var pt = PRAYER_POINTS[indiaDateStr()];
   var ppbox = document.getElementById('assignPpBox');
   if (pt) {
