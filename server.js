@@ -84,7 +84,7 @@ const REPLIES_FILE = path.join(__dirname, 'pending-replies.json');
 // ---- Prayer Done shared lists (Jeba Veerargal, Sujitha 2026-12-04) ----
 // Two shared lists per India day, stored in prayer-done.json:
 //  - "prayer": Chain Prayer (every day) — "Chain Prayer done by [name]".
-//    DAILY: clears every day at 6:30 AM IST (prayerDayStr).
+//    DAILY: clears every day at 4:30 AM IST (prayerDayStr).
 //  - "nation": Nation Prayer Done (Mondays only, for the Monday Nation
 //    Prayer 7:30-10:00 PM) — "Nation Prayer done by [name]".
 //    WEEKLY (Sujitha, 2026-12-07): accumulates Monday -> Saturday
@@ -103,16 +103,21 @@ const REPLIES_FILE = path.join(__dirname, 'pending-replies.json');
 //    "nationNames" is Nation Prayer only — a name added on one page
 //    never shows on the other. They NEVER clear — a typed name stays a
 //    tappable option on its page, every day, while only the daily done
-//    lists clear at 6:30 AM IST. English-typed names of known members
+//    lists clear at 4:30 AM IST. English-typed names of known members
 //    resolve to the Tamil name (NAME_ALIASES) and never go custom.
 //  - "week": this week's Chain Prayer lists, {prayer-day date: [names]}
 //    (Sujitha, 2026-12-05). Powers the Mon–Fri "perfect" list on
 //    prayer-done.html: only members who tapped every day Monday..today.
 //    Pruned to the current week on load; Saturday/Sunday never count.
+//  - "history": {prayer-day date: [names]} — every past day's Chain
+//    Prayer list, kept 31 days (Sujitha, 2026-12-16). At the 4:30 AM
+//    IST reset the old day's list is saved here BEFORE the new day
+//    starts empty, so yesterday's prayed list is never lost. The API
+//    exposes the most recent past day as previousDate/previousPrayer.
 // The GitHub Pages prayer-done.html page reads them (GET /api/prayer-done)
 // and toggles names (POST {name, type}) so every member's phone sees the
 // same lists. Chain Prayer is stored keyed by prayer-day date
-// (YYYY-MM-DD, day starts 6:30 AM India time); when the stored date is
+// (YYYY-MM-DD, day starts 4:30 AM India time); when the stored date is
 // not today's prayer day, the Chain list resets to empty (but "names"
 // is kept). Nation Prayer is stored keyed by nationWeekStr (the Monday
 // starting the week); it resets only when the week key changes — after
@@ -226,11 +231,11 @@ function indiaDateStr(d) {
   const ist = new Date((d || new Date()).getTime() + 5.5 * 3600000);
   return ist.toISOString().slice(0, 10);
 }
-// Prayer day starts at 6:30 AM India time (Sujitha, 2026-12-04): the
-// done lists clear every day at 6:30 AM IST, not at midnight. So the
-// "day" for the lists is the IST date after shifting back 6h30m.
+// Prayer day starts at 4:30 AM India time (Sujitha, 2026-12-16; was 6:30 AM): the
+// done lists clear every day at 4:30 AM IST, not at midnight. So the
+// "day" for the lists is the IST date after shifting back 4h30m.
 function prayerDayStr(d) {
-  const t = new Date((d || new Date()).getTime() + 5.5 * 3600000 - 6.5 * 3600000);
+  const t = new Date((d || new Date()).getTime() + 5.5 * 3600000 - 4.5 * 3600000);
   return t.toISOString().slice(0, 10);
 }
 
@@ -239,7 +244,7 @@ function prayerDayStr(d) {
 // Chain Prayer Done on EVERY day from Monday through today (India
 // prayer day). Strict: miss even one day and the name does not appear.
 // Saturday/Sunday are NOT part of it and do not change the list; the
-// week resets on Monday. The daily lists still clear at 6:30 AM IST
+// week resets on Monday. The daily lists still clear at 4:30 AM IST
 // exactly as before — the weekly record below only remembers each
 // day's Chain Prayer list so the intersection can be computed.
 function weekdayOf(dateStr) { // 0=Sun .. 6=Sat, for a YYYY-MM-DD date
@@ -282,7 +287,7 @@ function computePerfect(week, today) {
 // the new points are put in). The week key is the Monday (IST date)
 // that starts the active week; during the cleared window (Sat 23:30
 // IST through Sunday) the key is NEXT Monday, so the list is empty.
-// Chain Prayer is NOT affected — it still resets daily at 6:30 AM IST.
+// Chain Prayer is NOT affected — it still resets daily at 4:30 AM IST.
 function nationWeekStr(d) {
   const now = d || new Date();
   const ist = new Date(now.getTime() + 5.5 * 3600000);
@@ -327,6 +332,9 @@ function computeNationMonthly(nationMonth, todayIst) {
 // the response stays small.
 function publicState(state) {
   const perfect = computePerfect(state.week || {}, state.date);
+  const histDates = Object.keys(state.history || {}).filter((d) => d < state.date).sort();
+  const prevDate = histDates.length ? histDates[histDates.length - 1] : null;
+  const previous = { date: prevDate, prayer: prevDate ? (state.history[prevDate] || []) : [] };
   return {
     date: state.date,
     nationWeek: state.nationWeek,
@@ -339,6 +347,8 @@ function publicState(state) {
     perfectDays: perfect.days,
     perfectFrom: perfect.from,
     perfectThrough: perfect.through,
+    previousDate: previous.date,
+    previousPrayer: previous.prayer,
   };
 }
 function loadPrayerDone() {
@@ -380,7 +390,7 @@ function loadPrayerDone() {
       week['2026-12-15'] = cleanList(['Sis. சுஜிதா', 'Sis. கிருபா முனுசாமி', 'Sis. ஸ்ரீலதா', 'Sis. ஜேனட் செல்வின்', 'Sis. ஹில்சியா', 'Sis. அணி', 'Sis. கிருபாவதி', 'Sis. அனிதா D', 'Sis. சாந்தி சுரேஷ்', 'Sis. ஜாய்தாசன்', 'Sis. ரோஸ்மேரி பிரான்சிஸ்']);
     }
   }
-  // Chain Prayer: DAILY (unchanged) — clears at 6:30 AM IST.
+  // Chain Prayer: DAILY (unchanged) — clears at 4:30 AM IST.
   // New shape: {date, prayer: [], nation: [], names: []}. Old shape
   // {date, done: []} (single list) migrates into the Chain Prayer list.
   let prayer = [];
@@ -404,7 +414,25 @@ function loadPrayerDone() {
     ? stored.nationMonth
     : { month: istMonth, weeks: {} };
   if (nw <= indiaDateStr()) nationMonth.weeks[nw] = cleanList(nation);
-  const state = { date: today, nationWeek: nw, prayer: cleanList(prayer), nation: cleanList(nation), names, nationNames, week, nationMonth };
+  // Saved old lists (Sujitha, 2026-12-16): keep every past prayer
+  // day's Chain list for 31 days. Sources, oldest first: stored
+  // history, this week's record, and — at the 4:30 AM rollover — the
+  // stored list from the day that just ended, saved here before the
+  // new day starts empty below.
+  const history = {};
+  const histFloor = addDays(today, -31);
+  const rawHist = stored && stored.history && typeof stored.history === 'object' ? stored.history : {};
+  for (const d of Object.keys(rawHist)) {
+    if (d >= histFloor && d < today) history[d] = cleanList(rawHist[d]);
+  }
+  for (const d of Object.keys(week)) {
+    if (d < today && week[d].length) history[d] = week[d].slice();
+  }
+  if (stored && stored.date && stored.date !== today && stored.date >= histFloor && stored.date < today) {
+    const oldList = cleanList(Array.isArray(stored.prayer) ? stored.prayer : Array.isArray(stored.done) ? stored.done : []);
+    if (oldList.length) history[stored.date] = oldList;
+  }
+  const state = { date: today, nationWeek: nw, prayer: cleanList(prayer), nation: cleanList(nation), names, nationNames, week, nationMonth, history };
   state.week[today] = state.prayer.slice(); // keep today in sync
   return state;
 }
@@ -1277,7 +1305,7 @@ const server = http.createServer((req, res) => {
         let canonName = null;
         if (payload.clear === true) {
           if (payload.type === 'prayer' || payload.type === 'nation') state[type] = [];
-          else state = { date: prayerDayStr(), nationWeek: nationWeekStr(), prayer: [], nation: [], names: state.names || [], nationNames: state.nationNames || [], week: state.week || {}, nationMonth: state.nationMonth };
+          else state = { date: prayerDayStr(), nationWeek: nationWeekStr(), prayer: [], nation: [], names: state.names || [], nationNames: state.nationNames || [], week: state.week || {}, nationMonth: state.nationMonth, history: state.history || {} };
         } else if (typeof payload.name === 'string') {
           const raw = cleanName(payload.name);
           if (!raw || raw.length > MAX_NAME_LEN) {
@@ -1437,6 +1465,11 @@ const server = http.createServer((req, res) => {
     if (st.week && typeof st.week === 'object') {
       Object.keys(st.week).forEach(function (d) {
         if (Array.isArray(st.week[d])) st.week[d] = st.week[d].filter(function (n) { return normName(n) !== k; });
+      });
+    }
+    if (st.history && typeof st.history === 'object') {
+      Object.keys(st.history).forEach(function (d) {
+        if (Array.isArray(st.history[d])) st.history[d] = st.history[d].filter(function (n) { return normName(n) !== k; });
       });
     }
     st.week = st.week || {};
