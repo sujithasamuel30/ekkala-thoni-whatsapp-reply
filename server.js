@@ -368,6 +368,18 @@ function loadPrayerDone() {
   for (const d of Object.keys(rawWeek)) {
     if (d >= monday && d <= today) week[d] = cleanList(rawWeek[d]);
   }
+  // One-week repair (Sujitha, 2026-12-15): server restarts wiped the
+  // Mon 14 + Tue 15 Dec 2026 Chain records, so the gift/perfect box
+  // showed empty. Seed those two saved days when missing (this week
+  // only; the monday check makes it inert from next week).
+  if (monday === '2026-12-14') {
+    if (!week['2026-12-14'] || !week['2026-12-14'].length) {
+      week['2026-12-14'] = cleanList(['Sis. அணி', 'Sis. வசந்தா', 'Sis. ஜாய்தாசன்', 'Sis. ஜூலி நெல்சன்', 'Sis. சுஜிதா', 'Sis. ஜேனட் செல்வின்', 'Sis. ஸ்டெல்லா எஸ்தர்', 'Sis. ஸ்ரீலதா', 'Sis. கிருபா முனுசாமி', 'Sis. ரோஸ்மேரி பிரான்சிஸ்', 'Sis. ஹில்சியா']);
+    }
+    if (today >= '2026-12-15' && (!week['2026-12-15'] || !week['2026-12-15'].length)) {
+      week['2026-12-15'] = cleanList(['Sis. சுஜிதா', 'Sis. கிருபா முனுசாமி', 'Sis. ஸ்ரீலதா', 'Sis. ஜேனட் செல்வின்', 'Sis. ஹில்சியா', 'Sis. அணி', 'Sis. கிருபாவதி', 'Sis. அனிதா D', 'Sis. சாந்தி சுரேஷ்', 'Sis. ஜாய்தாசன்', 'Sis. ரோஸ்மேரி பிரான்சிஸ்']);
+    }
+  }
   // Chain Prayer: DAILY (unchanged) — clears at 6:30 AM IST.
   // New shape: {date, prayer: [], nation: [], names: []}. Old shape
   // {date, done: []} (single list) migrates into the Chain Prayer list.
