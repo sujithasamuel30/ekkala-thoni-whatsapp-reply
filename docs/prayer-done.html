@@ -95,16 +95,16 @@ body { font-family: 'Noto Serif Tamil', serif; margin: 0; background: #fdf8ec; c
 /* Focused family/kids title bars (Sujitha, 2026-12-16): like the
    daily-verse title bars — full-width coloured bar, name big below. */
 .assigndialog .assignsec { border-radius: 14px; overflow: hidden; margin: 0 0 14px; border: 2px solid #e5e7eb; }
-.assigndialog .assignbar { font-size: 23px; font-weight: 900; color: #fff; padding: 12px 10px; line-height: 1.4; }
+.assigndialog .assignbar { font-size: 25px; font-weight: 900; color: #fff; padding: 12px 10px; line-height: 1.4; }
 .assigndialog .assignbar-family { background: #1d4ed8; }
 .assigndialog .assignbar-girl { background: #db2777; }
 .assigndialog .assignbar-boy { background: #059669; }
-.assigndialog .assignname { font-size: 24px; font-weight: 900; line-height: 1.5; padding: 14px 10px; color: #111827; }
+.assigndialog .assignname { font-size: 26px; font-weight: 900; line-height: 1.5; padding: 14px 10px; color: #111827; }
 .assigndialog .assignname-family { background: #dbeafe; }
 .assigndialog .assignname-girl { background: #fce7f3; }
 .assigndialog .assignname-boy { background: #d1fae5; }
-.assigndialog .pointlist { margin: 0; padding: 12px 14px 4px 36px; text-align: left; font-size: 18px; font-weight: 700; line-height: 1.6; color: #111827; }
-.assigndialog .pointlist li { margin: 0 0 10px; }
+.assigndialog .pointlist { margin: 0; padding: 14px 14px 6px 38px; text-align: left; font-size: 22px; font-weight: 800; line-height: 1.65; color: #111827; }
+.assigndialog .pointlist li { margin: 0 0 14px; }
 .assigndialog .pointlist-family { background: #eff6ff; }
 .assigndialog .pointlist-girl { background: #fdf2f8; }
 .assigndialog .pointlist-boy { background: #ecfdf5; }
@@ -218,7 +218,7 @@ footer { text-align: center; color: #888; font-size: 14px; margin-top: 20px; fon
 
 <div class="assigndialog" id="assignDialog"><div class="card">
 <h2>உங்களுக்கு கொடுக்கப்பட்ட ஜெப விவரங்கள்</h2>
-<div class="assignsec"><div class="assignbar assignbar-family">குடும்பம்</div><div class="assignname assignname-family" id="assignFamily"></div><ol class="pointlist pointlist-family" id="assignFamilyPoints" hidden>
+<div class="assignsec"><div class="assignbar assignbar-family">இந்த குடும்பம்</div><div class="assignname assignname-family" id="assignFamily"></div><ol class="pointlist pointlist-family" id="assignFamilyPoints" hidden>
 <li>மனப்பாட வசனம், வேத வாசிப்பு, ஜெபம் செய்து குரூப்பில் போடவும், மற்றும் ஊழியங்களில் இணைந்து செயல்படவும் ஜெபிப்போம்.</li>
 <li>கையிட்டு செய்கிற தொழில்களை கர்த்தர் ஆசீர்வதிக்க ஜெபிப்போம்.</li>
 <li>இந்த குடும்பத்தை கர்த்தர் வழிநடத்தி ஆசீர்வதிக்க ஜெபிப்போம்.</li>
@@ -335,7 +335,7 @@ function showAssignment(name) {
   assignName = name;
   document.getElementById('assignFamily').textContent = 'Sis. ' + a.f;
   var kidBar = document.getElementById('assignKidBar');
-  kidBar.textContent = a.g;
+  kidBar.textContent = 'இந்த ' + a.g;
   kidBar.className = 'assignbar ' + (a.g==='சிறுமி' ? 'assignbar-girl' : 'assignbar-boy');
   var kidName = document.getElementById('assignKid');
   kidName.textContent = a.k;
