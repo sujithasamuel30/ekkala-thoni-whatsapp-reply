@@ -2,7 +2,7 @@
 *{box-sizing:border-box}body{margin:0;font-family:'Noto Serif Tamil',serif;background:linear-gradient(180deg,#1a0533,#5b1049,#a83232);color:#222;text-align:center;padding:12px}
 h1{font-size:26px;color:#ffd93b;border:3px solid #ffd93b;border-radius:18px;padding:10px;background:rgba(0,0,0,.35);margin:6px auto;max-width:600px;line-height:1.4}
 .box{background:#fff;border:3px solid #ffd93b;border-radius:18px;padding:12px;margin:10px auto;max-width:600px;font-weight:900;line-height:1.5}
-.t{font-size:21px;margin-bottom:4px}.x{font-size:19px}.r{font-size:19px;color:#b91c1c}hr{border:1px solid #ddd;margin:6px}
+.t{font-size:21px;margin-bottom:4px}.x{font-size:19px}.r{font-size:19px;color:#b91c1c}.daily .t{font-size:23px}.daily .x{font-size:21px}.daily .r{font-size:21px}hr{border:1px solid #ddd;margin:6px}
 .dname{width:100%;font-size:21px;font-weight:900;padding:12px;border:3px solid #16a34a;border-radius:14px;text-align:center;font-family:inherit}
 .btn{display:block;width:100%;color:#fff;font-size:21px;font-weight:900;padding:14px;border:none;border-radius:16px;margin:8px auto;cursor:pointer;font-family:inherit;text-decoration:none;line-height:1.4}
 .btn.on{outline:4px solid #ffd93b;filter:brightness(.75)}
@@ -11,10 +11,10 @@ h1{font-size:26px;color:#ffd93b;border:3px solid #ffd93b;border-radius:18px;padd
 .foot{font-size:18px;color:#ffd93b;font-weight:900}
 </style></head><body>
 <h1 id="dailyDate"></h1>
-<div class="box" style="background:#dcfce7"><div class="t">👤 உங்கள் பெயர்</div><input class="dname" id="myName" placeholder="உங்கள் பெயர் type பண்ணுங்கள்" autocomplete="name"></div>
-<div class="box" style="background:#fff7cc"><div class="t">📖 மனப்பாட வசனம்</div><div class="x" id="verseTa"></div><div class="r" id="verseRefTa"></div><hr><div class="x" id="verseEn"></div><div class="r" id="verseRefEn"></div></div>
-<div class="box" style="background:#e0f2fe"><div class="t">📚 2 வேத வாசிப்பு</div><div class="x" id="readingTa"></div><hr><div class="x" id="readingEn"></div></div>
-<div class="box" style="background:#ffe4e6"><div class="t">🙏 ஜெப குறிப்பு</div><div class="x" id="prayerTa"></div><hr><div class="x" id="prayerEn"></div></div>
+<div class="box" style="background:#dcfce7"><div class="t">👤 உங்கள் பெயர்</div><input class="dname" id="myName" placeholder="உங்கள் பெயர் type பண்ணுங்கள்" autocomplete="off" value=""></div>
+<div class="box daily" style="background:#fff7cc"><div class="t">📖 மனப்பாட வசனம்</div><div class="x" id="verseTa"></div><div class="r" id="verseRefTa"></div><hr><div class="x" id="verseEn"></div><div class="r" id="verseRefEn"></div></div>
+<div class="box daily" style="background:#e0f2fe"><div class="t">📚 2 வேத வாசிப்பு</div><div class="x" id="readingTa"></div><hr><div class="x" id="readingEn"></div></div>
+<div class="box daily" style="background:#ffe4e6"><div class="t">🙏 ஜெப குறிப்பு</div><div class="x" id="prayerTa"></div><hr><div class="x" id="prayerEn"></div></div>
 <div class="box"><div class="t">வசனம் send பண்ண 2 வழி</div>
 <div class="x">1️⃣ Group-இல் send பண்ண</div>
 <a class="btn" style="background:#25D366" href="https://chat.whatsapp.com/Ges7G2U0C1LBfuC0DXfsrh">💬 Ekkala Thoni 1 Group</a>
@@ -57,8 +57,8 @@ el('verseTa').textContent=DAILY.verseTa;el('verseRefTa').textContent=DAILY.verse
 el('verseEn').textContent=DAILY.verseEn;el('verseRefEn').textContent=DAILY.verseRefEn;
 el('readingTa').innerHTML=DAILY.readingTa;el('readingEn').innerHTML=DAILY.readingEn;
 el('prayerTa').textContent=DAILY.prayerTa;el('prayerEn').textContent=DAILY.prayerEn;
-try{el('myName').value=localStorage.getItem('dailyMyName')||''}catch(e){}
-el('myName').addEventListener('input',function(){try{localStorage.setItem('dailyMyName',el('myName').value.trim())}catch(e){}renderDone()});
+el('myName').value='';try{localStorage.removeItem('dailyMyName')}catch(e){}
+el('myName').addEventListener('input',renderDone);
 function myName(){return el('myName').value.trim()}
 function norm(n){return String(n||'').trim().replace(/\s+/g,' ').replace(/^sis\.\s*/i,'').toLowerCase()}
 function isMine(l){var m=norm(myName());return !!m&&l.some(function(n){return norm(n)===m})}
@@ -66,7 +66,7 @@ function renderDone(){el('verseList').innerHTML=dailyState.verse.length?('✅ '+
 function loadDone(){fetch(API).then(function(r){return r.json()}).then(function(s){dailyState=s;renderDone()}).catch(function(){})}
 loadDone();
 function needName(){if(myName())return false;alert('முதலில் உங்கள் பெயர் type பண்ணுங்கள்');el('myName').focus();window.scrollTo({top:0,behavior:'smooth'});return true}
-function toggleDone(type){if(needName())return;fetch(API,{method:'POST',headers:{'Content-Type':'application/json'},body:JSON.stringify({name:myName(),type:type})}).then(function(r){return r.json()}).then(function(s){dailyState=s;if(s.name){el('myName').value=s.name;try{localStorage.setItem('dailyMyName',s.name)}catch(e){}}renderDone()}).catch(function(){alert('Done போட முடியவில்லை. மீண்டும் touch பண்ணுங்கள்')})}
+function toggleDone(type){if(needName())return;fetch(API,{method:'POST',headers:{'Content-Type':'application/json'},body:JSON.stringify({name:myName(),type:type})}).then(function(r){return r.json()}).then(function(s){dailyState=s;if(s.name){el('myName').value=s.name}renderDone()}).catch(function(){alert('Done போட முடியவில்லை. மீண்டும் touch பண்ணுங்கள்')})}
 var vRec=null,vChunks=[],vBlob=null,vState='idle';
 function vStatus(t,c){el('voiceStatus').textContent=t;el('voiceStatus').style.color=c||'#222'}
 el('voiceRecBtn').onclick=function(){
