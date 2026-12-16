@@ -91,28 +91,28 @@ body { font-family: 'Noto Serif Tamil', serif; margin: 0; background: #fdf8ec; c
 /* Assignment dialog (merged page, Sujitha 2026-12-05): tapping your name
    shows today's assignment (family + kid) and the prayer point. Same
    clean card style as the Join dialog. */
-.assigndialog { position: fixed; inset: 0; background: rgba(0,0,0,0.35); display: none; align-items: center; justify-content: center; padding: 20px; z-index: 60; }
+.assigndialog { position: fixed; inset: 0; background: rgba(0,0,0,0.35); display: none; align-items: center; justify-content: center; padding: 12px; z-index: 60; }
 .assigndialog.show { display: flex; }
-.assigndialog .card { background: #fff; border-radius: 16px; padding: 26px 22px; max-width: 480px; width: 100%; max-height: 92vh; overflow-y: auto; text-align: center; box-shadow: 0 4px 24px rgba(0,0,0,0.18); }
+.assigndialog .card { background: #fff; border-radius: 16px; padding: 20px 12px; max-width: min(480px, calc(100vw - 24px)); width: 100%; max-height: 92vh; overflow-y: auto; overflow-x: hidden; text-align: center; box-shadow: 0 4px 24px rgba(0,0,0,0.18); }
 .assigndialog h2 { font-size: 22px; font-weight: 900; color: #7a5c00; margin: 0 0 14px; line-height: 1.5; }
 /* Focused family/kids title bars (Sujitha, 2026-12-16): like the
    daily-verse title bars — full-width coloured bar, name big below. */
 /* Title + name box extra focused (Sujitha, 2026-12-16): thick
    coloured border, glow around the whole box, bigger title/name. */
-.assigndialog .assignsec { border-radius: 18px; overflow: hidden; margin: 4px 2px 20px; border: 6px solid #1d4ed8; box-shadow: 0 0 0 4px #bfdbfe, 0 0 28px rgba(29,78,216,0.65), 0 8px 22px rgba(0,0,0,0.22); }
+.assigndialog .assignsec { border-radius: 18px; overflow: hidden; margin: 4px 0 20px; max-width: 100%; border: 6px solid #1d4ed8; box-shadow: 0 0 0 4px #bfdbfe, 0 0 28px rgba(29,78,216,0.65), 0 8px 22px rgba(0,0,0,0.22); }
 .assigndialog .assignsec-family { border-color: #1d4ed8; box-shadow: 0 0 0 4px #bfdbfe, 0 0 28px rgba(29,78,216,0.65), 0 8px 22px rgba(0,0,0,0.22); }
 .assigndialog .assignsec-girl { border-color: #db2777; box-shadow: 0 0 0 4px #fbcfe8, 0 0 28px rgba(219,39,119,0.65), 0 8px 22px rgba(0,0,0,0.22); }
 .assigndialog .assignsec-boy { border-color: #059669; box-shadow: 0 0 0 4px #a7f3d0, 0 0 28px rgba(5,150,105,0.65), 0 8px 22px rgba(0,0,0,0.22); }
-.assigndialog .assignbar { font-size: 26px; font-weight: 900; color: #fff; padding: 12px 10px; line-height: 1.35; border-bottom: 5px solid #facc15; text-shadow: 0 2px 6px rgba(0,0,0,0.45); }
+.assigndialog .assignbar { font-size: 26px; font-weight: 900; color: #fff; padding: 12px 14px; line-height: 1.35; overflow-wrap: anywhere; word-break: break-word; border-bottom: 5px solid #facc15; text-shadow: 0 2px 6px rgba(0,0,0,0.45); }
 .assigndialog .assignbar-family { background: #1d4ed8; }
 .assigndialog .assignbar-girl { background: #db2777; }
 .assigndialog .assignbar-boy { background: #059669; }
-.assigndialog .assignname { font-size: 28px; font-weight: 900; line-height: 1.4; padding: 14px 10px; color: #111827; border-bottom: 5px solid #facc15; text-shadow: 0 1px 0 #fff; }
+.assigndialog .assignname { font-size: 28px; font-weight: 900; line-height: 1.4; padding: 14px 14px; overflow-wrap: anywhere; word-break: break-word; color: #111827; border-bottom: 5px solid #facc15; text-shadow: 0 1px 0 #fff; }
 .assigndialog .assignname-family { background: #dbeafe; }
 .assigndialog .assignname-girl { background: #fce7f3; }
 .assigndialog .assignname-boy { background: #d1fae5; }
-.assigndialog .pointlist { margin: 0; padding: 14px 14px 6px 38px; text-align: left; font-size: 22px; font-weight: 800; line-height: 1.65; color: #111827; }
-.assigndialog .pointlist li { margin: 0 0 14px; }
+.assigndialog .pointlist { margin: 0; padding: 14px 18px 6px 36px; text-align: left; font-size: 20px; font-weight: 800; line-height: 1.65; color: #111827; max-width: 100%; overflow-wrap: anywhere; word-break: break-word; }
+.assigndialog .pointlist li { margin: 0 0 14px; max-width: 100%; overflow-wrap: anywhere; word-break: break-word; }
 .assigndialog .pointlist-family { background: #eff6ff; }
 .assigndialog .pointlist-girl { background: #fdf2f8; }
 .assigndialog .pointlist-boy { background: #ecfdf5; }
