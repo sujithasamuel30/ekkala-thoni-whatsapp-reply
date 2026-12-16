@@ -413,6 +413,52 @@ function savePrayerDone(state) {
   catch (e) { log({ event: 'prayer_done_save_error', error: String(e).slice(0, 200) }); }
 }
 
+// ---- Daily practice Done (home page, Sujitha 2026-12-16) ----
+// Separate from Chain/Nation so those lists stay clean. Two lists per
+// prayer day: "verse" (Memory Verse Done) and "reading" (Bible
+// Reading + Prayer Done). Week record kept Mon..today for gift check.
+const DAILY_DONE_FILE = path.join(__dirname, 'daily-done.json');
+function loadDailyDone() {
+  const today = prayerDayStr();
+  let stored = null;
+  try { stored = JSON.parse(fs.readFileSync(DAILY_DONE_FILE, 'utf8')); } catch {}
+  const names = validCustomNames(stored && stored.names);
+  const clean = (a) => {
+    if (!Array.isArray(a)) return [];
+    const out = [];
+    for (const n of a) { const c = canonicalName(n, names) || withSis(n); if (c && out.indexOf(c) < 0) out.push(c); }
+    return out;
+  };
+  const monday = mondayOfWeek(today);
+  const week = {};
+  const rawWeek = stored && stored.week && typeof stored.week === 'object' ? stored.week : {};
+  for (const d of Object.keys(rawWeek)) {
+    if (d >= monday && d <= today) week[d] = { verse: clean(rawWeek[d] && rawWeek[d].verse), reading: clean(rawWeek[d] && rawWeek[d].reading) };
+  }
+  const verse = stored && stored.date === today ? clean(stored.verse) : [];
+  const reading = stored && stored.date === today ? clean(stored.reading) : [];
+  week[today] = { verse: verse.slice(), reading: reading.slice() };
+  return { date: today, verse, reading, names, week };
+}
+function saveDailyDone(state) {
+  try { fs.writeFileSync(DAILY_DONE_FILE, JSON.stringify(state, null, 2)); }
+  catch (e) { log({ event: 'daily_done_save_error', error: String(e).slice(0, 200) }); }
+}
+function publicDailyDone(state) {
+  const monday = mondayOfWeek(state.date);
+  const friday = addDays(monday, 4);
+  const through = state.date <= friday ? state.date : friday;
+  let both = null;
+  for (let d = monday; d <= through; d = addDays(d, 1)) {
+    const day = state.week[d] || { verse: [], reading: [] };
+    const set = new Set(day.verse.concat(day.reading).map(normName));
+    const dayBoth = day.verse.filter((n) => day.reading.some((m) => normName(m) === normName(n)));
+    if (both === null) both = dayBoth.slice();
+    else { const s2 = new Set(dayBoth.map(normName)); both = both.filter((n) => s2.has(normName(n))); }
+  }
+  return { date: state.date, verse: state.verse, reading: state.reading, names: state.names || [], perfectBoth: both || [], perfectFrom: monday, perfectThrough: through };
+}
+
 // ---- Voice prayer points (Sujitha, 2026-12-05) ----
 // Members send a NEW prayer point as a voice message from the Chain
 // Prayer Done page (heading "புதிய ஜெப குறிப்புகளை தெரிவிக்க").
@@ -1402,6 +1448,55 @@ const server = http.createServer((req, res) => {
     return;
   }
 
+  // Daily practice Done (home page): GET lists, POST {name,type}
+  // type "verse" | "reading" toggles; ensure:true only adds.
+  if (url.pathname === '/api/daily-done') {
+    res.setHeader('Access-Control-Allow-Origin', '*');
+    res.setHeader('Access-Control-Allow-Methods', 'GET, POST, OPTIONS');
+    res.setHeader('Access-Control-Allow-Headers', 'Content-Type');
+    if (req.method === 'OPTIONS') { res.writeHead(204); res.end(); return; }
+    if (req.method === 'GET') {
+      res.writeHead(200, { 'Content-Type': 'application/json' });
+      res.end(JSON.stringify(publicDailyDone(loadDailyDone())));
+      return;
+    }
+    if (req.method === 'POST') {
+      let body = '';
+      req.on('data', (chunk) => { body += chunk; if (body.length > 10000) req.destroy(); });
+      req.on('end', () => {
+        let payload = {};
+        try { payload = JSON.parse(body || '{}'); } catch {}
+        const type = payload.type === 'reading' ? 'reading' : payload.type === 'verse' ? 'verse' : null;
+        const raw = cleanName(payload.name || '');
+        if (!type || !raw || raw.length > MAX_NAME_LEN) {
+          res.writeHead(400, { 'Content-Type': 'application/json' });
+          res.end(JSON.stringify({ error: 'name and type verse|reading required' }));
+          return;
+        }
+        const state = loadDailyDone();
+        let name = canonicalName(raw, state.names);
+        if (!name) {
+          name = withSis(raw);
+          state.names.push(name);
+          if (state.names.length > MAX_CUSTOM_NAMES) state.names.splice(0, state.names.length - MAX_CUSTOM_NAMES);
+        }
+        const list = state[type];
+        const i = list.findIndex((n) => normName(n) === normName(name));
+        if (i >= 0) { if (payload.ensure !== true) list.splice(i, 1); }
+        else list.push(name);
+        state.week[state.date] = { verse: state.verse.slice(), reading: state.reading.slice() };
+        saveDailyDone(state);
+        log({ event: 'daily_done', date: state.date, type, verse: state.verse.length, reading: state.reading.length });
+        res.writeHead(200, { 'Content-Type': 'application/json' });
+        res.end(JSON.stringify({ ...publicDailyDone(state), name }));
+      });
+      return;
+    }
+    res.writeHead(405, { 'Content-Type': 'application/json' });
+    res.end(JSON.stringify({ error: 'method not allowed' }));
+    return;
+  }
+
   // Voice prayer points (Sujitha, 2026-12-05): members send a NEW
   // prayer point as a voice message from the Chain Prayer Done page.
   // POST /api/voice-prayer-points — raw audio body (any audio/*
@@ -1423,7 +1518,7 @@ const server = http.createServer((req, res) => {
       const list = loadVoicePoints().slice()
         .sort((a, b) => String(b.receivedAt || '').localeCompare(String(a.receivedAt || '')));
       res.writeHead(200, { 'Content-Type': 'application/json' });
-      res.end(JSON.stringify({ points: list.map((p) => ({ id: p.id, prayerDay: p.prayerDay, receivedAt: p.receivedAt, size: p.size, ext: p.ext, url: '/api/voice-prayer-points/' + p.id })) }));
+      res.end(JSON.stringify({ points: list.map((p) => ({ id: p.id, prayerDay: p.prayerDay, receivedAt: p.receivedAt, size: p.size, ext: p.ext, kind: p.kind || 'prayer-point', name: p.name || '', url: '/api/voice-prayer-points/' + p.id })) }));
       return;
     }
     if (req.method === 'GET') {
@@ -1480,7 +1575,7 @@ const server = http.createServer((req, res) => {
         const file = id + '.' + ext;
         fs.writeFileSync(path.join(VOICE_POINTS_DIR, file), buf);
         const list = loadVoicePoints();
-        list.push({ id, file, ext, size: buf.length, prayerDay: prayerDayStr(), receivedAt: new Date().toISOString() });
+        list.push({ id, file, ext, size: buf.length, prayerDay: prayerDayStr(), receivedAt: new Date().toISOString(), kind: String(url.searchParams.get('kind') || 'prayer-point').slice(0, 40), name: cleanName(url.searchParams.get('name') || '').slice(0, 60) });
         while (list.length > MAX_VOICE_ENTRIES) {
           const old = list.shift();
           try { fs.unlinkSync(path.join(VOICE_POINTS_DIR, old.file)); } catch { /* already gone */ }
