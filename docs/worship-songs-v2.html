@@ -35,7 +35,8 @@ input[type=file]{display:none}
 .song b{font-size:18px}
 audio{width:100%;margin-top:6px}
 .done{color:#1b5e20;font-weight:800}
-.sendbtn:disabled{opacity:1!important;background:linear-gradient(180deg,#b45309,#7c2d12)!important;color:#fff!important}</style></head><body>
+.sendbtn:disabled{opacity:1!important;background:linear-gradient(180deg,#b45309,#7c2d12)!important;color:#fff!important}.recDot{display:inline-block;width:18px;height:18px;border-radius:50%;background:#e11d48;vertical-align:middle;margin-right:8px;animation:recBlink .7s steps(1) infinite}@keyframes recBlink{0%,55%{opacity:1;transform:scale(1.15)}56%,100%{opacity:.25;transform:scale(.85)}}.recordingActive{animation:stopPulse .8s ease-in-out infinite!important}.wave{display:inline-flex;align-items:center;gap:4px;margin-left:10px;vertical-align:middle;height:28px}.wave span{width:7px;height:7px;border-radius:50%;background:#e11d48;display:inline-block;animation:waveDot .9s ease-in-out infinite}.wave span:nth-child(2){animation-delay:.1s}.wave span:nth-child(3){animation-delay:.2s}.wave span:nth-child(4){animation-delay:.3s}.wave span:nth-child(5){animation-delay:.4s}.wave span:nth-child(6){animation-delay:.5s}.wave span:nth-child(7){animation-delay:.6s}.wave span:nth-child(8){animation-delay:.7s}.wave span:nth-child(9){animation-delay:.8s}.wave span:nth-child(10){animation-delay:.9s}.wave span:nth-child(11){animation-delay:1s}.wave span:nth-child(12){animation-delay:1.1s}@keyframes waveDot{0%,100%{transform:translateY(0) scale(.7);opacity:.35}50%{transform:translateY(-9px) scale(1.35);opacity:1}}@keyframes stopPulse{0%,100%{transform:scale(1);box-shadow:0 0 0 0 rgba(212,0,0,.55)}50%{transform:scale(1.04);box-shadow:0 0 0 14px rgba(212,0,0,0)}}
+.recStatus{font-size:22px;font-weight:900;color:#b91c1c;text-align:center;margin-top:8px}</style></head><body>
 <div style="max-width:560px;margin:auto;text-align:center;background:linear-gradient(135deg,#3d2412,#6d4c1f);color:#fff;border-radius:20px;padding:22px 14px;box-shadow:0 6px 16px #0004;border:3px solid #e3b34e">
 <div style="font-size:34px">🎵</div>
 <h1 style="color:#ffe1a8;margin:4px 0">ஆராதனை பாடல்கள்</h1>
@@ -156,7 +157,7 @@ function recorder(btnId,slot,nameId,label,textId){
  let recog=null,recording=false;
  const btn=document.getElementById(btnId);
  btn.onclick=()=>{
-  if(recording){recording=false;if(recog)try{recog.stop();}catch(e){}
+  if(recording){recording=false;window.__recording=false;clearInterval(btn._recTimer);btn.classList.remove('recordingActive');if(recog)try{recog.stop();}catch(e){}
    btn.textContent='🎤 voice record';
    btn.style.background='#fdecea';btn.style.color='#c62828';
    document.getElementById(nameId).textContent='✅ முடிந்தது. Song link தேடுகிறது…';autoLink(textId);
@@ -168,9 +169,12 @@ function recorder(btnId,slot,nameId,label,textId){
    document.getElementById(textId).value=t;};
   recog.onerror=e=>{document.getElementById(nameId).textContent='Mic permission kudunga, marupadiyum try pannunga';};
   recog.onend=()=>{if(recording){try{recog.start();}catch(e){}}};
-  try{recog.start();recording=true;
+  try{recog.start();recording=true;window.__recording=true;
    btn.textContent='🔴 பாடுங்கள்… முடிந்ததும் touch பண்ணுங்கள்';
-   btn.style.background='#c62828';btn.style.color='#fff';
+   btn.style.background='#c62828';btn.style.color='#fff';btn.classList.add('recordingActive');
+   var st=document.getElementById(nameId);var t0=Date.now();
+   var tick=function(){var sec=Math.floor((Date.now()-t0)/1000);var tt=st.querySelector('.recTime');if(tt){tt.textContent=Math.floor(sec/60)+':'+('0'+(sec%60)).slice(-2);return;}st.innerHTML='<span class="recStatus"><span class="recDot"></span>Recording… <span class="recTime">'+Math.floor(sec/60)+':'+('0'+(sec%60)).slice(-2)+'</span><span class="wave"><span></span><span></span><span></span><span></span><span></span><span></span><span></span><span></span><span></span><span></span><span></span><span></span></span></span>';};
+   tick();btn._recTimer=setInterval(tick,1000);
   }catch(e){}
  };
 }
