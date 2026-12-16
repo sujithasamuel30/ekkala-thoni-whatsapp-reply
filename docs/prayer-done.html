@@ -75,6 +75,8 @@ body { font-family: 'Noto Serif Tamil', serif; margin: 0; background: #fdf8ec; c
 .voicedot { display: inline-block; width: 12px; height: 12px; border-radius: 50%; background: #d40000; margin-right: 6px; }
 .voicepreview { margin-top: 12px; text-align: center; }
 .voicepreview audio { width: 100%; max-width: 420px; }
+.recDot{display:inline-block;width:18px;height:18px;border-radius:50%;background:#e11d48;vertical-align:middle;margin-right:8px;animation:recBlink .7s steps(1) infinite}@keyframes recBlink{0%,55%{opacity:1;transform:scale(1.15)}56%,100%{opacity:.25;transform:scale(.85)}}.recordingActive{animation:stopPulse .8s ease-in-out infinite!important}.wave{display:inline-flex;align-items:center;gap:4px;margin-left:10px;vertical-align:middle;height:28px}.wave span{width:7px;height:7px;border-radius:50%;background:#e11d48;display:inline-block;animation:waveDot .9s ease-in-out infinite}.wave span:nth-child(2){animation-delay:.1s}.wave span:nth-child(3){animation-delay:.2s}.wave span:nth-child(4){animation-delay:.3s}.wave span:nth-child(5){animation-delay:.4s}.wave span:nth-child(6){animation-delay:.5s}.wave span:nth-child(7){animation-delay:.6s}.wave span:nth-child(8){animation-delay:.7s}.wave span:nth-child(9){animation-delay:.8s}.wave span:nth-child(10){animation-delay:.9s}.wave span:nth-child(11){animation-delay:1s}.wave span:nth-child(12){animation-delay:1.1s}@keyframes waveDot{0%,100%{transform:translateY(0) scale(.7);opacity:.35}50%{transform:translateY(-9px) scale(1.35);opacity:1}}@keyframes stopPulse{0%,100%{transform:scale(1);box-shadow:0 0 0 0 rgba(212,0,0,.55)}50%{transform:scale(1.04);box-shadow:0 0 0 14px rgba(212,0,0,0)}}
+.voicestatus.rec{font-size:24px}
 /* Join confirmation dialog (Sujitha, 2026-12-05): shown only after a
    successful Join. Same clean card style as the closed screen. */
 .joindialog { position: fixed; inset: 0; background: rgba(0,0,0,0.35); display: none; align-items: center; justify-content: center; padding: 20px; z-index: 60; }
@@ -725,7 +727,7 @@ function setVoiceStatus(html, cls) {
 function resetVoiceUI() {
   voiceState = 'idle';
   voiceBlob = null;
-  if (voiceTimer) { clearInterval(voiceTimer); voiceTimer = null; }
+  if (voiceTimer) { clearInterval(voiceTimer); voiceTimer = null; } window.__recording=false; var _rb=document.getElementById('voiceRecBtn'); if(_rb)_rb.classList.remove('recordingActive');
   var rec = document.getElementById('voiceRecBtn');
   rec.textContent = '🎙️ voice record';
   rec.className = 'voicebtn';
@@ -739,7 +741,9 @@ function resetVoiceUI() {
   setVoiceStatus('', '');
 }
 function voiceTick() {
-  setVoiceStatus('<span class="voicedot"></span>Recording… ' + fmtVoiceTime(Date.now() - voiceStart), 'rec');
+  var t=document.getElementById('voiceRecTime');
+  if(t){t.textContent=fmtVoiceTime(Date.now() - voiceStart);return;}
+  setVoiceStatus('<span class="recDot"></span>Recording… <span id="voiceRecTime">' + fmtVoiceTime(Date.now() - voiceStart) + '</span><span class="wave"><span></span><span></span><span></span><span></span><span></span><span></span><span></span><span></span><span></span><span></span><span></span><span></span></span>', 'rec');
 }
 function startVoiceRecording() {
   if (!window.MediaRecorder || !navigator.mediaDevices || !navigator.mediaDevices.getUserMedia) {
@@ -764,7 +768,7 @@ function startVoiceRecording() {
     voiceRecorder.ondataavailable = function(e){ if (e.data && e.data.size) voiceChunks.push(e.data); };
     voiceRecorder.onstop = function() {
       stream.getTracks().forEach(function(t){ t.stop(); });
-      if (voiceTimer) { clearInterval(voiceTimer); voiceTimer = null; }
+      if (voiceTimer) { clearInterval(voiceTimer); voiceTimer = null; } window.__recording=false; var _rb=document.getElementById('voiceRecBtn'); if(_rb)_rb.classList.remove('recordingActive');
       if (voiceDiscard) { voiceDiscard = false; resetVoiceUI(); setVoiceStatus('பதிவு நீக்கப்பட்டது.', ''); return; }
       if (!voiceChunks.length) { resetVoiceUI(); setVoiceStatus('Voice பதிவாகவில்லை — மீண்டும் முயற்சிக்கவும்.', 'err'); return; }
       voiceBlob = new Blob(voiceChunks, { type: voiceRecorder.mimeType || 'audio/webm' });
@@ -786,7 +790,7 @@ function startVoiceRecording() {
     voiceStart = Date.now();
     var recBtn = document.getElementById('voiceRecBtn');
     recBtn.textContent = '⏹ நிறுத்து';
-    recBtn.className = 'voicebtn rec';
+    recBtn.className = 'voicebtn rec recordingActive'; window.__recording=true;
     document.getElementById('voiceSendBtn').disabled = true;
     document.getElementById('voiceAgainBtn').disabled = true;
     document.getElementById('voiceDelBtn').disabled = false;
