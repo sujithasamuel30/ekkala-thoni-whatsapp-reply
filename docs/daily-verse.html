@@ -2,7 +2,7 @@
 *{box-sizing:border-box}body{margin:0;font-family:'Noto Serif Tamil',serif;background:linear-gradient(180deg,#1a0533,#5b1049,#a83232);color:#222;text-align:center;padding:12px}
 h1{font-size:26px;color:#ffd93b;border:3px solid #ffd93b;border-radius:18px;padding:10px;background:rgba(0,0,0,.35);margin:6px auto;max-width:600px;line-height:1.4}
 .box{background:#fff;border:3px solid #ffd93b;border-radius:18px;padding:12px;margin:10px auto;max-width:600px;font-weight:900;line-height:1.5}
-.t{font-size:21px;margin-bottom:4px}.x{font-size:19px}.r{font-size:19px;color:#b91c1c}.daily .t{font-size:23px}.daily .x{font-size:21px}.daily .r{font-size:21px}hr{border:1px solid #ddd;margin:6px}
+.t{font-size:21px;margin-bottom:4px}.x{font-size:19px}.r{font-size:19px;color:#b91c1c}.daily{padding:0;overflow:hidden}.titlebar{font-size:24px;font-weight:900;color:#fff;padding:14px 10px;line-height:1.4}.tb-verse{background:#b45309}.tb-reading{background:#0369a1}.tb-prayer{background:#be123c}.dailybody{padding:14px 12px}.daily .t{font-size:23px}.daily .x{font-size:21px}.daily .r{font-size:21px}hr{border:1px solid #ddd;margin:6px}
 .dname{width:100%;font-size:21px;font-weight:900;padding:12px;border:3px solid #16a34a;border-radius:14px;text-align:center;font-family:inherit}
 .btn{display:block;width:100%;color:#fff;font-size:21px;font-weight:900;padding:14px;border:none;border-radius:16px;margin:8px auto;cursor:pointer;font-family:inherit;text-decoration:none;line-height:1.4}
 .btn.on{outline:4px solid #ffd93b;filter:brightness(.75)}#verseDoneBtn,#readingDoneBtn{display:block;visibility:visible}
@@ -14,9 +14,9 @@ h1{font-size:26px;color:#ffd93b;border:3px solid #ffd93b;border-radius:18px;padd
 <h1 id="dailyDate"></h1>
 <div class="box" style="background:#dbeafe;border-color:#2563eb"><div class="t">✅ Memory Verse Done</div><div class="list" id="verseList"></div></div>
 <div class="box" style="background:#f3e8ff;border-color:#9333ea"><div class="t">✅ Bible Reading + Prayer Done</div><div class="list" id="readingList"></div></div>
-<div class="box daily" style="background:#fff7cc"><div class="t">📖 மனப்பாட வசனம்</div><div class="x" id="verseTa"></div><div class="r" id="verseRefTa"></div><hr><div class="x" id="verseEn"></div><div class="r" id="verseRefEn"></div></div>
-<div class="box daily" style="background:#e0f2fe"><div class="t">📚 2 வேத வாசிப்பு</div><div class="x" id="readingTa"></div><hr><div class="x" id="readingEn"></div></div>
-<div class="box daily" style="background:#ffe4e6"><div class="t">ஜெப குறிப்பு</div><div class="x" id="prayerTa"></div><hr><div class="x" id="prayerEn"></div></div>
+<div class="box daily" style="background:#fff7cc"><div class="titlebar tb-verse">📖 இன்றைய மனப்பாட வசனம்</div><div class="dailybody"><div class="x" id="verseTa"></div><div class="r" id="verseRefTa"></div><hr><div class="x" id="verseEn"></div><div class="r" id="verseRefEn"></div></div></div>
+<div class="box daily" style="background:#e0f2fe"><div class="titlebar tb-reading">📚 இன்றைய வேத வாசிப்பு</div><div class="dailybody"><div class="x" id="readingTa"></div><hr><div class="x" id="readingEn"></div></div></div>
+<div class="box daily" style="background:#ffe4e6"><div class="titlebar tb-prayer">இன்றைய ஜெப குறிப்பு</div><div class="dailybody"><div class="x" id="prayerTa"></div><hr><div class="x" id="prayerEn"></div></div></div>
 <div class="box sendbox"><div class="t">வசனம் send பண்ணுங்கள்</div>
 <div class="way"><div class="wayh">இங்கேயே Voice + Done</div>
 <div id="nameBox" style="background:#dcfce7;border:3px solid #16a34a;border-radius:18px;padding:16px;margin:14px 0"><div class="t">உங்கள் பெயர்</div><input class="dname" id="myName" placeholder="உங்கள் பெயர் type பண்ணுங்கள்" autocomplete="off" value=""><button class="btn" id="nameNextBtn" style="background:#16a34a;display:none;margin-top:14px">அடுத்து 👉</button></div>
