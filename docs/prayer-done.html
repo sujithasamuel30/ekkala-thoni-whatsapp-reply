@@ -94,12 +94,17 @@ body { font-family: 'Noto Serif Tamil', serif; margin: 0; background: #fdf8ec; c
 .assigndialog h2 { font-size: 22px; font-weight: 900; color: #7a5c00; margin: 0 0 14px; line-height: 1.5; }
 /* Focused family/kids title bars (Sujitha, 2026-12-16): like the
    daily-verse title bars — full-width coloured bar, name big below. */
-.assigndialog .assignsec { border-radius: 14px; overflow: hidden; margin: 0 0 14px; border: 2px solid #e5e7eb; }
-.assigndialog .assignbar { font-size: 25px; font-weight: 900; color: #fff; padding: 12px 10px; line-height: 1.4; }
+/* Title + name box extra focused (Sujitha, 2026-12-16): thick
+   coloured border, glow around the whole box, bigger title/name. */
+.assigndialog .assignsec { border-radius: 18px; overflow: hidden; margin: 4px 2px 20px; border: 6px solid #1d4ed8; box-shadow: 0 0 0 4px #bfdbfe, 0 0 28px rgba(29,78,216,0.65), 0 8px 22px rgba(0,0,0,0.22); }
+.assigndialog .assignsec-family { border-color: #1d4ed8; box-shadow: 0 0 0 4px #bfdbfe, 0 0 28px rgba(29,78,216,0.65), 0 8px 22px rgba(0,0,0,0.22); }
+.assigndialog .assignsec-girl { border-color: #db2777; box-shadow: 0 0 0 4px #fbcfe8, 0 0 28px rgba(219,39,119,0.65), 0 8px 22px rgba(0,0,0,0.22); }
+.assigndialog .assignsec-boy { border-color: #059669; box-shadow: 0 0 0 4px #a7f3d0, 0 0 28px rgba(5,150,105,0.65), 0 8px 22px rgba(0,0,0,0.22); }
+.assigndialog .assignbar { font-size: 31px; font-weight: 900; color: #fff; padding: 16px 10px; line-height: 1.4; border-bottom: 5px solid #facc15; text-shadow: 0 2px 6px rgba(0,0,0,0.45); }
 .assigndialog .assignbar-family { background: #1d4ed8; }
 .assigndialog .assignbar-girl { background: #db2777; }
 .assigndialog .assignbar-boy { background: #059669; }
-.assigndialog .assignname { font-size: 26px; font-weight: 900; line-height: 1.5; padding: 14px 10px; color: #111827; }
+.assigndialog .assignname { font-size: 33px; font-weight: 900; line-height: 1.45; padding: 18px 10px; color: #111827; border-bottom: 5px solid #facc15; text-shadow: 0 1px 0 #fff; }
 .assigndialog .assignname-family { background: #dbeafe; }
 .assigndialog .assignname-girl { background: #fce7f3; }
 .assigndialog .assignname-boy { background: #d1fae5; }
@@ -218,7 +223,7 @@ footer { text-align: center; color: #888; font-size: 14px; margin-top: 20px; fon
 
 <div class="assigndialog" id="assignDialog"><div class="card">
 <h2>உங்களுக்கு கொடுக்கப்பட்ட ஜெப விவரங்கள்</h2>
-<div class="assignsec"><div class="assignbar assignbar-family">எக்காள தொனி குடும்பம்</div><div class="assignname assignname-family" id="assignFamily"></div><ol class="pointlist pointlist-family" id="assignFamilyPoints" hidden>
+<div class="assignsec assignsec-family"><div class="assignbar assignbar-family">எக்காள தொனி குடும்பம்</div><div class="assignname assignname-family" id="assignFamily"></div><ol class="pointlist pointlist-family" id="assignFamilyPoints" hidden>
 <li>மனப்பாட வசனம், வேத வாசிப்பு, ஜெபம் செய்து குரூப்பில் போடவும், மற்றும் ஊழியங்களில் இணைந்து செயல்படவும் ஜெபிப்போம்.</li>
 <li>கையிட்டு செய்கிற தொழில்களை கர்த்தர் ஆசீர்வதிக்க ஜெபிப்போம்.</li>
 <li>இந்த குடும்பத்தை கர்த்தர் வழிநடத்தி ஆசீர்வதிக்க ஜெபிப்போம்.</li>
@@ -226,7 +231,7 @@ footer { text-align: center; color: #888; font-size: 14px; margin-top: 20px; fon
 <li>இந்த குடும்பத்தில் கர்ப்பத்தின் கனிக்காக மற்றும் திருமணத்துக்காக காத்திருப்பவர்களுக்காக ஜெபிப்போம்.</li>
 <li>இந்த குடும்பத்தில் இன்று பிறந்தநாள் திருமணநாள் காண்பவர்களுக்காக ஜெபிப்போம்.</li>
 </ol></div>
-<div class="assignsec"><div class="assignbar" id="assignKidBar"></div><div class="assignname" id="assignKid"></div><ol class="pointlist" id="assignKidPoints" hidden>
+<div class="assignsec assignsec-boy" id="assignKidSec"><div class="assignbar" id="assignKidBar"></div><div class="assignname" id="assignKid"></div><ol class="pointlist" id="assignKidPoints" hidden>
 <li>மனப்பாட வசனம், வேத வாசிப்பு, ஜெபம் செய்து குரூப்பில் போடவும், மற்றும் சனிக்கிழமை தோறும் நடைபெறுகிற Sunday Class-இல் இணைந்து செயல்படவும் ஜெபிப்போம்.</li>
 <li>படிக்கிற பாடங்களை சுலபமாக படிக்க ஆவியானவர் உதவி செய்ய ஜெபிப்போம்.</li>
 <li>இந்த சிறு பிள்ளையை கர்த்தர் வழிநடத்தி ஆசீர்வதிக்க ஜெபிப்போம்.</li>
@@ -340,6 +345,7 @@ function showAssignment(name) {
   var kidName = document.getElementById('assignKid');
   kidName.textContent = a.k;
   kidName.className = 'assignname ' + (a.g==='சிறுமி' ? 'assignname-girl' : 'assignname-boy');
+  document.getElementById('assignKidSec').className = 'assignsec ' + (a.g==='சிறுமி' ? 'assignsec-girl' : 'assignsec-boy');
   // Family/kid prayer points (Sujitha, 2026-12-16): short points
   // inside each name box. Shown now so Sujitha can check them
   // (2026-12-16). Done button stays at bottom.
