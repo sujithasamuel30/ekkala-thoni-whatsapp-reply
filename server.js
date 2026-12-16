@@ -458,6 +458,24 @@ function saveWorshipSongs(list) {
   try { fs.writeFileSync(WORSHIP_SONGS_FILE, JSON.stringify(list, null, 2)); }
   catch (e) { log({ event: 'worship_songs_save_error', error: String(e).slice(0, 200) }); }
 }
+
+// Repeat block (Sujitha, 2026-12-15): a song sung/submitted within the
+// last 2 months cannot be chosen again by anyone, same sister included.
+const WORSHIP_REPEAT_MSG='இந்தப் பாடல் ஏற்கனவே பாடியாயிற்று. வேறு பாடல் தேர்ந்தெடுங்கள்.';
+// Known submissions before this rule; kept so the block survives restarts
+// that wipe worship-songs.json. Dates are the original submission days.
+const WORSHIP_SEED_HISTORY=[
+ {name:'Sis. ஜோஸ்பின் ஜான்',kind:'aaradhanai',text:'கர்த்தரை தெய்வமாக கொண்டோர்',receivedAt:'2026-12-14T12:00:00.000Z'},
+ {name:'Sis. ஜோஸ்பின் ஜான்',kind:'abishegam',text:'தேற்றரவாளனே என்னைத் தேடி வந்தீரே',receivedAt:'2026-12-14T12:00:00.000Z'},
+ {name:'Sis. சுபா',kind:'aaradhanai',text:'அனைத்தையும் அருளிடும்',receivedAt:'2026-12-15T12:00:00.000Z'},
+ {name:'Sis. சுபா',kind:'abishegam',text:'அக்கினியில் நடந்து வந்தோம்',receivedAt:'2026-12-15T12:00:00.000Z'},
+];
+function normSongTitle(x){return String(x||'').split('\n')[0].toLowerCase().replace(/[^\p{L}\p{N}]/gu,'');}
+function isRecentWorshipDup(text){
+ const cut=new Date();cut.setMonth(cut.getMonth()-2);
+ const all=loadWorshipSongs().concat(WORSHIP_SEED_HISTORY);
+ return all.some(s=>s.text&&normSongTitle(s.text)===normSongTitle(text)&&new Date(s.receivedAt||0)>=cut);
+}
 const DRY_RUN = true; // Auto-reply CANCELLED 2026-12-10 (Sujitha: "Adhu vendam cancel pannidalam") — forced on in code because this Render service was created manually, so the DRY_RUN env var in render.yaml never reaches it. To re-enable, restore: process.env.DRY_RUN === '1' || !PHONE_NUMBER_ID || !ACCESS_TOKEN
 // Reply delay: the auto-reply goes out this long AFTER the member messages,
 // not immediately (Sujitha, 2026-11-21 — "two hours"). Change with
@@ -1580,6 +1598,12 @@ const server = http.createServer((req, res) => {
       if (!name) { res.writeHead(400,{'Content-Type':'application/json'}); res.end(JSON.stringify({error:'name required'})); return; }
       const text = String(url.searchParams.get('text')||'').slice(0,300);
       if (text) {
+        const isSeedRestore=WORSHIP_SEED_HISTORY.some(x=>x.name===name&&x.kind===kind&&normSongTitle(x.text)===normSongTitle(text))
+          && !loadWorshipSongs().some(x=>x.name===name&&x.kind===kind&&normSongTitle(x.text||'')===normSongTitle(text));
+        if (!isSeedRestore && isRecentWorshipDup(text)) {
+          res.writeHead(409,{'Content-Type':'application/json'});
+          res.end(JSON.stringify({error:'repeat',message:WORSHIP_REPEAT_MSG}));return;
+        }
         const id=Date.now().toString(36)+'-'+Math.random().toString(36).slice(2,8);
         const list=loadWorshipSongs();
         list.push({id,file:'',ext:'txt',size:0,name,kind,filename:'',text,receivedAt:new Date().toISOString()});
