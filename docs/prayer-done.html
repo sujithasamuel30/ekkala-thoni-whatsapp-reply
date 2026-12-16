@@ -111,8 +111,8 @@ body { font-family: 'Noto Serif Tamil', serif; margin: 0; background: #fdf8ec; c
 .assigndialog .assignname-family { background: #dbeafe; }
 .assigndialog .assignname-girl { background: #fce7f3; }
 .assigndialog .assignname-boy { background: #d1fae5; }
-.assigndialog .pointlist { margin: 0; padding: 14px 18px 6px 36px; text-align: left; font-size: 20px; font-weight: 800; line-height: 1.65; color: #111827; max-width: 100%; overflow-wrap: anywhere; word-break: break-word; }
-.assigndialog .pointlist li { margin: 0 0 14px; max-width: 100%; overflow-wrap: anywhere; word-break: break-word; }
+.assigndialog .pointlist { margin: 0; padding: 14px 18px 6px 48px; text-align: left; font-size: 20px; font-weight: 800; line-height: 1.65; color: #111827; max-width: 100%; overflow-wrap: anywhere; word-break: break-word; }
+.assigndialog .pointlist li { margin: 0 0 14px; padding-left: 6px; max-width: 100%; overflow-wrap: anywhere; word-break: break-word; }
 .assigndialog .pointlist-family { background: #eff6ff; }
 .assigndialog .pointlist-girl { background: #fdf2f8; }
 .assigndialog .pointlist-boy { background: #ecfdf5; }
@@ -227,7 +227,7 @@ footer { text-align: center; color: #888; font-size: 14px; margin-top: 20px; fon
 <div class="assigndialog" id="assignDialog"><div class="card">
 <h2>உங்களுக்கு கொடுக்கப்பட்ட ஜெப விவரங்கள்</h2>
 <div class="assignsec assignsec-family"><div class="assignbar assignbar-family">எக்காள தொனி குடும்பம்</div><div class="assignname assignname-family" id="assignFamily"></div><ol class="pointlist pointlist-family" id="assignFamilyPoints" hidden>
-<li>மனப்பாட வசனம், வேத வாசிப்பு, ஜெபம் செய்து குரூப்பில் போடவும், மற்றும் ஊழியங்களில் இணைந்து செயல்படவும் ஜெபிப்போம்.</li>
+<li>இந்த குடும்பம் மனப்பாட வசனம், வேத வாசிப்பு, ஜெபம் செய்து குரூப்பில் போடவும், மற்றும் ஊழியங்களில் இணைந்து செயல்படவும் ஜெபிப்போம்.</li>
 <li>கையிட்டு செய்கிற தொழில்களை கர்த்தர் ஆசீர்வதிக்க ஜெபிப்போம்.</li>
 <li>இந்த குடும்பத்தை கர்த்தர் வழிநடத்தி ஆசீர்வதிக்க ஜெபிப்போம்.</li>
 <li>கணவன் மனைவி உறவை கர்த்தர் பலப்படுத்த ஜெபிப்போம்.</li>
@@ -235,7 +235,7 @@ footer { text-align: center; color: #888; font-size: 14px; margin-top: 20px; fon
 <li>இந்த குடும்பத்தில் இன்று பிறந்தநாள் திருமணநாள் காண்பவர்களுக்காக ஜெபிப்போம்.</li>
 </ol></div>
 <div class="assignsec assignsec-boy" id="assignKidSec"><div class="assignbar" id="assignKidBar"></div><div class="assignname" id="assignKid"></div><ol class="pointlist" id="assignKidPoints" hidden>
-<li>மனப்பாட வசனம், வேத வாசிப்பு, ஜெபம் செய்து குரூப்பில் போடவும், மற்றும் சனிக்கிழமை தோறும் நடைபெறுகிற Sunday Class-இல் இணைந்து செயல்படவும் ஜெபிப்போம்.</li>
+<li><span id="assignKidPoint1Start">இந்த சிறுவன்</span> மனப்பாட வசனம், வேத வாசிப்பு, ஜெபம் செய்து குரூப்பில் போடவும், மற்றும் சனிக்கிழமை தோறும் நடைபெறுகிற Sunday Class-இல் இணைந்து செயல்படவும் ஜெபிப்போம்.</li>
 <li>படிக்கிற பாடங்களை சுலபமாக படிக்க ஆவியானவர் உதவி செய்ய ஜெபிப்போம்.</li>
 <li>இந்த சிறு பிள்ளையை கர்த்தர் வழிநடத்தி ஆசீர்வதிக்க ஜெபிப்போம்.</li>
 <li>பெற்றோருக்கு கீழ்ப்படிந்து நடக்க ஜெபிப்போம்.</li>
@@ -357,6 +357,7 @@ function showAssignment(name) {
   var kidPoints = document.getElementById('assignKidPoints');
   kidPoints.hidden = !showCommon;
   kidPoints.className = 'pointlist ' + (a.g==='சிறுமி' ? 'pointlist-girl' : 'pointlist-boy');
+  document.getElementById('assignKidPoint1Start').textContent = 'இந்த ' + a.g;
   var pt = PRAYER_POINTS[indiaDateStr()];
   var ppbox = document.getElementById('assignPpBox');
   if (pt) {
