@@ -62,7 +62,9 @@ const NAMES=['Sis. ஹெலன்','Sis. சாந்தி சுரேஷ்'
 let sel='';let allSongs=[];
 const REPEAT_MSG='இந்தப் பாடல் ஏற்கனவே பாடியாயிற்று. வேறு பாடல் தேர்ந்தெடுங்கள்.';
 function normSong(x){return String(x||'').split('\n')[0].toLowerCase().replace(/[^\p{L}\p{N}]/gu,'');}
-function isRecentDup(title){const cut=new Date();cut.setMonth(cut.getMonth()-2);return allSongs.some(s=>s.text&&normSong(s.text)===normSong(title)&&new Date(s.receivedAt||0)>=cut);}
+const SUNG_HIDDEN=[{text:'ஆகாதது எதுவுமில்ல',receivedAt:'2026-12-16T12:00:00.000Z'},{text:'அசைவாடும் ஆவியே',receivedAt:'2026-12-16T12:00:00.000Z'}];
+function isHiddenSung(title){const cut=new Date();cut.setMonth(cut.getMonth()-2);return SUNG_HIDDEN.some(s=>normSong(s.text)===normSong(title)&&new Date(s.receivedAt)>=cut);}
+function isRecentDup(title){const cut=new Date();cut.setMonth(cut.getMonth()-2);return isHiddenSung(title)||allSongs.some(s=>s.text&&normSong(s.text)===normSong(title)&&new Date(s.receivedAt||0)>=cut);}
 function showRepeatDlg(){let d=document.getElementById('repeatDlg');if(!d){d=document.createElement('div');d.id='repeatDlg';d.style.cssText='position:fixed;inset:0;background:rgba(0,0,0,.55);display:flex;align-items:center;justify-content:center;z-index:100;padding:20px';d.innerHTML='<div style="background:#fff;border-radius:18px;padding:28px 22px;max-width:420px;text-align:center"><div style="font-size:23px;font-weight:bold;line-height:1.6;color:#7c2d12">⚠️ '+REPEAT_MSG+'</div><button onclick="document.getElementById(\'repeatDlg\').style.display=\'none\'" style="margin-top:20px;background:#b45309;color:#fff;border:none;border-radius:12px;padding:14px 44px;font-size:21px;font-weight:bold">OK</button></div>';document.body.appendChild(d);}d.style.display='flex';}
 
 const namesEl=document.getElementById('names');
@@ -237,7 +239,7 @@ const PRAISE=[["அகதியின் வாழ்வு", "https://www.lovel
 const list1=document.getElementById('list1');
 function renderList(el,data,textId,q){
  el.innerHTML='';
- const items=data.map(x=>[x[0],x[1]]).filter(([t])=>!q||t.toLowerCase().includes(q))
+ const items=data.map(x=>[x[0],x[1]]).filter(([t])=>!isHiddenSung(t)&&(!q||t.toLowerCase().includes(q)))
   .sort((a,b)=>((isRecentDup(a[0])?1:0)-(isRecentDup(b[0])?1:0))||a[0].localeCompare(b[0],'ta'))
   .map((x,i)=>[x[0],x[1],i+1]).slice(0,3000);
  items.forEach(([t,u,num])=>{
