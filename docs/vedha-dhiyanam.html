@@ -27,9 +27,6 @@ button.topic:active{transform:scale(.99)}
 .detail ul{margin:0;padding-left:26px}
 .detail li{font-size:22px;font-weight:700;line-height:1.75;margin-bottom:8px}
 .backbtn{display:block;width:100%;font-size:22px;font-weight:800;padding:16px;border-radius:16px;border:none;background:linear-gradient(160deg,#6d28d9,#3b0764);color:#fff6d5;cursor:pointer;margin-bottom:12px}
-.weekrow{display:flex;gap:10px;margin-bottom:16px}
-button.week{flex:1;font-size:22px;font-weight:800;padding:16px 4px;border-radius:16px;border:3px solid #7c3aed;background:#ffffff;color:#3b0764;cursor:pointer}
-button.week.active{background:linear-gradient(160deg,#6d28d9,#3b0764);color:#fff6d5}
 .detail .versetext{font-size:22px;font-weight:700;line-height:1.75;margin-top:10px;color:#222}
 .namebox{background:#ffffff;border:3px solid #7c3aed;border-radius:18px;padding:18px;margin-bottom:16px}
 .namebox label{display:block;font-size:22px;font-weight:800;margin-bottom:10px;color:#3b0764}
@@ -62,7 +59,7 @@ button.sister{font-size:21px;font-weight:800;line-height:1.45;padding:16px 8px;b
 <div class="wrap">
 <div class="header">
 <h1>வேத தியானம்</h1>
-<div class="sub">3 வாரம் — 21 தலைப்புகள்</div>
+<div class="sub">21 தலைப்புகள்</div>
 </div>
 
 <div id="listView">
@@ -73,11 +70,6 @@ button.sister{font-size:21px;font-weight:800;line-height:1.45;padding:16px 8px;b
 <div class="chosenbar" id="chosenBar"></div>
 <div class="msg" id="msgBox"></div>
 <div id="chooseSection" style="display:none">
-<div class="weekrow">
-<button class="week active" id="weekBtn1" onclick="showWeek(1)">Week 1</button>
-<button class="week" id="weekBtn2" onclick="showWeek(2)">Week 2</button>
-<button class="week" id="weekBtn3" onclick="showWeek(3)">Week 3</button>
-</div>
 <p class="instruction">👉 தலைப்பை touch பண்ணுங்கள்</p>
 <div id="topicList"></div>
 <div class="selectedbox" id="selectedBox" style="display:none">
@@ -235,7 +227,7 @@ function toggleSelected(){
 }
 function renderSelected(){
  var html=SELECTIONS.length?SELECTIONS.map(function(x,i){
-  return '<p>'+(i+1)+'. '+esc(disp(x.name))+' — Week '+x.week+' '+esc(x.day)+'<br>'+esc(x.title)+'</p>';
+  return '<p>'+(i+1)+'. '+esc(disp(x.name))+''+'<br>'+esc(x.title)+'</p>';
  }).join(''):'<p>இன்னும் யாரும் தேர்ந்தெடுக்கவில்லை.</p>';
  document.getElementById('selectedList').innerHTML=html;
  document.getElementById('selectedList2').innerHTML=html;
@@ -248,16 +240,18 @@ function loadSelections(){
  }).catch(function(){});
 }
 function showWeek(w){
- currentWeek=w;
- [1,2,3].forEach(function(n){document.getElementById('weekBtn'+n).classList.toggle('active',n===w)});
  listEl.innerHTML='';
- WEEKS[w].forEach(function(t,i){
-  var b=document.createElement('button');b.className='topic';
-  var taken=takenBy(w,t);
-  b.innerHTML='<span class="day" style="background:'+t.color+'">'+(i+1)+'. '+t.day+'</span><br>'+t.title
-   +(taken?'<span class="taken">✅ '+esc(taken.name)+'</span>':'');
-  b.onclick=function(){showTopic(w,i)};
-  listEl.appendChild(b);
+ var n=0;
+ [1,2,3].forEach(function(wk){
+  WEEKS[wk].forEach(function(t,i){
+   n++;
+   var b=document.createElement('button');b.className='topic';
+   var taken=takenBy(wk,t);
+   b.innerHTML='<span class="day" style="background:'+t.color+'">'+n+'</span><br>'+t.title
+    +(taken?'<span class="taken">✅ '+esc(taken.name)+'</span>':'');
+   b.onclick=(function(wk,i){return function(){showTopic(wk,i)}})(wk,i);
+   listEl.appendChild(b);
+  });
  });
  window.scrollTo(0,0);
 }
