@@ -98,7 +98,6 @@ button.sister{font-size:21px;font-weight:800;line-height:1.45;padding:16px 8px;b
 </div>
 
 <div id="selectedView" style="display:none">
-<div class="msg" id="selectedMsgBox"></div>
 <div class="selectedbox" id="selectedBox">
 <h2>✅ தேர்ந்தெடுத்தவர்கள்</h2>
 <div id="selectedList"></div>
@@ -255,13 +254,11 @@ function changeName(){
  updateNote();renderNames();window.scrollTo(0,0);
 }
 function goPrevious(){if(document.getElementById('selectedView').style.display==='block'){hideSelected()}else{showList()}}
-function showSelected(msg){
+function showSelected(){
  window.__selectedOpen=true;document.getElementById('topPrev').style.display='inline-block';
  document.getElementById('listView').style.display='none';
  document.getElementById('detailView').classList.remove('show');
  document.getElementById('selectedView').style.display='block';updateNote();
- var m=document.getElementById('selectedMsgBox');
- if(msg){m.textContent=msg;m.style.display='block'}else{m.style.display='none'}
  loadSelections();renderSelected();window.scrollTo(0,0);
 }
 function hideSelected(){
@@ -338,7 +335,7 @@ function sendTopic(w,i){
   showList();
   if(res.ok){
    changeName();
-   showSelected('✅ Send ஆயிடுச்சு. '+(res.d.selection?disp(res.d.selection.name):disp(name))+' - '+t.title);
+   showSelected();
   }else{showMsg(res.d.message||'Send ஆகலை. மறுபடியும் try பண்ணுங்கள்.');loadSelections()}
  }).catch(function(){showList();showMsg('Send ஆகலை. மறுபடியும் try பண்ணுங்கள்.');showWeek(w)});
 }
