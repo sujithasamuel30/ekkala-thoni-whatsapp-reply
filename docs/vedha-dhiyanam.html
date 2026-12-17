@@ -46,6 +46,10 @@ button.topic:active{transform:scale(.99)}
 .selectedrow:last-child{border-bottom:none}
 .msg{display:none;background:#fff7ed;border:3px solid #d97706;border-radius:16px;padding:16px;font-size:22px;font-weight:800;line-height:1.6;margin-bottom:14px;text-align:center}
 .namegrid{display:grid;grid-template-columns:1fr 1fr;gap:10px}
+.newperson{margin-top:16px;border-top:3px solid #99f6e4;padding-top:16px}
+.newperson label{color:#b45309}
+.newperson input{width:100%;font-size:22px;font-weight:800;padding:15px;border-radius:14px;border:3px solid #d97706;background:#fffbeb;color:#042f2e;margin-bottom:10px}
+.newperson button{display:block;width:100%;font-size:22px;font-weight:900;padding:15px;border-radius:14px;border:none;background:linear-gradient(160deg,#d97706,#92400e);color:#fff;cursor:pointer}
 button.sister{font-size:21px;font-weight:800;line-height:1.45;padding:16px 8px;border-radius:16px;border:3px solid #0f766e;background:#f0fdf9;color:#042f2e;cursor:pointer}
 .chosenbar{display:none;background:#ecfdf5;border:3px solid #059669;border-radius:16px;padding:16px;margin-bottom:14px;text-align:center;font-size:24px;font-weight:800;color:#065f46}
 .changebtn{margin-top:10px;font-size:19px;font-weight:800;padding:10px 18px;border-radius:999px;border:2px solid #059669;background:#fff;color:#065f46;cursor:pointer}
@@ -82,6 +86,11 @@ button.topic .takennote{display:block;margin-top:8px;font-size:19px;font-weight:
 <div class="namebox" id="nameBox">
 <label>👉 உங்கள் பெயரை touch பண்ணுங்கள்</label>
 <div class="namegrid" id="nameGrid"></div>
+<div class="newperson">
+<label for="newNameInput">👉 புதியவர் என்றால், உங்கள் பெயரை type பண்ணுங்கள்</label>
+<input id="newNameInput" type="text" placeholder="உங்கள் பெயர்" autocomplete="name" oninput="window.__inFlow=true" onkeydown="if(event.key==='Enter')chooseTypedName()">
+<button type="button" onclick="chooseTypedName()">அடுத்து</button>
+</div>
 </div>
 <div class="chosenbar" id="chosenBar"></div>
 <div class="msg" id="msgBox"></div>
@@ -237,8 +246,21 @@ function chooseName(n){
  document.getElementById('chooseSection').style.display='block';
  loadSelections();window.scrollTo(0,0);
 }
+function chooseTypedName(){
+ var input=document.getElementById('newNameInput');
+ var raw=(input.value||'').trim().replace(/\s+/g,' ');
+ if(!raw){showMsg('உங்கள் பெயரை type பண்ணுங்கள்');input.focus();return}
+ var bare=raw.replace(/^Sis\.\s*/i,'').replace(/^Sister\s+/i,'');
+ var key=bare.toLowerCase();
+ var existing=NAMES.find(function(n){return n.replace(/^Sis\.\s*/i,'').toLowerCase()===key});
+ var selected=SELECTIONS.find(function(x){return x.name.replace(/^Sis\.\s*/i,'').toLowerCase()===key});
+ if(selected){showMsg('நீங்கள் ஏற்கனவே ஒரு தலைப்பு தேர்ந்தெடுத்துவிட்டீர்கள்.');return}
+ document.getElementById('msgBox').style.display='none';
+ chooseName(existing||('Sis. '+bare));
+}
 function changeName(){
  chosenName='';window.__inFlow=false;
+ var typed=document.getElementById('newNameInput');if(typed)typed.value='';
  document.getElementById('chosenBar').style.display='none';
  document.getElementById('chooseSection').style.display='none';
  document.getElementById('nameBox').style.display='block';
