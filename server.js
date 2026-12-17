@@ -389,9 +389,6 @@ function loadPrayerDone() {
     if (today >= '2026-12-15' && (!week['2026-12-15'] || !week['2026-12-15'].length)) {
       week['2026-12-15'] = cleanList(['Sis. சுஜிதா', 'Sis. கிருபா முனுசாமி', 'Sis. ஸ்ரீலதா', 'Sis. ஜேனட் செல்வின்', 'Sis. ஹில்சியா', 'Sis. அணி', 'Sis. கிருபாவதி', 'Sis. அனிதா D', 'Sis. சாந்தி சுரேஷ்', 'Sis. ஜாய்தாசன்', 'Sis. ரோஸ்மேரி பிரான்சிஸ்']);
     }
-    if (today >= '2026-12-16' && (!week['2026-12-16'] || !week['2026-12-16'].length)) {
-      week['2026-12-16'] = cleanList(['Sis. ஸ்டெல்லா எஸ்தர்', 'Sis. ஜாய்தாசன்', 'Sis. சகுந்தலா', 'Sis. சுபா', 'Sis. வசந்தா', 'Sis. அனிதா D', 'Sis. ரோஸ்மேரி பிரான்சிஸ்', 'Sis. ஸ்ரீலதா', 'Sis. ஜேனட் செல்வின்', 'Sis. ஹில்சியா', 'Sis. சுஜிதா', 'Sis. அணி', 'Sis. செல்வகுமாரி']);
-    }
   }
   // Chain Prayer: DAILY (unchanged) — clears at 4:30 AM IST.
   // New shape: {date, prayer: [], nation: [], names: []}. Old shape
@@ -534,6 +531,17 @@ function loadWorshipSongs() {
 function saveWorshipSongs(list) {
   try { fs.writeFileSync(WORSHIP_SONGS_FILE, JSON.stringify(list, null, 2)); }
   catch (e) { log({ event: 'worship_songs_save_error', error: String(e).slice(0, 200) }); }
+}
+// Vedha Dhiyanam topic selections (2026-12-16): sister types name,
+// chooses one sermon topic (Week 1-3), sends. One topic per sister and
+// one sister per topic — duplicates blocked server-side.
+const VEDHA_TOPICS_FILE = path.join(__dirname, 'vedha-topics.json');
+function loadVedhaTopics() {
+  try { const a = JSON.parse(fs.readFileSync(VEDHA_TOPICS_FILE, 'utf8')); return Array.isArray(a) ? a : []; } catch { return []; }
+}
+function saveVedhaTopics(list) {
+  try { fs.writeFileSync(VEDHA_TOPICS_FILE, JSON.stringify(list, null, 2)); }
+  catch (e) { log({ event: 'vedha_topics_save_error', error: String(e).slice(0, 200) }); }
 }
 
 // Repeat block (Sujitha, 2026-12-15): a song sung/submitted within the
@@ -1759,6 +1767,65 @@ const server = http.createServer((req, res) => {
       }); return;
     }
     res.writeHead(405,{'Content-Type':'application/json'});res.end(JSON.stringify({error:'method not allowed'}));return;
+  }
+
+  if (url.pathname === '/api/vedha-topics') {
+    res.setHeader('Access-Control-Allow-Origin', '*');
+    res.setHeader('Access-Control-Allow-Methods', 'GET, POST, OPTIONS');
+    res.setHeader('Access-Control-Allow-Headers', 'Content-Type');
+    if (req.method === 'OPTIONS') { res.writeHead(204); res.end(); return; }
+    if (req.method === 'GET') {
+      res.writeHead(200, { 'Content-Type': 'application/json' });
+      res.end(JSON.stringify({ selections: loadVedhaTopics() }));
+      return;
+    }
+    if (req.method === 'POST') {
+      let body = '';
+      req.on('data', (chunk) => { body += chunk; if (body.length > 10000) req.destroy(); });
+      req.on('end', () => {
+        let payload = {};
+        try { payload = JSON.parse(body || '{}'); } catch {}
+        const raw = cleanName(payload.name || '');
+        const week = parseInt(payload.week, 10);
+        const day = cleanName(payload.day || '').slice(0, 30);
+        const title = cleanName(payload.title || '').slice(0, 200);
+        const verse = cleanName(payload.verse || '').slice(0, 60);
+        if (!raw || raw.length > MAX_NAME_LEN || ![1,2,3].includes(week) || !day || !title) {
+          res.writeHead(400, { 'Content-Type': 'application/json' });
+          res.end(JSON.stringify({ error: 'name, week, day, title required' }));
+          return;
+        }
+        const name = canonicalName(raw, []) || withSis(raw);
+        const list = loadVedhaTopics();
+        const mine = list.find((x) => normName(x.name) === normName(name));
+        if (mine) {
+          if (mine.week === week && mine.day === day && mine.title === title) {
+            res.writeHead(200, { 'Content-Type': 'application/json' });
+            res.end(JSON.stringify({ ok: true, already: true, selection: mine, selections: list }));
+          } else {
+            res.writeHead(409, { 'Content-Type': 'application/json' });
+            res.end(JSON.stringify({ error: 'already-selected', message: 'நீங்கள் ஏற்கனவே ஒரு தலைப்பு தேர்ந்தெடுத்துவிட்டீர்கள்.', selection: mine, selections: list }));
+          }
+          return;
+        }
+        const taken = list.find((x) => x.week === week && x.day === day && x.title === title);
+        if (taken) {
+          res.writeHead(409, { 'Content-Type': 'application/json' });
+          res.end(JSON.stringify({ error: 'topic-taken', message: 'இந்தத் தலைப்பை ஏற்கனவே வேறு ஒருவர் தேர்ந்தெடுத்துவிட்டார்கள். வேறு தலைப்பு தேர்ந்தெடுங்கள்.', selections: list }));
+          return;
+        }
+        const selection = { id: Date.now().toString(36) + '-' + Math.random().toString(36).slice(2, 8), name, week, day, title, verse, receivedAt: new Date().toISOString() };
+        list.push(selection);
+        saveVedhaTopics(list);
+        log({ event: 'vedha_topic', name, week, day });
+        res.writeHead(200, { 'Content-Type': 'application/json' });
+        res.end(JSON.stringify({ ok: true, selection, selections: list }));
+      });
+      return;
+    }
+    res.writeHead(405, { 'Content-Type': 'application/json' });
+    res.end(JSON.stringify({ error: 'method not allowed' }));
+    return;
   }
 
   res.writeHead(404, { 'Content-Type': 'text/plain' });
