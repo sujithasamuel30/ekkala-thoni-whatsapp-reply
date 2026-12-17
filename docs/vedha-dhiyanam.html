@@ -13,6 +13,7 @@ body{background:linear-gradient(180deg,#022c2c,#064e4a);margin:0;padding:16px;co
 .header{background:linear-gradient(160deg,#064e4a,#0f766e);border:3px solid #d4af37;border-radius:20px;padding:14px 16px;text-align:center;color:#fff6d5;margin-bottom:14px}
 .header h1{margin:0;font-size:26px;line-height:1.35}
 .header .sub{margin-top:5px;font-size:17px;font-weight:700;color:#f5d76e}
+.titlenote{background:#fef9c3;border:3px solid #d4af37;border-radius:16px;padding:12px 14px;margin:0 0 14px;text-align:center;font-size:18px;font-weight:800;line-height:1.6;color:#064e4a;overflow-wrap:break-word}
 .instruction{text-align:center;font-size:21px;font-weight:800;margin:0 0 14px;line-height:1.5;color:#15803d}
 button.topic{display:block;width:100%;text-align:left;font-size:23px;font-weight:800;line-height:1.5;padding:18px 18px;margin:0 0 12px;border-radius:16px;border:3px solid #0f766e;background:#ffffff;color:#042f2e;cursor:pointer;box-shadow:0 3px 8px rgba(0,0,0,.12)}
 button.topic .day{display:inline-block;font-size:19px;color:#fff;border-radius:999px;padding:3px 14px;margin-bottom:6px}
@@ -75,6 +76,7 @@ button.topic .takennote{display:block;margin-top:8px;font-size:19px;font-weight:
 <h1>வேத தியானம்</h1>
 <div class="sub">21 தலைப்புகள்</div>
 </div>
+<p class="titlenote">இங்கு வேத தியானக் குறிப்புகள் உள்ளன. பிடித்ததைப் பயன்படுத்திக்கொள்ளலாம்!</p>
 
 <div id="listView">
 <div class="namebox" id="nameBox">
@@ -107,7 +109,7 @@ button.topic .takennote{display:block;margin-top:8px;font-size:19px;font-weight:
 <div class="dialogoverlay" id="takenDialog" onclick="if(event.target===this)closeTakenDialog()">
 <div class="dialogbox">
 <p id="takenDialogText"></p>
-<button class="dialogok" onclick="closeTakenDialog()">சரி / OK</button>
+<button class="dialogok" onclick="closeTakenDialog()">OK</button>
 </div>
 </div>
 
@@ -211,7 +213,7 @@ var listEl=document.getElementById('topicList');
 function esc(s){return String(s||'').replace(/&/g,'&amp;').replace(/</g,'&lt;')}
 function takenBy(w,t){return SELECTIONS.find(function(x){return x.week===w&&x.day===t.day&&x.title===t.title})}
 function showMsg(m){var b=document.getElementById('msgBox');b.textContent=m;b.style.display='block';window.scrollTo(0,0)}
-function showTakenDialog(taken){document.getElementById('takenDialogText').innerHTML='✅ இந்தத் தலைப்பு ஏற்கனவே தேர்ந்தெடுக்கப்பட்டது.<br>'+esc(disp(taken.name));document.getElementById('takenDialog').classList.add('show')}
+function showTakenDialog(taken){document.getElementById('takenDialogText').innerHTML='✅ இந்தத் தலைப்பு ஏற்கனவே தேர்ந்தெடுக்கப்பட்டது.';document.getElementById('takenDialog').classList.add('show')}
 function closeTakenDialog(){document.getElementById('takenDialog').classList.remove('show')}
 var NAMES=["Sis. ஹெலன்","Sis. சாந்தி சுரேஷ்","Sis. ஜேனட் செல்வின்","Sis. ரூபி ஜேசுதாஸ்","Sis. கிருபாவதி","Sis. கஸ்தூரி"];
 var DISPLAY={'Sis. Rachel':'Sis. ரேச்சல்','Sis. அனிதா D':'Sis. அனிதா டி'};
