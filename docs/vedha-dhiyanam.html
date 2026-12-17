@@ -8,31 +8,31 @@
 <link href="https://fonts.googleapis.com/css2?family=Noto+Serif+Tamil:wght@400;700;800&display=swap" rel="stylesheet">
 <style>
 *{font-family:"Noto Serif Tamil",serif!important;box-sizing:border-box}
-body{background:linear-gradient(180deg,#f3ead9,#fdf3d0);margin:0;padding:16px;color:#222}
+body{background:linear-gradient(180deg,#ddd6fe,#f5f3ff);margin:0;padding:16px;color:#222}
 .wrap{max-width:560px;margin:auto}
-.header{background:linear-gradient(160deg,#4a2c14,#7a4a1e);border:3px solid #d4af37;border-radius:20px;padding:22px 16px;text-align:center;color:#fff6d5;margin-bottom:16px}
+.header{background:linear-gradient(160deg,#3b0764,#6d28d9);border:3px solid #d4af37;border-radius:20px;padding:22px 16px;text-align:center;color:#fff6d5;margin-bottom:16px}
 .header h1{margin:0;font-size:32px;line-height:1.35}
 .header .sub{margin-top:8px;font-size:20px;font-weight:700;color:#f5d76e}
 .instruction{text-align:center;font-size:21px;font-weight:700;margin:0 0 14px;line-height:1.5}
-button.topic{display:block;width:100%;text-align:left;font-size:23px;font-weight:800;line-height:1.5;padding:18px 18px;margin:0 0 12px;border-radius:16px;border:3px solid #b8860b;background:#fffdf4;color:#3a2408;cursor:pointer;box-shadow:0 3px 8px rgba(0,0,0,.12)}
+button.topic{display:block;width:100%;text-align:left;font-size:23px;font-weight:800;line-height:1.5;padding:18px 18px;margin:0 0 12px;border-radius:16px;border:3px solid #7c3aed;background:#ffffff;color:#2e1065;cursor:pointer;box-shadow:0 3px 8px rgba(0,0,0,.12)}
 button.topic .day{display:inline-block;font-size:19px;color:#fff;border-radius:999px;padding:3px 14px;margin-bottom:6px}
 button.topic:active{transform:scale(.99)}
 .detail{display:none}
 .detail.show{display:block}
-.detail .box{background:#fffdf4;border:3px solid #b8860b;border-radius:18px;padding:20px 18px;margin-bottom:14px}
-.detail h2{margin:0 0 10px;font-size:28px;line-height:1.45;color:#4a2c14}
+.detail .box{background:#ffffff;border:3px solid #7c3aed;border-radius:18px;padding:20px 18px;margin-bottom:14px}
+.detail h2{margin:0 0 10px;font-size:28px;line-height:1.45;color:#3b0764}
 .detail .verse{font-size:23px;font-weight:800;color:#b91c1c;line-height:1.6}
 .detail .label{display:inline-block;font-size:20px;font-weight:800;color:#fff;border-radius:999px;padding:4px 16px;margin-bottom:10px}
 .detail p{font-size:22px;font-weight:700;line-height:1.75;margin:0}
 .detail ul{margin:0;padding-left:26px}
 .detail li{font-size:22px;font-weight:700;line-height:1.75;margin-bottom:8px}
-.backbtn{display:block;width:100%;font-size:22px;font-weight:800;padding:16px;border-radius:16px;border:none;background:linear-gradient(160deg,#7a4a1e,#4a2c14);color:#fff6d5;cursor:pointer;margin-bottom:12px}
+.backbtn{display:block;width:100%;font-size:22px;font-weight:800;padding:16px;border-radius:16px;border:none;background:linear-gradient(160deg,#6d28d9,#3b0764);color:#fff6d5;cursor:pointer;margin-bottom:12px}
 .weekrow{display:flex;gap:10px;margin-bottom:16px}
-button.week{flex:1;font-size:22px;font-weight:800;padding:16px 4px;border-radius:16px;border:3px solid #b8860b;background:#fffdf4;color:#4a2c14;cursor:pointer}
-button.week.active{background:linear-gradient(160deg,#7a4a1e,#4a2c14);color:#fff6d5}
+button.week{flex:1;font-size:22px;font-weight:800;padding:16px 4px;border-radius:16px;border:3px solid #7c3aed;background:#ffffff;color:#3b0764;cursor:pointer}
+button.week.active{background:linear-gradient(160deg,#6d28d9,#3b0764);color:#fff6d5}
 .detail .versetext{font-size:22px;font-weight:700;line-height:1.75;margin-top:10px;color:#222}
-.namebox{background:#fffdf4;border:3px solid #b8860b;border-radius:18px;padding:18px;margin-bottom:16px}
-.namebox label{display:block;font-size:22px;font-weight:800;margin-bottom:10px;color:#4a2c14}
+.namebox{background:#ffffff;border:3px solid #7c3aed;border-radius:18px;padding:18px;margin-bottom:16px}
+.namebox label{display:block;font-size:22px;font-weight:800;margin-bottom:10px;color:#3b0764}
 .namebox input{width:100%;font-size:24px;font-weight:700;padding:16px;border-radius:14px;border:3px solid #b8860b;background:#fff}
 .sendbtn{display:block;width:100%;font-size:24px;font-weight:800;padding:18px;border-radius:16px;border:none;background:linear-gradient(160deg,#059669,#065f46);color:#fff;cursor:pointer;margin-bottom:12px}
 .sendbtn:disabled{background:#9ca3af}
@@ -42,7 +42,7 @@ button.week.active{background:linear-gradient(160deg,#7a4a1e,#4a2c14);color:#fff
 .selectedbox p{font-size:21px;font-weight:700;line-height:1.7;margin:0 0 8px}
 .msg{display:none;background:#fff7ed;border:3px solid #d97706;border-radius:16px;padding:16px;font-size:22px;font-weight:800;line-height:1.6;margin-bottom:14px;text-align:center}
 .namegrid{display:grid;grid-template-columns:1fr 1fr;gap:10px}
-button.sister{font-size:21px;font-weight:800;line-height:1.45;padding:16px 8px;border-radius:16px;border:3px solid #b8860b;background:#fff;color:#3a2408;cursor:pointer}
+button.sister{font-size:21px;font-weight:800;line-height:1.45;padding:16px 8px;border-radius:16px;border:3px solid #7c3aed;background:#f5f3ff;color:#2e1065;cursor:pointer}
 .chosenbar{display:none;background:#ecfdf5;border:3px solid #059669;border-radius:16px;padding:16px;margin-bottom:14px;text-align:center;font-size:24px;font-weight:800;color:#065f46}
 .changebtn{margin-top:10px;font-size:19px;font-weight:800;padding:10px 18px;border-radius:999px;border:2px solid #059669;background:#fff;color:#065f46;cursor:pointer}
 
