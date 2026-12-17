@@ -272,7 +272,7 @@ showWeek(1);
 renderNames();
 loadSelections();
 setInterval(function(){fetch(API,{cache:'no-store'}).then(function(r){return r.json()}).then(function(d){SELECTIONS=d.selections||[];renderSelected();if(window.__inFlow&&!window.__detailOpen)showWeek(currentWeek,true)}).catch(function(){})},10000);
-function fmt(s){return esc(s).replace(/\*\*([^*]+)\*\*/g,'<b>$1</b>').replace(/\*([^*]+)\*/g,'<i>$1</i>')}
+function fmt(s){return esc(s).replace(/\*\*செயல்பாடு:\*\*/g,'<b style="color:#15803d">செயல்பாடு:</b>').replace(/\*\*([^*]+)\*\*/g,'<b>$1</b>').replace(/\*([^*]+)\*/g,'<i>$1</i>')}
 function showTopic(w,i){
  var t=WEEKS[w][i]; var d=(DEEP[w]||[])[i]||{};
  window.__detailOpen=true;
