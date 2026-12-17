@@ -53,6 +53,7 @@ button.topic:active{transform:scale(.99)}
 .newperson label{color:#b45309}
 .newperson input{width:100%;font-size:22px;font-weight:800;padding:15px;border-radius:14px;border:3px solid #d97706;background:#fffbeb;color:#042f2e;margin-bottom:10px}
 .newperson button{display:block;width:100%;font-size:22px;font-weight:900;padding:15px;border-radius:14px;border:none;background:linear-gradient(160deg,#d97706,#92400e);color:#fff;cursor:pointer}
+button.sister.booked{opacity:.45;filter:grayscale(1);background:#e5e7eb;color:#6b7280;border-color:#9ca3af;box-shadow:none;pointer-events:none;cursor:default}
 button.sister{font-size:21px;font-weight:800;line-height:1.45;padding:16px 8px;border-radius:16px;border:3px solid #0f766e;background:#f0fdf9;color:#042f2e;cursor:pointer}
 .chosenbar{display:none;background:#ecfdf5;border:3px solid #059669;border-radius:16px;padding:16px;margin-bottom:14px;text-align:center;font-size:24px;font-weight:800;color:#065f46}
 .changebtn{margin-top:10px;font-size:19px;font-weight:800;padding:10px 18px;border-radius:999px;border:2px solid #059669;background:#fff;color:#065f46;cursor:pointer}
@@ -220,9 +221,9 @@ function disp(n){return DISPLAY[n]||n}
 function renderNames(){
  var grid=document.getElementById('nameGrid');grid.innerHTML='';
  NAMES.forEach(function(n){
-  if(SELECTIONS.some(function(x){return x.name===n}))return;
-  var b=document.createElement('button');b.className='sister';b.textContent=disp(n);
-  b.onclick=function(){chooseName(n)};
+  var booked=SELECTIONS.some(function(x){return x.name===n});
+  var b=document.createElement('button');b.className='sister'+(booked?' booked':'');b.textContent=disp(n);
+  if(booked){b.disabled=true;}else{b.onclick=function(){chooseName(n)};}
   grid.appendChild(b);
  });
 }
