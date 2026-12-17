@@ -41,6 +41,11 @@ button.week.active{background:linear-gradient(160deg,#7a4a1e,#4a2c14);color:#fff
 .selectedbox h2{margin:0 0 10px;font-size:24px;color:#065f46}
 .selectedbox p{font-size:21px;font-weight:700;line-height:1.7;margin:0 0 8px}
 .msg{display:none;background:#fff7ed;border:3px solid #d97706;border-radius:16px;padding:16px;font-size:22px;font-weight:800;line-height:1.6;margin-bottom:14px;text-align:center}
+.namegrid{display:grid;grid-template-columns:1fr 1fr;gap:10px}
+button.sister{font-size:21px;font-weight:800;line-height:1.45;padding:16px 8px;border-radius:16px;border:3px solid #b8860b;background:#fff;color:#3a2408;cursor:pointer}
+.chosenbar{display:none;background:#ecfdf5;border:3px solid #059669;border-radius:16px;padding:16px;margin-bottom:14px;text-align:center;font-size:24px;font-weight:800;color:#065f46}
+.changebtn{margin-top:10px;font-size:19px;font-weight:800;padding:10px 18px;border-radius:999px;border:2px solid #059669;background:#fff;color:#065f46;cursor:pointer}
+.typebtn{width:100%;margin-top:10px;font-size:21px;font-weight:800;padding:14px;border-radius:14px;border:none;background:#7a4a1e;color:#fff6d5;cursor:pointer}
 </style></head>
 <body>
 <button onclick="location.href='whatsapp://send?phone=15519986764';setTimeout(function(){if(!document.hidden)location.href='https://wa.me/15519986764'},1500)" style="position:fixed;top:10px;right:10px;z-index:9999;background:#d40000;color:#fff;border:none;border-radius:999px;padding:10px 16px;font-size:18px;font-weight:900">✕ Close</button>
@@ -51,11 +56,16 @@ button.week.active{background:linear-gradient(160deg,#7a4a1e,#4a2c14);color:#fff
 </div>
 
 <div id="listView">
-<div class="namebox">
-<label>👉 உங்கள் பெயர் type பண்ணுங்கள்</label>
+<div class="namebox" id="nameBox">
+<label>👉 உங்கள் பெயரை touch பண்ணுங்கள்</label>
+<div class="namegrid" id="nameGrid"></div>
+<label style="margin-top:16px">பெயர் இல்லையா? Type பண்ணுங்கள்</label>
 <input id="sisterName" type="text" placeholder="English / Tamil type பண்ணுங்கள்" autocomplete="off">
+<button class="typebtn" onclick="chooseTypedName()">அடுத்து 👉</button>
 </div>
+<div class="chosenbar" id="chosenBar"></div>
 <div class="msg" id="msgBox"></div>
+<div id="chooseSection" style="display:none">
 <div class="weekrow">
 <button class="week active" id="weekBtn1" onclick="showWeek(1)">Week 1</button>
 <button class="week" id="weekBtn2" onclick="showWeek(2)">Week 2</button>
@@ -66,6 +76,12 @@ button.week.active{background:linear-gradient(160deg,#7a4a1e,#4a2c14);color:#fff
 <div class="selectedbox" id="selectedBox" style="display:none">
 <h2>✅ தேர்ந்தெடுத்தவர்கள்</h2>
 <div id="selectedList"></div>
+</div>
+</div>
+<button class="backbtn" id="selectedBtn" onclick="toggleSelected()">✅ தேர்ந்தெடுத்தவர்கள் list</button>
+<div class="selectedbox" id="selectedBox2" style="display:none">
+<h2>✅ தேர்ந்தெடுத்தவர்கள்</h2>
+<div id="selectedList2"></div>
 </div>
 </div>
 
@@ -175,13 +191,54 @@ var listEl=document.getElementById('topicList');
 function esc(s){return String(s||'').replace(/&/g,'&amp;').replace(/</g,'&lt;')}
 function takenBy(w,t){return SELECTIONS.find(function(x){return x.week===w&&x.day===t.day&&x.title===t.title})}
 function showMsg(m){var b=document.getElementById('msgBox');b.textContent=m;b.style.display='block';window.scrollTo(0,0)}
+var NAMES=["Sis. மல்லிகா ஜெயசிங்","Sis. கிருபா முனுசாமி","Sis. ஹெப்சி மோசஸ்","Sis. ஜேனட் செல்வின்","Sis. சுஜிதா","Sis. அனிதா D","Sis. ரூபி","Sis. சுபா","Sis. மங்களம்","Sis. தியாக ஜோதி","Sis. கிருபாவதி","Sis. ஜூலி நெல்சன்","Sis. ஜெர்லின்","Sis. செல்வகுமாரி","Sis. ரஜூலா","Sis. ஜாய்தாசன்","Sis. வசந்தா","Sis. ஜோஸ்பின் அணி","Sis. ஹில்சியா","Sis. ரோஸ்மேரி பிரான்சிஸ்","Sis. சாந்தி சுரேஷ்","Sis. ஸ்ரீலதா","Sis. ஸ்டெல்லா எஸ்தர்","Sis. கஸ்தூரி","Sis. அணி","Sis. கிறிஸ்டி செல்வகுமார்","Sis. பிளசி","Sis. சகுந்தலா","Sis. Rachel"];
+var DISPLAY={'Sis. Rachel':'Sis. ரேச்சல்','Sis. அனிதா D':'Sis. அனிதா டி'};
+var chosenName='';
+function disp(n){return DISPLAY[n]||n}
+function renderNames(){
+ var grid=document.getElementById('nameGrid');grid.innerHTML='';
+ NAMES.slice().sort(function(a,b){return disp(a).localeCompare(disp(b),'ta')}).forEach(function(n){
+  if(SELECTIONS.some(function(x){return x.name===n}))return;
+  var b=document.createElement('button');b.className='sister';b.textContent=disp(n);
+  b.onclick=function(){chooseName(n)};
+  grid.appendChild(b);
+ });
+}
+function chooseName(n){
+ chosenName=n;
+ document.getElementById('nameBox').style.display='none';
+ var bar=document.getElementById('chosenBar');
+ bar.innerHTML=esc(disp(n))+'<br><button class="changebtn" onclick="changeName()">பெயர் மாற்ற</button>';
+ bar.style.display='block';
+ document.getElementById('chooseSection').style.display='block';
+ showWeek(currentWeek);window.scrollTo(0,0);
+}
+function chooseTypedName(){
+ var n=document.getElementById('sisterName').value.trim();
+ if(!n){showMsg('முதலில் உங்கள் பெயர் type பண்ணுங்கள்');return}
+ if(!/^sis\./i.test(n))n='Sis. '+n;
+ chooseName(n);
+}
+function changeName(){
+ chosenName='';
+ document.getElementById('chosenBar').style.display='none';
+ document.getElementById('chooseSection').style.display='none';
+ document.getElementById('nameBox').style.display='block';
+ renderNames();window.scrollTo(0,0);
+}
+function toggleSelected(){
+ var b=document.getElementById('selectedBox2');
+ b.style.display=b.style.display==='none'?'block':'none';
+ renderSelected();
+}
 function renderSelected(){
- var box=document.getElementById('selectedBox');
- if(!SELECTIONS.length){box.style.display='none';return}
- box.style.display='block';
- document.getElementById('selectedList').innerHTML=SELECTIONS.map(function(x,i){
-  return '<p>'+(i+1)+'. '+esc(x.name)+' — Week '+x.week+' '+esc(x.day)+'<br>'+esc(x.title)+'</p>';
- }).join('');
+ var html=SELECTIONS.length?SELECTIONS.map(function(x,i){
+  return '<p>'+(i+1)+'. '+esc(disp(x.name))+' — Week '+x.week+' '+esc(x.day)+'<br>'+esc(x.title)+'</p>';
+ }).join(''):'<p>இன்னும் யாரும் தேர்ந்தெடுக்கவில்லை.</p>';
+ document.getElementById('selectedList').innerHTML=html;
+ document.getElementById('selectedList2').innerHTML=html;
+ document.getElementById('selectedBox').style.display=SELECTIONS.length?'block':'none';
+ renderNames();
 }
 function loadSelections(){
  fetch(API,{cache:'no-store'}).then(function(r){return r.json()}).then(function(d){
@@ -203,6 +260,7 @@ function showWeek(w){
  window.scrollTo(0,0);
 }
 showWeek(1);
+renderNames();
 loadSelections();
 function showTopic(w,i){
  var t=WEEKS[w][i];
@@ -223,8 +281,8 @@ function showTopic(w,i){
  window.scrollTo(0,0);
 }
 function sendTopic(w,i){
- var name=document.getElementById('sisterName').value.trim();
- if(!name){showList();showMsg('முதலில் உங்கள் பெயர் type பண்ணுங்கள்');document.getElementById('sisterName').focus();return}
+ var name=chosenName;
+ if(!name){showList();showMsg('முதலில் உங்கள் பெயரை touch பண்ணுங்கள்');return}
  var t=WEEKS[w][i];
  fetch(API,{method:'POST',headers:{'Content-Type':'application/json'},
   body:JSON.stringify({name:name,week:w,day:t.day,title:t.title,verse:t.verse})})
@@ -232,9 +290,11 @@ function sendTopic(w,i){
  .then(function(res){
   if(res.d.selections){SELECTIONS=res.d.selections;renderSelected()}
   showList();
-  if(res.ok)showMsg('✅ Send ஆயிடுச்சு. '+(res.d.selection?res.d.selection.name:name)+' — '+t.title);
-  else showMsg(res.d.message||'Send ஆகலை. மறுபடியும் try பண்ணுங்கள்.');
-  showWeek(w);
+  if(res.ok){
+   changeName();
+   document.getElementById('selectedBox2').style.display='block';renderSelected();
+   showMsg('✅ Send ஆயிடுச்சு. '+(res.d.selection?disp(res.d.selection.name):disp(name))+' — '+t.title);
+  }else{showMsg(res.d.message||'Send ஆகலை. மறுபடியும் try பண்ணுங்கள்.');showWeek(w)}
  }).catch(function(){showList();showMsg('Send ஆகலை. மறுபடியும் try பண்ணுங்கள்.');showWeek(w)});
 }
 function showList(){
