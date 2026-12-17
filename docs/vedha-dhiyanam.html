@@ -191,7 +191,7 @@ var listEl=document.getElementById('topicList');
 function esc(s){return String(s||'').replace(/&/g,'&amp;').replace(/</g,'&lt;')}
 function takenBy(w,t){return SELECTIONS.find(function(x){return x.week===w&&x.day===t.day&&x.title===t.title})}
 function showMsg(m){var b=document.getElementById('msgBox');b.textContent=m;b.style.display='block';window.scrollTo(0,0)}
-var NAMES=["Sis. மல்லிகா ஜெயசிங்","Sis. கிருபா முனுசாமி","Sis. ஹெப்சி மோசஸ்","Sis. ஜேனட் செல்வின்","Sis. சுஜிதா","Sis. அனிதா D","Sis. ரூபி","Sis. சுபா","Sis. மங்களம்","Sis. தியாக ஜோதி","Sis. கிருபாவதி","Sis. ஜூலி நெல்சன்","Sis. ஜெர்லின்","Sis. செல்வகுமாரி","Sis. ரஜூலா","Sis. ஜாய்தாசன்","Sis. வசந்தா","Sis. ஜோஸ்பின் அணி","Sis. ஹில்சியா","Sis. ரோஸ்மேரி பிரான்சிஸ்","Sis. சாந்தி சுரேஷ்","Sis. ஸ்ரீலதா","Sis. ஸ்டெல்லா எஸ்தர்","Sis. கஸ்தூரி","Sis. அணி","Sis. கிறிஸ்டி செல்வகுமார்","Sis. பிளசி","Sis. சகுந்தலா","Sis. Rachel"];
+var NAMES=["Sis. மல்லிகா ஜெயசிங்","Sis. கிருபா முனுசாமி","Sis. ஹெப்சி மோசஸ்","Sis. ஜேனட் செல்வின்","Sis. சுஜிதா","Sis. அனிதா D","Sis. ரூபி","Sis. சுபா","Sis. மங்களம்","Sis. தியாக ஜோதி","Sis. கிருபாவதி","Sis. ஜூலி நெல்சன்","Sis. ஜெர்லின்","Sis. செல்வகுமாரி","Sis. ரஜூலா","Sis. ஜாய்தாசன்","Sis. வசந்தா","Sis. ஜோஸ்பின் அணி","Sis. ஹில்சியா","Sis. ரோஸ்மேரி பிரான்சிஸ்","Sis. சாந்தி சுரேஷ்","Sis. ஸ்ரீலதா","Sis. ஸ்டெல்லா எஸ்தர்","Sis. கஸ்தூரி","Sis. அணி","Sis. கிறிஸ்டி செல்வகுமார்","Sis. பிளசி","Sis. சகுந்தலா","Sis. Rachel","Sis. ஹெலன்"];
 var DISPLAY={'Sis. Rachel':'Sis. ரேச்சல்','Sis. அனிதா D':'Sis. அனிதா டி'};
 var chosenName='';
 function disp(n){return DISPLAY[n]||n}
