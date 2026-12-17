@@ -65,13 +65,6 @@ button.sister{font-size:21px;font-weight:800;line-height:1.45;padding:16px 8px;b
 .detail .prayerbox{background:#fce7f3;border:4px solid #db2777;white-space:pre-line}
 .typebtn{width:100%;margin-top:10px;font-size:21px;font-weight:800;padding:14px;border-radius:14px;border:none;background:#7a4a1e;color:#fff6d5;cursor:pointer}
 .wrap,.detail .box,button.topic,.detail h2,.detail .pointhead,.detail .pointbody,.detail p,.detail li,.detail .verse,.detail .versetext,.selectedrow,.header h1{overflow-wrap:break-word;max-width:100%}
-button.topic.taken-topic{background:#e5e7eb;color:#6b7280;border-color:#9ca3af;box-shadow:none;opacity:.8}
-button.topic .takennote{display:block;margin-top:8px;font-size:19px;font-weight:800;color:#6b7280}
-.dialogoverlay{display:none;position:fixed;inset:0;background:rgba(0,0,0,.55);z-index:10000;align-items:center;justify-content:center;padding:20px}
-.dialogoverlay.show{display:flex}
-.dialogbox{background:#ffffff;border:4px solid #059669;border-radius:20px;padding:22px;max-width:420px;width:100%;text-align:center;box-shadow:0 8px 30px rgba(0,0,0,.35)}
-.dialogbox p{font-size:22px;font-weight:800;line-height:1.6;margin:0 0 16px;color:#042f2e;overflow-wrap:break-word}
-.dialogok{font-size:21px;font-weight:900;padding:12px 34px;border-radius:999px;border:none;background:linear-gradient(160deg,#059669,#065f46);color:#fff;cursor:pointer}
 </style></head>
 <body>
 <div class="wrap">
@@ -113,12 +106,6 @@ button.topic .takennote{display:block;margin-top:8px;font-size:19px;font-weight:
 <div id="detailView" class="detail">
 <div id="detailContent"></div>
 <button class="backbtn prevbtn" onclick="showList()">⬅️ முந்தைய பகுதி / Previous</button>
-</div>
-</div>
-<div class="dialogoverlay" id="takenDialog" onclick="if(event.target===this)closeTakenDialog()">
-<div class="dialogbox">
-<p id="takenDialogText"></p>
-<button class="dialogok" onclick="closeTakenDialog()">OK</button>
 </div>
 </div>
 
@@ -220,10 +207,7 @@ var SELECTIONS=[];
 var API='https://ekkala-thoni-whatsapp-reply.onrender.com/api/vedha-topics';
 var listEl=document.getElementById('topicList');
 function esc(s){return String(s||'').replace(/&/g,'&amp;').replace(/</g,'&lt;')}
-function takenBy(w,t){return SELECTIONS.find(function(x){return x.week===w&&x.day===t.day&&x.title===t.title})}
 function showMsg(m){var b=document.getElementById('msgBox');b.textContent=m;b.style.display='block';window.scrollTo(0,0)}
-function showTakenDialog(taken){document.getElementById('takenDialogText').innerHTML='✅ இந்தத் தலைப்பு ஏற்கனவே தேர்ந்தெடுக்கப்பட்டது.';document.getElementById('takenDialog').classList.add('show')}
-function closeTakenDialog(){document.getElementById('takenDialog').classList.remove('show')}
 var NAMES=["Sis. ஹெலன்","Sis. சாந்தி சுரேஷ்","Sis. ஜேனட் செல்வின்","Sis. ரூபி ஜேசுதாஸ்","Sis. கிருபாவதி","Sis. கஸ்தூரி"];
 var DISPLAY={'Sis. Rachel':'Sis. ரேச்சல்','Sis. அனிதா D':'Sis. அனிதா டி'};
 var chosenName='';
@@ -300,10 +284,9 @@ function showWeek(w,noScroll){
  [1,2,3].forEach(function(wk){
   WEEKS[wk].forEach(function(t,i){
    n++;
-   var taken=takenBy(wk,t);
-   var b=document.createElement('button');b.className='topic'+(taken?' taken-topic':'');
-   b.innerHTML='<span class="day" style="background:'+(taken?'#9ca3af':t.color)+'">'+n+'</span><br>'+esc(t.title)+(taken?'<span class="takennote">✅ ஏற்கனவே தேர்ந்தெடுக்கப்பட்டது</span>':'');
-   b.onclick=taken?(function(taken){return function(){showTakenDialog(taken)}})(taken):(function(wk,i){return function(){showTopic(wk,i)}})(wk,i);
+   var b=document.createElement('button');b.className='topic';
+   b.innerHTML='<span class="day" style="background:'+t.color+'">'+n+'</span><br>'+esc(t.title);
+   b.onclick=(function(wk,i){return function(){showTopic(wk,i)}})(wk,i);
    listEl.appendChild(b);
   });
  });
@@ -333,9 +316,7 @@ function showTopic(w,i){
   +(d.intro?'<div class="box introbox"><span class="label" style="background:#2563eb">முன்னுரை</span><p>'+fmt(d.intro)+'</p></div>':'')
   +pts
   +(d.closing?'<div class="box prayerbox"><span class="label" style="background:#db2777">முடிவு ஜெபம்</span><p>'+fmt(d.closing)+'</p></div>':'')
-  +(takenBy(w,t)
-    ? '<button class="sendbtn" disabled>✅ '+esc(takenBy(w,t).name)+' தேர்ந்தெடுத்துவிட்டார்கள்</button>'
-    : '<button class="sendbtn" onclick="sendTopic('+w+','+i+')">✅ இந்தத் தலைப்பை நான் தேர்ந்தெடுக்கிறேன் — Send</button>');
+  +'<button class="sendbtn" onclick="sendTopic('+w+','+i+')">✅ இந்தத் தலைப்பை நான் தேர்ந்தெடுக்கிறேன் — Send</button>';
  document.getElementById('listView').style.display='none';
  document.getElementById('detailView').classList.add('show');
  window.scrollTo(0,0);
