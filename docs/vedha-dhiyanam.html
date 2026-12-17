@@ -11,7 +11,7 @@
 body{background:linear-gradient(180deg,#022c2c,#064e4a);margin:0;padding:16px;color:#222}
 .wrap{max-width:560px;margin:auto;background:linear-gradient(180deg,#f0fdf9,#ccfbf1);border:3px solid #d4af37;border-radius:24px;padding:16px}
 .header{background:linear-gradient(160deg,#064e4a,#0f766e);border:3px solid #d4af37;border-radius:20px;padding:14px 16px;text-align:center;color:#fff6d5;margin-bottom:14px}
-.header h1{margin:0;font-size:26px;line-height:1.35}
+.header h1{margin:0;font-size:32px;line-height:1.35}
 .header .sub{margin-top:5px;font-size:17px;font-weight:700;color:#f5d76e}
 .titlenote{background:#fef9c3;border:3px solid #d4af37;border-radius:16px;padding:12px 14px;margin:0 0 14px;text-align:center;font-size:18px;font-weight:800;line-height:1.6;color:#064e4a;overflow-wrap:break-word}
 .instruction{text-align:center;font-size:21px;font-weight:800;margin:0 0 14px;line-height:1.5;color:#15803d}
@@ -38,6 +38,9 @@ button.topic:active{transform:scale(.99)}
 .namebox input{width:100%;font-size:24px;font-weight:700;padding:16px;border-radius:14px;border:3px solid #b8860b;background:#fff}
 .sendbtn{display:block;width:100%;font-size:24px;font-weight:800;padding:18px;border-radius:16px;border:none;background:linear-gradient(160deg,#059669,#065f46);color:#fff;cursor:pointer;margin-bottom:12px}
 .sendbtn:disabled{background:#9ca3af}
+.sendbox{background:linear-gradient(160deg,#059669,#065f46);border:4px solid #d4af37;border-radius:18px;padding:18px;margin-bottom:12px;text-align:center}
+.sendbox .sendtext{font-size:24px;font-weight:800;line-height:1.55;color:#fff;margin-bottom:14px;overflow-wrap:break-word}
+.sendbox .sendpill{display:block;width:100%;font-size:26px;font-weight:900;padding:14px;border-radius:999px;border:3px solid #d4af37;background:#ffffff;color:#065f46;cursor:pointer}
 .taken{display:block;margin-top:8px;font-size:20px;color:#065f46}
 .selectedbox{background:#ecfdf5;border:3px solid #059669;border-radius:18px;padding:18px;margin:16px 0}
 .selectedbox h2{margin:0 0 10px;font-size:24px;color:#065f46}
@@ -55,8 +58,8 @@ button.sister{font-size:21px;font-weight:800;line-height:1.45;padding:16px 8px;b
 .changebtn{margin-top:10px;font-size:19px;font-weight:800;padding:10px 18px;border-radius:999px;border:2px solid #059669;background:#fff;color:#065f46;cursor:pointer}
 
 .detail .titlebox{background:linear-gradient(160deg,#064e4a,#0f766e);border:4px solid #d4af37;color:#fff;padding:16px 18px}
-.detail .titlebox h2{color:#fff;font-size:21px;line-height:1.4;margin-bottom:0}
-.detail .pill{display:inline-block;background:#f5d76e;color:#064e4a;border-radius:999px;padding:3px 12px;font-size:15px;font-weight:900;margin-bottom:9px}
+.detail .titlebox h2{color:#fff;font-size:29px;line-height:1.4;margin-bottom:0}
+.detail .pill{display:inline-block;background:#f5d76e;color:#064e4a;border-radius:999px;padding:3px 12px;font-size:17px;font-weight:900;margin-bottom:9px}
 .detail .versebox{background:#fef9c3;border:4px solid #d4af37}
 .detail .introbox{background:#dbeafe;border:4px solid #2563eb}
 .detail .pointbox{border:4px solid #fff;padding:0;overflow:hidden}
@@ -73,7 +76,7 @@ button.sister{font-size:21px;font-weight:800;line-height:1.45;padding:16px 8px;b
 <h1>வேத தியானம்</h1>
 <div class="sub">21 தலைப்புகள்</div>
 </div>
-<p class="titlenote">இங்கு வேத தியானக் குறிப்புகள் உள்ளன. பிடித்ததைப் பயன்படுத்திக்கொள்ளலாம்!</p>
+<p class="titlenote" id="titleNote">இங்கு வேத தியானக் குறிப்புகள் உள்ளன. பிடித்ததைப் பயன்படுத்திக்கொள்ளலாம்!</p>
 
 <div id="listView">
 <div class="namebox" id="nameBox">
@@ -206,6 +209,7 @@ var currentWeek=1;
 var SELECTIONS=[];
 var API='https://ekkala-thoni-whatsapp-reply.onrender.com/api/vedha-topics';
 var listEl=document.getElementById('topicList');
+function updateNote(){var front=document.getElementById('listView').style.display!=='none'&&document.getElementById('nameBox').style.display!=='none';document.getElementById('titleNote').style.display=front?'block':'none'}
 function esc(s){return String(s||'').replace(/&/g,'&amp;').replace(/</g,'&lt;')}
 function showMsg(m){var b=document.getElementById('msgBox');b.textContent=m;b.style.display='block';window.scrollTo(0,0)}
 var NAMES=["Sis. ஹெலன்","Sis. சாந்தி சுரேஷ்","Sis. ஜேனட் செல்வின்","Sis. ரூபி ஜேசுதாஸ்","Sis. கிருபாவதி","Sis. கஸ்தூரி"];
@@ -228,7 +232,7 @@ function chooseName(n){
  bar.innerHTML=esc(disp(n))+'<br><button class="changebtn" onclick="changeName()">பெயர் மாற்ற</button>';
  bar.style.display='block';
  document.getElementById('chooseSection').style.display='block';
- loadSelections();window.scrollTo(0,0);
+ updateNote();loadSelections();window.scrollTo(0,0);
 }
 function chooseTypedName(){
  var input=document.getElementById('newNameInput');
@@ -248,14 +252,14 @@ function changeName(){
  document.getElementById('chosenBar').style.display='none';
  document.getElementById('chooseSection').style.display='none';
  document.getElementById('nameBox').style.display='block';
- renderNames();window.scrollTo(0,0);
+ updateNote();renderNames();window.scrollTo(0,0);
 }
 function goPrevious(){if(document.getElementById('selectedView').style.display==='block'){hideSelected()}else{showList()}}
 function showSelected(msg){
  window.__selectedOpen=true;document.getElementById('topPrev').style.display='inline-block';
  document.getElementById('listView').style.display='none';
  document.getElementById('detailView').classList.remove('show');
- document.getElementById('selectedView').style.display='block';
+ document.getElementById('selectedView').style.display='block';updateNote();
  var m=document.getElementById('selectedMsgBox');
  if(msg){m.textContent=msg;m.style.display='block'}else{m.style.display='none'}
  loadSelections();renderSelected();window.scrollTo(0,0);
@@ -263,7 +267,7 @@ function showSelected(msg){
 function hideSelected(){
  window.__selectedOpen=false;document.getElementById('topPrev').style.display='none';
  document.getElementById('selectedView').style.display='none';
- document.getElementById('listView').style.display='block';
+ document.getElementById('listView').style.display='block';updateNote();
  window.scrollTo(0,0);
 }
 function renderSelected(){
@@ -284,6 +288,7 @@ function showWeek(w,noScroll){
  [1,2,3].forEach(function(wk){
   WEEKS[wk].forEach(function(t,i){
    n++;
+   if(SELECTIONS.some(function(x){return x.title===t.title}))return;
    var b=document.createElement('button');b.className='topic';
    b.innerHTML='<span class="day" style="background:'+t.color+'">'+n+'</span><br>'+esc(t.title);
    b.onclick=(function(wk,i){return function(){showTopic(wk,i)}})(wk,i);
@@ -316,8 +321,8 @@ function showTopic(w,i){
   +(d.intro?'<div class="box introbox"><span class="label" style="background:#2563eb">முன்னுரை</span><p>'+fmt(d.intro)+'</p></div>':'')
   +pts
   +(d.closing?'<div class="box prayerbox"><span class="label" style="background:#db2777">முடிவு ஜெபம்</span><p>'+fmt(d.closing)+'</p></div>':'')
-  +'<button class="sendbtn" onclick="sendTopic('+w+','+i+')">✅ இந்தத் தலைப்பை நான் தேர்ந்தெடுக்கிறேன் — Send</button>';
- document.getElementById('listView').style.display='none';
+  +'<div class="sendbox"><div class="sendtext">✅ இந்தத் தலைப்பை நான் தேர்ந்தெடுக்கிறேன்</div><button class="sendpill" onclick="sendTopic('+w+','+i+')">Send</button></div>';
+ document.getElementById('listView').style.display='none';updateNote();
  document.getElementById('detailView').classList.add('show');
  window.scrollTo(0,0);
 }
@@ -334,16 +339,17 @@ function sendTopic(w,i){
   if(res.ok){
    changeName();
    showSelected('✅ Send ஆயிடுச்சு. '+(res.d.selection?disp(res.d.selection.name):disp(name))+' - '+t.title);
-  }else{showMsg(res.d.message||'Send ஆகலை. மறுபடியும் try பண்ணுங்கள்.');showWeek(w)}
+  }else{showMsg(res.d.message||'Send ஆகலை. மறுபடியும் try பண்ணுங்கள்.');loadSelections()}
  }).catch(function(){showList();showMsg('Send ஆகலை. மறுபடியும் try பண்ணுங்கள்.');showWeek(w)});
 }
 function showList(){
  window.__detailOpen=false;window.__selectedOpen=false;document.getElementById('topPrev').style.display='none';
  document.getElementById('selectedView').style.display='none';
  document.getElementById('detailView').classList.remove('show');
- document.getElementById('listView').style.display='block';
+ document.getElementById('listView').style.display='block';updateNote();
  window.scrollTo(0,0);
 }
+updateNote();
 </script>
 <script>(function(){setInterval(function(){try{if(window.__detailOpen||window.__inFlow||window.__selectedOpen)return;var a=document.activeElement;if(a&&(/INPUT|TEXTAREA|SELECT/.test(a.tagName)||a.isContentEditable))return;location.reload()}catch(e){}},10000)})();</script>
 </body></html>
