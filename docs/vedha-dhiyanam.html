@@ -8,8 +8,8 @@
 <link href="https://fonts.googleapis.com/css2?family=Noto+Serif+Tamil:wght@400;700;800&display=swap" rel="stylesheet">
 <style>
 *{font-family:"Noto Serif Tamil",serif!important;box-sizing:border-box}
-body{background:linear-gradient(180deg,#ddd6fe,#f5f3ff);margin:0;padding:16px;color:#222}
-.wrap{max-width:560px;margin:auto}
+body{background:linear-gradient(180deg,#1e0533,#3b0764);margin:0;padding:16px;color:#222}
+.wrap{max-width:560px;margin:auto;background:linear-gradient(180deg,#f5f3ff,#ede9fe);border:3px solid #d4af37;border-radius:24px;padding:16px}
 .header{background:linear-gradient(160deg,#3b0764,#6d28d9);border:3px solid #d4af37;border-radius:20px;padding:22px 16px;text-align:center;color:#fff6d5;margin-bottom:16px}
 .header h1{margin:0;font-size:32px;line-height:1.35}
 .header .sub{margin-top:8px;font-size:20px;font-weight:700;color:#f5d76e}
@@ -213,7 +213,7 @@ function renderNames(){
  });
 }
 function chooseName(n){
- chosenName=n;
+ chosenName=n;window.__inFlow=true;
  document.getElementById('nameBox').style.display='none';
  var bar=document.getElementById('chosenBar');
  bar.innerHTML=esc(disp(n))+'<br><button class="changebtn" onclick="changeName()">பெயர் மாற்ற</button>';
@@ -222,7 +222,7 @@ function chooseName(n){
  showWeek(currentWeek);window.scrollTo(0,0);
 }
 function changeName(){
- chosenName='';
+ chosenName='';window.__inFlow=false;
  document.getElementById('chosenBar').style.display='none';
  document.getElementById('chooseSection').style.display='none';
  document.getElementById('nameBox').style.display='block';
@@ -315,5 +315,5 @@ function showList(){
  window.scrollTo(0,0);
 }
 </script>
-<script>(function(){setInterval(function(){try{if(window.__detailOpen)return;var a=document.activeElement;if(a&&(/INPUT|TEXTAREA|SELECT/.test(a.tagName)||a.isContentEditable))return;location.reload()}catch(e){}},10000)})();</script>
+<script>(function(){setInterval(function(){try{if(window.__detailOpen||window.__inFlow)return;var a=document.activeElement;if(a&&(/INPUT|TEXTAREA|SELECT/.test(a.tagName)||a.isContentEditable))return;location.reload()}catch(e){}},10000)})();</script>
 </body></html>
