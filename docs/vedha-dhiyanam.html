@@ -27,18 +27,46 @@ button.topic:active{transform:scale(.99)}
 .detail ul{margin:0;padding-left:26px}
 .detail li{font-size:22px;font-weight:700;line-height:1.75;margin-bottom:8px}
 .backbtn{display:block;width:100%;font-size:22px;font-weight:800;padding:16px;border-radius:16px;border:none;background:linear-gradient(160deg,#7a4a1e,#4a2c14);color:#fff6d5;cursor:pointer;margin-bottom:12px}
+.weekrow{display:flex;gap:10px;margin-bottom:16px}
+button.week{flex:1;font-size:22px;font-weight:800;padding:16px 4px;border-radius:16px;border:3px solid #b8860b;background:#fffdf4;color:#4a2c14;cursor:pointer}
+button.week.active{background:linear-gradient(160deg,#7a4a1e,#4a2c14);color:#fff6d5}
+.detail .versetext{font-size:22px;font-weight:700;line-height:1.75;margin-top:10px;color:#222}
+.namebox{background:#fffdf4;border:3px solid #b8860b;border-radius:18px;padding:18px;margin-bottom:16px}
+.namebox label{display:block;font-size:22px;font-weight:800;margin-bottom:10px;color:#4a2c14}
+.namebox input{width:100%;font-size:24px;font-weight:700;padding:16px;border-radius:14px;border:3px solid #b8860b;background:#fff}
+.sendbtn{display:block;width:100%;font-size:24px;font-weight:800;padding:18px;border-radius:16px;border:none;background:linear-gradient(160deg,#059669,#065f46);color:#fff;cursor:pointer;margin-bottom:12px}
+.sendbtn:disabled{background:#9ca3af}
+.taken{display:block;margin-top:8px;font-size:20px;color:#065f46}
+.selectedbox{background:#ecfdf5;border:3px solid #059669;border-radius:18px;padding:18px;margin:16px 0}
+.selectedbox h2{margin:0 0 10px;font-size:24px;color:#065f46}
+.selectedbox p{font-size:21px;font-weight:700;line-height:1.7;margin:0 0 8px}
+.msg{display:none;background:#fff7ed;border:3px solid #d97706;border-radius:16px;padding:16px;font-size:22px;font-weight:800;line-height:1.6;margin-bottom:14px;text-align:center}
 </style></head>
 <body>
 <button onclick="location.href='whatsapp://send?phone=15519986764';setTimeout(function(){if(!document.hidden)location.href='https://wa.me/15519986764'},1500)" style="position:fixed;top:10px;right:10px;z-index:9999;background:#d40000;color:#fff;border:none;border-radius:999px;padding:10px 16px;font-size:18px;font-weight:900">✕ Close</button>
 <div class="wrap">
 <div class="header">
 <h1>வேத தியானம்</h1>
-<div class="sub">1 வாரம் — 7 தலைப்புகள்</div>
+<div class="sub">3 வாரம் — 21 தலைப்புகள்</div>
 </div>
 
 <div id="listView">
+<div class="namebox">
+<label>👉 உங்கள் பெயர் type பண்ணுங்கள்</label>
+<input id="sisterName" type="text" placeholder="English / Tamil type பண்ணுங்கள்" autocomplete="off">
+</div>
+<div class="msg" id="msgBox"></div>
+<div class="weekrow">
+<button class="week active" id="weekBtn1" onclick="showWeek(1)">Week 1</button>
+<button class="week" id="weekBtn2" onclick="showWeek(2)">Week 2</button>
+<button class="week" id="weekBtn3" onclick="showWeek(3)">Week 3</button>
+</div>
 <p class="instruction">👉 தலைப்பை touch பண்ணுங்கள்</p>
 <div id="topicList"></div>
+<div class="selectedbox" id="selectedBox" style="display:none">
+<h2>✅ தேர்ந்தெடுத்தவர்கள்</h2>
+<div id="selectedList"></div>
+</div>
 </div>
 
 <div id="detailView" class="detail">
@@ -49,7 +77,7 @@ button.topic:active{transform:scale(.99)}
 </div>
 
 <script>
-var TOPICS=[
+var WEEK1=[
 {day:'திங்கள்',title:'விசுவாசத்தால் நடத்தல்',verse:'2 கொரிந்தியர் 5:6',color:'#2563eb',
 hint:'கண்ணால் காண்பதை வச்சு இல்ல, விசுவாசத்தை வச்சு நடக்கிற வாழ்க்கை.',
 points:['விசுவாசம் என்றால் காணாததை நம்புவது','சூழ்நிலை மாறினாலும் தேவன் மாறுவதில்லை','ஒவ்வொரு நாளும் விசுவாசத்தில் ஒரு அடி'],
@@ -79,26 +107,135 @@ hint:'தேவன் அன்பாகவே இருக்கிறார்
 points:['அன்பு தேவனிடத்தில் இருந்து வரும்','தேவனை அறிந்தவன் அன்பு கூருவான்','அன்பு செயலில் தெரிய வேண்டும்'],
 example:'கெட்ட குமாரன் உவமை — தூரம் போன மகனை தகப்பன் ஓடி வந்து கட்டிக்கொண்டார் (லூக்கா 15:20) — அதுதான் தேவனுடைய அன்பு.'}
 ];
+var WEEK2=[
+{day:'திங்கள்',title:'முதலாவது தேவனுடைய ராஜ்யத்தை தேடுங்கள்',verse:'மத்தேயு 6:33',color:'#2563eb',
+versetext:'"முதலாவது தேவனுடைய ராஜ்யத்தையும் அவருடைய நீதியையும் தேடுங்கள், அப்பொழுது இவைகளெல்லாம் உங்களுக்குக் கூடக் கொடுக்கப்படும்."',
+hint:'முதலிடம் தேவனுக்கு கொடுத்தால், மற்ற தேவைகளை அவரே பார்த்துக்கொள்வார்.',
+points:['தேட வேண்டியது முதலாவது தேவ ராஜ்யம்','நீதியான வாழ்க்கை அதோடு சேர்ந்தது','மற்றவை கூடக் கொடுக்கப்படும் — வாக்குத்தத்தம்'],
+example:'சாலொமோன் — செல்வம் கேட்காமல் ஞானம் கேட்டார், தேவன் ஞானத்தோடு செல்வத்தையும் கொடுத்தார் (1 இராஜாக்கள் 3:11-13).'},
+{day:'செவ்வாய்',title:'ஒருவருக்கொருவர் மன்னியுங்கள்',verse:'எபேசியர் 4:32',color:'#059669',
+versetext:'"ஒருவருக்கொருவர் தயவாயும் மனஉருக்கமாயும் இருந்து, கிறிஸ்துவுக்குள் தேவன் உங்களுக்கு மன்னித்ததுபோல, நீங்களும் ஒருவருக்கொருவர் மன்னியுங்கள்."',
+hint:'தேவன் நம்மை மன்னித்தது போல நாமும் மற்றவர்களை மன்னிக்க வேண்டும்.',
+points:['மன்னிப்பு தயவிலிருந்து ஆரம்பிக்கிறது','மன்னிக்காத இருதயம் கட்டுப்பட்டு இருக்கும்','மன்னிப்பு நமக்கு விடுதலை தரும்'],
+example:'யோசேப்பு — தன்னை விற்ற சகோதரர்களை மன்னித்து, "நீங்கள் தீமை செய்ய நினைத்தீர்கள், தேவனோ அதை நன்மையாக முடியப் பண்ணினார்" என்றார் (ஆதியாகமம் 50:20).'},
+{day:'புதன்',title:'எல்லாவற்றிலேயும் ஸ்தோத்திரம்',verse:'1 தெசலோனிக்கேயர் 5:18',color:'#db2777',
+versetext:'"எல்லாவற்றிலேயும் ஸ்தோத்திரஞ்செய்யுங்கள்; அப்படிச் செய்வதே கிறிஸ்து இயேசுவுக்குள் உங்களைக்குறித்துத் தேவனுடைய சித்தமாயிருக்கிறது."',
+hint:'நல்ல நேரத்தில் மட்டும் இல்ல, எல்லா நேரத்திலும் ஸ்தோத்திரம் — அதுதான் தேவ சித்தம்.',
+points:['ஸ்தோத்திரம் நம்ம கண்ணோட்டத்தை மாற்றும்','சின்ன ஆசீர்வாதத்திலும் நன்றி','ஸ்தோத்திரம் செய்கிறவன் தேவனை மகிமைப்படுத்துகிறான்'],
+example:'பத்து குஷ்டரோகிகளில் ஒருவன் மட்டும் திரும்பி வந்து, சத்தமாய் தேவனை மகிமைப்படுத்தி ஸ்தோத்திரம் செய்தான் (லூக்கா 17:15-16).'},
+{day:'வியாழன்',title:'உபத்திரவத்திலே பொறுமை',verse:'ரோமர் 12:12',color:'#7c3aed',
+versetext:'"நம்பிக்கையிலே சந்தோஷமாயிருங்கள்; உபத்திரவத்திலே பொறுமையாயிருங்கள்; ஜெபத்திலே உறுதியாய்த் தரித்திருங்கள்."',
+hint:'கஷ்டம் வரும்போது பொறுமை, நம்பிக்கை, ஜெபம் — மூன்றும் சேர்ந்து நம்மை தாங்கும்.',
+points:['நம்பிக்கை சந்தோஷத்தை தரும்','பொறுமை கஷ்டத்தை கடக்க வைக்கும்','ஜெபம் நம்மை உறுதியாய் நிற்க வைக்கும்'],
+example:'யோபு — எல்லாம் இழந்தும் தேவனை விட்டு விலகாமல் பொறுமையாய் இருந்தார், முடிவில் தேவன் இரட்டிப்பாய் கொடுத்தார் (யோபு 42:10).'},
+{day:'வெள்ளி',title:'ஒருவரிலொருவர் அன்புகூருங்கள்',verse:'யோவான் 13:34',color:'#dc2626',
+versetext:'"நான் உங்களில் அன்புகூர்ந்ததுபோல நீங்களும் ஒருவரிலொருவர் அன்புகூரவேண்டுமென்று, புதிய கட்டளையை உங்களுக்குக் கொடுக்கிறேன்."',
+hint:'இயேசு நம்மிடம் அன்பு கூர்ந்த அளவுக்கு நாமும் ஒருவரிலொருவர் அன்பு கூர வேண்டும் — இது கட்டளை.',
+points:['அன்பு வார்த்தையில் மட்டும் இல்ல, செயலில்','அன்பு கூருவது தேவனுடைய சீஷன் என்பதன் அடையாளம்','எதிரி, அந்நியர் என்று பார்க்காமல் அன்பு'],
+example:'நல்ல சமாரியன் — காயம்பட்டவனை கண்டு மனதுருகி, தன் பணத்தை செலவழித்து கவனித்துக்கொண்டான் (லூக்கா 10:33-35).'},
+{day:'சனி',title:'தேவ வசனம் நம் பாதைக்கு வெளிச்சம்',verse:'சங்கீதம் 119:105',color:'#d97706',
+versetext:'"உம்முடைய வசனம் என் கால்களுக்குத் தீபமும், என் பாதைக்கு வெளிச்சமுமாயிருக்கிறது."',
+hint:'இருளான பாதையில் தேவ வசனம் தீபம் போல வழி காட்டும்.',
+points:['வசனம் ஒவ்வொரு அடிக்கும் வழி காட்டும்','வசனம் இல்லாமல் வழி தெரியாது','வசனத்தை வாசித்து, தியானித்து, கைக்கொள்ள வேண்டும்'],
+example:'எம்மாவு சீஷர்கள் — இயேசு வசனத்தை விளக்கியபோது அவர்கள் இருதயம் எரிந்தது (லூக்கா 24:32).'},
+{day:'ஞாயிறு',title:'தேவன் உலகத்தில் அன்புகூர்ந்தார்',verse:'யோவான் 3:16',color:'#0891b2',
+versetext:'"தேவன், தம்முடைய ஒரேபேறான குமாரனை விசுவாசிக்கிற எவனோ அவன் கெட்டுப்போகாமல் நித்தியஜீவனை அடையும்படிக்கு, அவரைத் தந்தருளி, இவ்வளவாய் உலகத்தில் அன்புகூர்ந்தார்."',
+hint:'தேவனுடைய அன்பின் உச்சம் — தம் குமாரனையே கொடுத்தார்.',
+points:['தேவன் உலகத்தில் அன்புகூர்ந்தார்','விசுவாசிக்கிறவன் கெட்டுப்போகமாட்டான்','நித்தியஜீவன் விசுவாசத்தால் கிடைக்கும்'],
+example:'நிக்கொதேமு — இரவில் இயேசுவிடம் வந்து கேட்டார், மறுபடியும் பிறக்க வேண்டும் என்று இயேசு சொன்னார் (யோவான் 3:3).'}
+];
+var WEEK3=[
+{day:'திங்கள்',title:'தேவனுடைய சித்தத்தை அறிதல்',verse:'ரோமர் 12:2',color:'#2563eb',
+hint:'உலகத்தைப் போல வாழாமல், மனம் புதிதாகி தேவ சித்தத்தை அறிய வேண்டும்.',
+example:'இயேசு கெத்செமனே தோட்டத்தில் — "என் சித்தத்தின்படியல்ல, உம்முடைய சித்தத்தின்படியே ஆகக்கடவது" (லூக்கா 22:42).'},
+{day:'செவ்வாய்',title:'தாழ்மையுள்ளவர்களுக்கு கிருபை',verse:'யாக்கோபு 4:6',color:'#059669',
+hint:'தேவன் பெருமையை எதிர்க்கிறார், தாழ்மையை உயர்த்துகிறார்.',
+example:'ஆயக்காரன் — "தேவனே, பாவியாகிய என்மேல் கிருபையாயிரும்" என்று ஜெபித்து, நீதிமானாக்கப்பட்டு போனான் (லூக்கா 18:13-14).'},
+{day:'புதன்',title:'சத்தியம் உங்களை விடுதலையாக்கும்',verse:'யோவான் 8:32',color:'#db2777',
+hint:'சத்தியத்தை அறிந்தால் விடுதலை — பொய்யும் பாவமும் நம்மை கட்டி வைக்கும், சத்தியம் விடுவிக்கும்.',
+example:'விபசாரத்தில் பிடிபட்ட ஸ்திரீ — இயேசு "இனி பாவஞ்செய்யாதே" என்று விடுதலை கொடுத்தார் (யோவான் 8:11).'},
+{day:'வியாழன்',title:'பயப்படாதே, நான் உன்னுடனே இருக்கிறேன்',verse:'ஏசாயா 41:10',color:'#7c3aed',
+hint:'பயத்துக்கு மருந்து தேவனுடைய பிரசன்னம் — அவர் கூட இருக்கிறார்.',
+example:'தாவீது — கோலியாத்தை பார்த்து பயப்படாமல், "சேனைகளின் கர்த்தருடைய நாமத்திலே வருகிறேன்" என்றார் (1 சாமுவேல் 17:45).'},
+{day:'வெள்ளி',title:'கனி கொடுக்கும் வாழ்க்கை',verse:'யோவான் 15:5',color:'#dc2626',
+hint:'இயேசுவில் நிலைத்திருந்தால் கனி தானாக வரும்.',
+example:'சகேயு — இயேசுவை சந்தித்த பின் வாழ்க்கை மாறி, அநியாயமாய் வாங்கியதை நாலத்தனையாய் திருப்பிக்கொடுத்தான் (லூக்கா 19:8).'},
+{day:'சனி',title:'கிறிஸ்துவினாலே எல்லாவற்றையும் செய்ய பெலனுண்டு',verse:'பிலிப்பியர் 4:13',color:'#d97706',
+hint:'நம் பெலன் இல்ல, கிறிஸ்து கொடுக்கிற பெலன்.',
+example:'பவுல் — "என் கிருபை உனக்குப் போதும்; பலவீனத்திலே என் பலம் பூரணமாய் விளங்கும்" (2 கொரிந்தியர் 12:9).'},
+{day:'ஞாயிறு',title:'இயேசு மறுபடியும் வருகிறார்',verse:'யோவான் 14:3',color:'#0891b2',
+hint:'இயேசு ஸ்தலம் ஆயத்தம் பண்ணி, நம்மை கூட்டிப்போக மறுபடியும் வருகிறார்.',
+example:'பத்து கன்னிகைகள் உவமை — ஆயத்தமாய் இருந்தவர்கள் மணவாளனோடு உள்ளே போனார்கள் (மத்தேயு 25:1-13).'}
+];
+var WEEKS={1:WEEK1,2:WEEK2,3:WEEK3};
+var currentWeek=1;
+var SELECTIONS=[];
+var API='https://ekkala-thoni-whatsapp-reply.onrender.com/api/vedha-topics';
 var listEl=document.getElementById('topicList');
-TOPICS.forEach(function(t,i){
- var b=document.createElement('button');b.className='topic';
- b.innerHTML='<span class="day" style="background:'+t.color+'">'+(i+1)+'. '+t.day+'</span><br>'+t.title;
- b.onclick=function(){showTopic(i)};
- listEl.appendChild(b);
-});
-function showTopic(i){
- var t=TOPICS[i];
+function esc(s){return String(s||'').replace(/&/g,'&amp;').replace(/</g,'&lt;')}
+function takenBy(w,t){return SELECTIONS.find(function(x){return x.week===w&&x.day===t.day&&x.title===t.title})}
+function showMsg(m){var b=document.getElementById('msgBox');b.textContent=m;b.style.display='block';window.scrollTo(0,0)}
+function renderSelected(){
+ var box=document.getElementById('selectedBox');
+ if(!SELECTIONS.length){box.style.display='none';return}
+ box.style.display='block';
+ document.getElementById('selectedList').innerHTML=SELECTIONS.map(function(x,i){
+  return '<p>'+(i+1)+'. '+esc(x.name)+' — Week '+x.week+' '+esc(x.day)+'<br>'+esc(x.title)+'</p>';
+ }).join('');
+}
+function loadSelections(){
+ fetch(API,{cache:'no-store'}).then(function(r){return r.json()}).then(function(d){
+  SELECTIONS=d.selections||[];renderSelected();showWeek(currentWeek);
+ }).catch(function(){});
+}
+function showWeek(w){
+ currentWeek=w;
+ [1,2,3].forEach(function(n){document.getElementById('weekBtn'+n).classList.toggle('active',n===w)});
+ listEl.innerHTML='';
+ WEEKS[w].forEach(function(t,i){
+  var b=document.createElement('button');b.className='topic';
+  var taken=takenBy(w,t);
+  b.innerHTML='<span class="day" style="background:'+t.color+'">'+(i+1)+'. '+t.day+'</span><br>'+t.title
+   +(taken?'<span class="taken">✅ '+esc(taken.name)+'</span>':'');
+  b.onclick=function(){showTopic(w,i)};
+  listEl.appendChild(b);
+ });
+ window.scrollTo(0,0);
+}
+showWeek(1);
+loadSelections();
+function showTopic(w,i){
+ var t=WEEKS[w][i];
  window.__detailOpen=true;
- var pts=t.points.map(function(p){return '<li>'+p+'</li>'}).join('');
+ var pts=(t.points||[]).map(function(p){return '<li>'+p+'</li>'}).join('');
  document.getElementById('detailContent').innerHTML=
-  '<div class="box"><span class="label" style="background:'+t.color+'">'+(i+1)+'. '+t.day+'</span>'
-  +'<h2>'+t.title+'</h2><div class="verse">📖 '+t.verse+'</div></div>'
+  '<div class="box"><span class="label" style="background:'+t.color+'">Week '+w+' — '+(i+1)+'. '+t.day+'</span>'
+  +'<h2>'+t.title+'</h2><div class="verse">📖 '+t.verse+'</div>'
+  +(t.versetext?'<p class="versetext">'+t.versetext+'</p>':'')+'</div>'
   +'<div class="box"><span class="label" style="background:#2563eb">Hint</span><p>'+t.hint+'</p></div>'
-  +'<div class="box"><span class="label" style="background:#059669">Sub-points</span><ul>'+pts+'</ul></div>'
-  +'<div class="box"><span class="label" style="background:#db2777">Example</span><p>'+t.example+'</p></div>';
+  +(pts?'<div class="box"><span class="label" style="background:#059669">Sub-points</span><ul>'+pts+'</ul></div>':'')
+  +'<div class="box"><span class="label" style="background:#db2777">Example</span><p>'+t.example+'</p></div>'
+  +(takenBy(w,t)
+    ? '<button class="sendbtn" disabled>✅ '+esc(takenBy(w,t).name)+' தேர்ந்தெடுத்துவிட்டார்கள்</button>'
+    : '<button class="sendbtn" onclick="sendTopic('+w+','+i+')">✅ இந்தத் தலைப்பை நான் தேர்ந்தெடுக்கிறேன் — Send</button>');
  document.getElementById('listView').style.display='none';
  document.getElementById('detailView').classList.add('show');
  window.scrollTo(0,0);
+}
+function sendTopic(w,i){
+ var name=document.getElementById('sisterName').value.trim();
+ if(!name){showList();showMsg('முதலில் உங்கள் பெயர் type பண்ணுங்கள்');document.getElementById('sisterName').focus();return}
+ var t=WEEKS[w][i];
+ fetch(API,{method:'POST',headers:{'Content-Type':'application/json'},
+  body:JSON.stringify({name:name,week:w,day:t.day,title:t.title,verse:t.verse})})
+ .then(function(r){return r.json().then(function(d){return{ok:r.ok,d:d}})})
+ .then(function(res){
+  if(res.d.selections){SELECTIONS=res.d.selections;renderSelected()}
+  showList();
+  if(res.ok)showMsg('✅ Send ஆயிடுச்சு. '+(res.d.selection?res.d.selection.name:name)+' — '+t.title);
+  else showMsg(res.d.message||'Send ஆகலை. மறுபடியும் try பண்ணுங்கள்.');
+  showWeek(w);
+ }).catch(function(){showList();showMsg('Send ஆகலை. மறுபடியும் try பண்ணுங்கள்.');showWeek(w)});
 }
 function showList(){
  window.__detailOpen=false;
@@ -107,5 +244,5 @@ function showList(){
  window.scrollTo(0,0);
 }
 </script>
-<script>(function(){setInterval(function(){try{if(window.__detailOpen)return;var a=document.activeElement;if(a&&(/INPUT|TEXTAREA|SELECT/.test(a.tagName)||a.isContentEditable))return;location.reload()}catch(e){}},10000)})();</script>
+<script>(function(){setInterval(function(){try{if(window.__detailOpen)return;var nm=document.getElementById('sisterName');if(nm&&nm.value.trim())return;var a=document.activeElement;if(a&&(/INPUT|TEXTAREA|SELECT/.test(a.tagName)||a.isContentEditable))return;location.reload()}catch(e){}},10000)})();</script>
 </body></html>
