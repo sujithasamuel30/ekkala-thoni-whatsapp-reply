@@ -211,7 +211,7 @@ function chooseName(n){
  bar.innerHTML=esc(disp(n))+'<br><button class="changebtn" onclick="changeName()">பெயர் மாற்ற</button>';
  bar.style.display='block';
  document.getElementById('chooseSection').style.display='block';
- showWeek(currentWeek);window.scrollTo(0,0);
+ loadSelections();window.scrollTo(0,0);
 }
 function changeName(){
  chosenName='';window.__inFlow=false;
@@ -239,25 +239,26 @@ function loadSelections(){
   SELECTIONS=d.selections||[];renderSelected();showWeek(currentWeek);
  }).catch(function(){});
 }
-function showWeek(w){
+function showWeek(w,noScroll){
  listEl.innerHTML='';
  var n=0;
  [1,2,3].forEach(function(wk){
   WEEKS[wk].forEach(function(t,i){
    n++;
-   var b=document.createElement('button');b.className='topic';
    var taken=takenBy(wk,t);
-   b.innerHTML='<span class="day" style="background:'+t.color+'">'+n+'</span><br>'+t.title
-    +(taken?'<span class="taken">✅ '+esc(taken.name)+'</span>':'');
+   if(taken)return;
+   var b=document.createElement('button');b.className='topic';
+   b.innerHTML='<span class="day" style="background:'+t.color+'">'+n+'</span><br>'+t.title;
    b.onclick=(function(wk,i){return function(){showTopic(wk,i)}})(wk,i);
    listEl.appendChild(b);
   });
  });
- window.scrollTo(0,0);
+ if(!noScroll)window.scrollTo(0,0);
 }
 showWeek(1);
 renderNames();
 loadSelections();
+setInterval(function(){fetch(API,{cache:'no-store'}).then(function(r){return r.json()}).then(function(d){SELECTIONS=d.selections||[];renderSelected();if(window.__inFlow&&!window.__detailOpen)showWeek(currentWeek,true)}).catch(function(){})},10000);
 function fmt(s){return esc(s).replace(/\*\*([^*]+)\*\*/g,'<b>$1</b>').replace(/\*([^*]+)\*/g,'<i>$1</i>')}
 function showTopic(w,i){
  var t=WEEKS[w][i]; var d=(DEEP[w]||[])[i]||{};
