@@ -534,8 +534,8 @@ function saveWorshipSongs(list) {
 }
 // Vedha Dhiyanam topic selections (2026-12-16): sister types name,
 // chooses one sermon topic (Week 1-3), sends. One topic per sister;
-// topics are not hidden/greyed and may be chosen by more than one sister
-// (Sujitha, 2026-12-17: topic hide ellam eduthu vidunga, selections reset).
+// a chosen topic is hidden in the page and blocked here for others
+// (Sujitha, 2026-12-17: choose pana part hide aganum).
 const VEDHA_TOPICS_FILE = path.join(__dirname, 'vedha-topics.json');
 function loadVedhaTopics() {
   try { const a = JSON.parse(fs.readFileSync(VEDHA_TOPICS_FILE, 'utf8')); return Array.isArray(a) ? a : []; } catch { return []; }
@@ -1809,6 +1809,12 @@ const server = http.createServer((req, res) => {
             res.writeHead(409, { 'Content-Type': 'application/json' });
             res.end(JSON.stringify({ error: 'already-selected', message: 'நீங்கள் ஏற்கனவே ஒரு தலைப்பு தேர்ந்தெடுத்துவிட்டீர்கள்.', selection: mine, selections: list }));
           }
+          return;
+        }
+        const taken = list.find((x) => x.title === title);
+        if (taken) {
+          res.writeHead(409, { 'Content-Type': 'application/json' });
+          res.end(JSON.stringify({ error: 'topic-taken', message: 'இந்தத் தலைப்பு ஏற்கனவே தேர்ந்தெடுக்கப்பட்டது.', selections: list }));
           return;
         }
         const selection = { id: Date.now().toString(36) + '-' + Math.random().toString(36).slice(2, 8), name, week, day, title, verse, receivedAt: new Date().toISOString() };
