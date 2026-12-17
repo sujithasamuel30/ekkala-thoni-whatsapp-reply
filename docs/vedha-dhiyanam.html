@@ -37,6 +37,8 @@ button.topic:active{transform:scale(.99)}
 .selectedbox{background:#ecfdf5;border:3px solid #059669;border-radius:18px;padding:18px;margin:16px 0}
 .selectedbox h2{margin:0 0 10px;font-size:24px;color:#065f46}
 .selectedbox p{font-size:21px;font-weight:700;line-height:1.7;margin:0 0 8px}
+.selectedrow{font-size:22px;font-weight:800;line-height:1.65;padding:14px 4px;border-bottom:3px solid #059669;color:#042f2e}
+.selectedrow:last-child{border-bottom:none}
 .msg{display:none;background:#fff7ed;border:3px solid #d97706;border-radius:16px;padding:16px;font-size:22px;font-weight:800;line-height:1.6;margin-bottom:14px;text-align:center}
 .namegrid{display:grid;grid-template-columns:1fr 1fr;gap:10px}
 button.sister{font-size:21px;font-weight:800;line-height:1.45;padding:16px 8px;border-radius:16px;border:3px solid #0f766e;background:#f0fdf9;color:#042f2e;cursor:pointer}
@@ -72,16 +74,18 @@ button.sister{font-size:21px;font-weight:800;line-height:1.45;padding:16px 8px;b
 <div id="chooseSection" style="display:none">
 <p class="instruction">👉 தலைப்பை touch பண்ணுங்கள்</p>
 <div id="topicList"></div>
-<div class="selectedbox" id="selectedBox" style="display:none">
+</div>
+<button class="backbtn" id="selectedBtn" onclick="showSelected()">✅ தேர்ந்தெடுத்தவர்கள் list</button>
+</div>
+
+<div id="selectedView" style="display:none">
+<button class="backbtn" onclick="hideSelected()">⬅️ முந்தைய பகுதி / Previous</button>
+<div class="msg" id="selectedMsgBox"></div>
+<div class="selectedbox" id="selectedBox">
 <h2>✅ தேர்ந்தெடுத்தவர்கள்</h2>
 <div id="selectedList"></div>
 </div>
-</div>
-<button class="backbtn" id="selectedBtn" onclick="toggleSelected()">✅ தேர்ந்தெடுத்தவர்கள் list</button>
-<div class="selectedbox" id="selectedBox2" style="display:none">
-<h2>✅ தேர்ந்தெடுத்தவர்கள்</h2>
-<div id="selectedList2"></div>
-</div>
+<button class="backbtn" onclick="hideSelected()">⬅️ முந்தைய பகுதி / Previous</button>
 </div>
 
 <div id="detailView" class="detail">
@@ -220,18 +224,26 @@ function changeName(){
  document.getElementById('nameBox').style.display='block';
  renderNames();window.scrollTo(0,0);
 }
-function toggleSelected(){
- var b=document.getElementById('selectedBox2');
- b.style.display=b.style.display==='none'?'block':'none';
- renderSelected();
+function showSelected(msg){
+ window.__selectedOpen=true;
+ document.getElementById('listView').style.display='none';
+ document.getElementById('detailView').classList.remove('show');
+ document.getElementById('selectedView').style.display='block';
+ var m=document.getElementById('selectedMsgBox');
+ if(msg){m.textContent=msg;m.style.display='block'}else{m.style.display='none'}
+ loadSelections();renderSelected();window.scrollTo(0,0);
+}
+function hideSelected(){
+ window.__selectedOpen=false;
+ document.getElementById('selectedView').style.display='none';
+ document.getElementById('listView').style.display='block';
+ window.scrollTo(0,0);
 }
 function renderSelected(){
  var html=SELECTIONS.length?SELECTIONS.map(function(x,i){
-  return '<p>'+(i+1)+'. '+esc(disp(x.name))+''+'<br>'+esc(x.title)+'</p>';
+  return '<div class="selectedrow">'+(i+1)+'. '+esc(disp(x.name))+' - '+esc(x.title)+'</div>';
  }).join(''):'<p>இன்னும் யாரும் தேர்ந்தெடுக்கவில்லை.</p>';
  document.getElementById('selectedList').innerHTML=html;
- document.getElementById('selectedList2').innerHTML=html;
- document.getElementById('selectedBox').style.display=SELECTIONS.length?'block':'none';
  renderNames();
 }
 function loadSelections(){
@@ -298,17 +310,17 @@ function sendTopic(w,i){
   showList();
   if(res.ok){
    changeName();
-   document.getElementById('selectedBox2').style.display='block';renderSelected();
-   showMsg('✅ Send ஆயிடுச்சு. '+(res.d.selection?disp(res.d.selection.name):disp(name))+' — '+t.title);
+   showSelected('✅ Send ஆயிடுச்சு. '+(res.d.selection?disp(res.d.selection.name):disp(name))+' - '+t.title);
   }else{showMsg(res.d.message||'Send ஆகலை. மறுபடியும் try பண்ணுங்கள்.');showWeek(w)}
  }).catch(function(){showList();showMsg('Send ஆகலை. மறுபடியும் try பண்ணுங்கள்.');showWeek(w)});
 }
 function showList(){
- window.__detailOpen=false;
+ window.__detailOpen=false;window.__selectedOpen=false;
+ document.getElementById('selectedView').style.display='none';
  document.getElementById('detailView').classList.remove('show');
  document.getElementById('listView').style.display='block';
  window.scrollTo(0,0);
 }
 </script>
-<script>(function(){setInterval(function(){try{if(window.__detailOpen||window.__inFlow)return;var a=document.activeElement;if(a&&(/INPUT|TEXTAREA|SELECT/.test(a.tagName)||a.isContentEditable))return;location.reload()}catch(e){}},10000)})();</script>
+<script>(function(){setInterval(function(){try{if(window.__detailOpen||window.__inFlow||window.__selectedOpen)return;var a=document.activeElement;if(a&&(/INPUT|TEXTAREA|SELECT/.test(a.tagName)||a.isContentEditable))return;location.reload()}catch(e){}},10000)})();</script>
 </body></html>
