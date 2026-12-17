@@ -554,6 +554,8 @@ const WORSHIP_SEED_HISTORY=[
  {name:'Sis. ஜோஸ்பின் ஜான்',kind:'abishegam',text:'தேற்றரவாளனே என்னைத் தேடி வந்தீரே',receivedAt:'2026-12-14T12:00:00.000Z'},
  {name:'Sis. சுபா',kind:'aaradhanai',text:'அனைத்தையும் அருளிடும்',receivedAt:'2026-12-15T12:00:00.000Z'},
  {name:'Sis. சுபா',kind:'abishegam',text:'அக்கினியில் நடந்து வந்தோம்',receivedAt:'2026-12-15T12:00:00.000Z'},
+ {name:'Sung 2026-12-16',kind:'aaradhanai',text:'ஆகாதது எதுவுமில்ல',receivedAt:'2026-12-16T12:00:00.000Z'},
+ {name:'Sung 2026-12-16',kind:'abishegam',text:'அசைவாடும் ஆவியே',receivedAt:'2026-12-16T12:00:00.000Z'},
 ];
 function normSongTitle(x){return String(x||'').split('\n')[0].toLowerCase().replace(/[^\p{L}\p{N}]/gu,'');}
 function isRecentWorshipDup(text){
