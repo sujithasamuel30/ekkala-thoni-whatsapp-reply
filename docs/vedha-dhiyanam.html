@@ -27,7 +27,10 @@ button.topic:active{transform:scale(.99)}
 .detail ul{margin:0;padding-left:26px}
 .detail li{font-size:18px;font-weight:700;line-height:1.75;margin-bottom:8px}
 .backbtn{display:block;width:100%;font-size:22px;font-weight:800;padding:16px;border-radius:16px;border:none;background:linear-gradient(160deg,#0f766e,#064e4a);color:#fff6d5;cursor:pointer;margin-bottom:12px}
-.backbtn.prevbtn{font-size:17px;padding:10px 12px;border-radius:13px;margin-bottom:10px}
+.backbtn.prevbtn{display:inline-block;width:auto;font-size:15px;padding:8px 14px;border-radius:999px;margin-bottom:10px}
+.topnav{display:flex;justify-content:space-between;align-items:center;gap:10px;margin-bottom:10px;min-height:38px}
+.topnav .prevbtn{margin-bottom:0}
+.closebtn{background:#d40000;color:#fff;border:none;border-radius:999px;padding:8px 14px;font-size:15px;font-weight:900;cursor:pointer;margin-left:auto}
 .detail .versetext{font-size:18px;font-weight:700;line-height:1.75;margin-top:10px;color:#222}
 .namebox{background:#ffffff;border:3px solid #0f766e;border-radius:18px;padding:18px;margin-bottom:16px}
 .namebox label{display:block;font-size:22px;font-weight:800;margin-bottom:10px;color:#15803d}
@@ -47,8 +50,8 @@ button.sister{font-size:21px;font-weight:800;line-height:1.45;padding:16px 8px;b
 .changebtn{margin-top:10px;font-size:19px;font-weight:800;padding:10px 18px;border-radius:999px;border:2px solid #059669;background:#fff;color:#065f46;cursor:pointer}
 
 .detail .titlebox{background:linear-gradient(160deg,#064e4a,#0f766e);border:4px solid #d4af37;color:#fff;padding:16px 18px}
-.detail .titlebox h2{color:#fff;font-size:25px;line-height:1.4;margin-bottom:0}
-.detail .pill{display:inline-block;background:#f5d76e;color:#064e4a;border-radius:999px;padding:4px 15px;font-size:17px;font-weight:900;margin-bottom:9px}
+.detail .titlebox h2{color:#fff;font-size:21px;line-height:1.4;margin-bottom:0}
+.detail .pill{display:inline-block;background:#f5d76e;color:#064e4a;border-radius:999px;padding:3px 12px;font-size:15px;font-weight:900;margin-bottom:9px}
 .detail .versebox{background:#fef9c3;border:4px solid #d4af37}
 .detail .introbox{background:#dbeafe;border:4px solid #2563eb}
 .detail .pointbox{border:4px solid #fff;padding:0;overflow:hidden}
@@ -66,8 +69,8 @@ button.topic .takennote{display:block;margin-top:8px;font-size:19px;font-weight:
 .dialogok{font-size:21px;font-weight:900;padding:12px 34px;border-radius:999px;border:none;background:linear-gradient(160deg,#059669,#065f46);color:#fff;cursor:pointer}
 </style></head>
 <body>
-<button onclick="location.href='whatsapp://send?phone=15519986764';setTimeout(function(){if(!document.hidden)location.href='https://wa.me/15519986764'},1500)" style="position:fixed;top:10px;right:10px;z-index:9999;background:#d40000;color:#fff;border:none;border-radius:999px;padding:10px 16px;font-size:18px;font-weight:900">✕ Close</button>
 <div class="wrap">
+<div class="topnav"><button class="backbtn prevbtn" id="topPrev" style="display:none" onclick="goPrevious()">⬅️ முந்தைய பகுதி / Previous</button><button class="closebtn" onclick="location.href='whatsapp://send?phone=15519986764';setTimeout(function(){if(!document.hidden)location.href='https://wa.me/15519986764'},1500)">✕ Close</button></div>
 <div class="header">
 <h1>வேத தியானம்</h1>
 <div class="sub">21 தலைப்புகள்</div>
@@ -88,7 +91,6 @@ button.topic .takennote{display:block;margin-top:8px;font-size:19px;font-weight:
 </div>
 
 <div id="selectedView" style="display:none">
-<button class="backbtn prevbtn" onclick="hideSelected()">⬅️ முந்தைய பகுதி / Previous</button>
 <div class="msg" id="selectedMsgBox"></div>
 <div class="selectedbox" id="selectedBox">
 <h2>✅ தேர்ந்தெடுத்தவர்கள்</h2>
@@ -98,7 +100,6 @@ button.topic .takennote{display:block;margin-top:8px;font-size:19px;font-weight:
 </div>
 
 <div id="detailView" class="detail">
-<button class="backbtn prevbtn" onclick="showList()">⬅️ முந்தைய பகுதி / Previous</button>
 <div id="detailContent"></div>
 <button class="backbtn prevbtn" onclick="showList()">⬅️ முந்தைய பகுதி / Previous</button>
 </div>
@@ -241,8 +242,9 @@ function changeName(){
  document.getElementById('nameBox').style.display='block';
  renderNames();window.scrollTo(0,0);
 }
+function goPrevious(){if(document.getElementById('selectedView').style.display==='block'){hideSelected()}else{showList()}}
 function showSelected(msg){
- window.__selectedOpen=true;
+ window.__selectedOpen=true;document.getElementById('topPrev').style.display='inline-block';
  document.getElementById('listView').style.display='none';
  document.getElementById('detailView').classList.remove('show');
  document.getElementById('selectedView').style.display='block';
@@ -251,7 +253,7 @@ function showSelected(msg){
  loadSelections();renderSelected();window.scrollTo(0,0);
 }
 function hideSelected(){
- window.__selectedOpen=false;
+ window.__selectedOpen=false;document.getElementById('topPrev').style.display='none';
  document.getElementById('selectedView').style.display='none';
  document.getElementById('listView').style.display='block';
  window.scrollTo(0,0);
@@ -290,7 +292,7 @@ setInterval(function(){fetch(API,{cache:'no-store'}).then(function(r){return r.j
 function fmt(s){return esc(s).replace(/\*\*செயல்பாடு:\*\*/g,'<b style="color:#15803d">செயல்பாடு:</b>').replace(/\*\*([^*]+)\*\*/g,'<b>$1</b>').replace(/\*([^*]+)\*/g,'<i>$1</i>')}
 function showTopic(w,i){
  var t=WEEKS[w][i]; var d=(DEEP[w]||[])[i]||{};
- window.__detailOpen=true;
+ window.__detailOpen=true;document.getElementById('topPrev').style.display='inline-block';
  var cols=['#2563eb','#059669','#ea580c','#db2777','#7c3aed'];
  var bgs=['#eff6ff','#ecfdf5','#fff7ed','#fdf2f8','#f5f3ff'];
  var pts=(d.deep||[]).map(function(p,n){
@@ -331,7 +333,7 @@ function sendTopic(w,i){
  }).catch(function(){showList();showMsg('Send ஆகலை. மறுபடியும் try பண்ணுங்கள்.');showWeek(w)});
 }
 function showList(){
- window.__detailOpen=false;window.__selectedOpen=false;
+ window.__detailOpen=false;window.__selectedOpen=false;document.getElementById('topPrev').style.display='none';
  document.getElementById('selectedView').style.display='none';
  document.getElementById('detailView').classList.remove('show');
  document.getElementById('listView').style.display='block';
