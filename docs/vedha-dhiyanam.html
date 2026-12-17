@@ -1,0 +1,111 @@
+<!DOCTYPE html>
+<html lang="ta"><head><meta charset="utf-8">
+<meta name="viewport" content="width=device-width,initial-scale=1">
+<meta name="robots" content="noindex">
+<meta http-equiv="Cache-Control" content="no-cache, no-store, must-revalidate">
+<meta http-equiv="Pragma" content="no-cache">
+<title>வேத தியானம்</title>
+<link href="https://fonts.googleapis.com/css2?family=Noto+Serif+Tamil:wght@400;700;800&display=swap" rel="stylesheet">
+<style>
+*{font-family:"Noto Serif Tamil",serif!important;box-sizing:border-box}
+body{background:linear-gradient(180deg,#f3ead9,#fdf3d0);margin:0;padding:16px;color:#222}
+.wrap{max-width:560px;margin:auto}
+.header{background:linear-gradient(160deg,#4a2c14,#7a4a1e);border:3px solid #d4af37;border-radius:20px;padding:22px 16px;text-align:center;color:#fff6d5;margin-bottom:16px}
+.header h1{margin:0;font-size:32px;line-height:1.35}
+.header .sub{margin-top:8px;font-size:20px;font-weight:700;color:#f5d76e}
+.instruction{text-align:center;font-size:21px;font-weight:700;margin:0 0 14px;line-height:1.5}
+button.topic{display:block;width:100%;text-align:left;font-size:23px;font-weight:800;line-height:1.5;padding:18px 18px;margin:0 0 12px;border-radius:16px;border:3px solid #b8860b;background:#fffdf4;color:#3a2408;cursor:pointer;box-shadow:0 3px 8px rgba(0,0,0,.12)}
+button.topic .day{display:inline-block;font-size:19px;color:#fff;border-radius:999px;padding:3px 14px;margin-bottom:6px}
+button.topic:active{transform:scale(.99)}
+.detail{display:none}
+.detail.show{display:block}
+.detail .box{background:#fffdf4;border:3px solid #b8860b;border-radius:18px;padding:20px 18px;margin-bottom:14px}
+.detail h2{margin:0 0 10px;font-size:28px;line-height:1.45;color:#4a2c14}
+.detail .verse{font-size:23px;font-weight:800;color:#b91c1c;line-height:1.6}
+.detail .label{display:inline-block;font-size:20px;font-weight:800;color:#fff;border-radius:999px;padding:4px 16px;margin-bottom:10px}
+.detail p{font-size:22px;font-weight:700;line-height:1.75;margin:0}
+.detail ul{margin:0;padding-left:26px}
+.detail li{font-size:22px;font-weight:700;line-height:1.75;margin-bottom:8px}
+.backbtn{display:block;width:100%;font-size:22px;font-weight:800;padding:16px;border-radius:16px;border:none;background:linear-gradient(160deg,#7a4a1e,#4a2c14);color:#fff6d5;cursor:pointer;margin-bottom:12px}
+</style></head>
+<body>
+<button onclick="location.href='whatsapp://send?phone=15519986764';setTimeout(function(){if(!document.hidden)location.href='https://wa.me/15519986764'},1500)" style="position:fixed;top:10px;right:10px;z-index:9999;background:#d40000;color:#fff;border:none;border-radius:999px;padding:10px 16px;font-size:18px;font-weight:900">✕ Close</button>
+<div class="wrap">
+<div class="header">
+<h1>வேத தியானம்</h1>
+<div class="sub">1 வாரம் — 7 தலைப்புகள்</div>
+</div>
+
+<div id="listView">
+<p class="instruction">👉 தலைப்பை touch பண்ணுங்கள்</p>
+<div id="topicList"></div>
+</div>
+
+<div id="detailView" class="detail">
+<button class="backbtn" onclick="showList()">⬅️ முந்தைய பகுதி / Previous</button>
+<div id="detailContent"></div>
+<button class="backbtn" onclick="showList()">⬅️ முந்தைய பகுதி / Previous</button>
+</div>
+</div>
+
+<script>
+var TOPICS=[
+{day:'திங்கள்',title:'விசுவாசத்தால் நடத்தல்',verse:'2 கொரிந்தியர் 5:6',color:'#2563eb',
+hint:'கண்ணால் காண்பதை வச்சு இல்ல, விசுவாசத்தை வச்சு நடக்கிற வாழ்க்கை.',
+points:['விசுவாசம் என்றால் காணாததை நம்புவது','சூழ்நிலை மாறினாலும் தேவன் மாறுவதில்லை','ஒவ்வொரு நாளும் விசுவாசத்தில் ஒரு அடி'],
+example:'ஆபிரகாம் — எங்கே போகிறோம் என்று தெரியாமல் தேவன் சொன்னபடி புறப்பட்டார் (எபிரெயர் 11:8).'},
+{day:'செவ்வாய்',title:'தேவனுடைய சமாதானம்',verse:'பிலிப்பியர் 4:7',color:'#059669',
+hint:'எல்லா புத்திக்கும் மேலான தேவ சமாதானம் இருதயத்தை காக்கும்.',
+points:['கவலைக்கு பதிலா ஜெபம்','சமாதானம் வெளியே இருந்து இல்ல, உள்ளே இருந்து வரும்','தேவ சமாதானம் இருதயத்தையும் சிந்தையையும் காக்கும்'],
+example:'இயேசு புயல் காற்றை அதட்டி, கடலை அமர்த்தினார் (மாற்கு 4:39) — புயல் நடுவிலும் சமாதானம்.'},
+{day:'புதன்',title:'கேளுங்கள், கொடுக்கப்படும்',verse:'மத்தேயு 7:7',color:'#db2777',
+hint:'ஜெபத்தில் கேட்கிறவர்களுக்கு தேவன் பதில் தருகிறார்.',
+points:['கேட்கிறவன் பெற்றுக்கொள்ளுகிறான்','தேடுகிறவன் கண்டடைகிறான்','தட்டுகிறவனுக்கு திறக்கப்படும்'],
+example:'அன்னாள் — குழந்தைக்காக அழுது ஜெபித்தாள், தேவன் சாமுவேலை கொடுத்தார் (1 சாமுவேல் 1:20).'},
+{day:'வியாழன்',title:'தேவன் நம்மை பரிசுத்தமாக்குகிறார்',verse:'1 தெசலோனிக்கேயர் 5:23',color:'#7c3aed',
+hint:'சமாதானத்தின் தேவன் தாமே நம்மை முற்றிலும் பரிசுத்தமாக்குகிறார்.',
+points:['பரிசுத்தம் தேவனுடைய கிரியை','ஆவி, ஆத்துமா, சரீரம் முழுவதும்','இயேசு வரும்போது குற்றமற்றவர்களாக இருக்க'],
+example:'தானியேல் — ராஜாவின் போஜனத்தால் தன்னை தீட்டுப்படுத்தாமல் தனித்து நின்றார் (தானியேல் 1:8).'},
+{day:'வெள்ளி',title:'கிருபையால் இரட்சிப்பு',verse:'எபேசியர் 2:8',color:'#dc2626',
+hint:'நம்ம கிரியையால் இல்ல, தேவ கிருபையால் விசுவாசத்தின் மூலம் இரட்சிப்பு.',
+points:['இரட்சிப்பு தேவனுடைய ஈவு, சம்பளம் இல்ல','விசுவாசத்தைக் கொண்டு பெற்றுக்கொள்ளுகிறோம்','ஒருவரும் பெருமை பாராட்ட முடியாது'],
+example:'சிலுவையில் திருடன் — ஒரு நற்கிரியையும் செய்யாமல், விசுவாசத்தால் மட்டும் "இன்று பரதீசில் இருப்பாய்" என்ற வாக்கு பெற்றார் (லூக்கா 23:43).'},
+{day:'சனி',title:'மாறாத இயேசு',verse:'எபிரெயர் 13:8',color:'#d97706',
+hint:'இயேசுகிறிஸ்து நேற்றும் இன்றும் என்றும் மாறாதவர்.',
+points:['உலகம் மாறும், இயேசு மாறமாட்டார்','அவருடைய அன்பு மாறாது','அவருடைய வல்லமை மாறாது'],
+example:'இயேசு அன்று குஷ்டரோகியை தொட்டு சுகமாக்கினார் (மத்தேயு 8:3) — இன்றும் அதே வல்லமையோடு சுகமாக்குகிறார்.'},
+{day:'ஞாயிறு',title:'தேவன் அன்பாகவே இருக்கிறார்',verse:'1 யோவான் 4:8',color:'#0891b2',
+hint:'தேவன் அன்பாகவே இருக்கிறார் — அவர் அன்பு கூர்ந்ததால் நாமும் அன்பு கூர வேண்டும்.',
+points:['அன்பு தேவனிடத்தில் இருந்து வரும்','தேவனை அறிந்தவன் அன்பு கூருவான்','அன்பு செயலில் தெரிய வேண்டும்'],
+example:'கெட்ட குமாரன் உவமை — தூரம் போன மகனை தகப்பன் ஓடி வந்து கட்டிக்கொண்டார் (லூக்கா 15:20) — அதுதான் தேவனுடைய அன்பு.'}
+];
+var listEl=document.getElementById('topicList');
+TOPICS.forEach(function(t,i){
+ var b=document.createElement('button');b.className='topic';
+ b.innerHTML='<span class="day" style="background:'+t.color+'">'+(i+1)+'. '+t.day+'</span><br>'+t.title;
+ b.onclick=function(){showTopic(i)};
+ listEl.appendChild(b);
+});
+function showTopic(i){
+ var t=TOPICS[i];
+ window.__detailOpen=true;
+ var pts=t.points.map(function(p){return '<li>'+p+'</li>'}).join('');
+ document.getElementById('detailContent').innerHTML=
+  '<div class="box"><span class="label" style="background:'+t.color+'">'+(i+1)+'. '+t.day+'</span>'
+  +'<h2>'+t.title+'</h2><div class="verse">📖 '+t.verse+'</div></div>'
+  +'<div class="box"><span class="label" style="background:#2563eb">Hint</span><p>'+t.hint+'</p></div>'
+  +'<div class="box"><span class="label" style="background:#059669">Sub-points</span><ul>'+pts+'</ul></div>'
+  +'<div class="box"><span class="label" style="background:#db2777">Example</span><p>'+t.example+'</p></div>';
+ document.getElementById('listView').style.display='none';
+ document.getElementById('detailView').classList.add('show');
+ window.scrollTo(0,0);
+}
+function showList(){
+ window.__detailOpen=false;
+ document.getElementById('detailView').classList.remove('show');
+ document.getElementById('listView').style.display='block';
+ window.scrollTo(0,0);
+}
+</script>
+<script>(function(){setInterval(function(){try{if(window.__detailOpen)return;var a=document.activeElement;if(a&&(/INPUT|TEXTAREA|SELECT/.test(a.tagName)||a.isContentEditable))return;location.reload()}catch(e){}},10000)})();</script>
+</body></html>
