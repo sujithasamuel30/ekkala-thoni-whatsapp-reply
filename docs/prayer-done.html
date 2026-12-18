@@ -21,6 +21,11 @@ body { font-family: 'Noto Serif Tamil', serif; margin: 0; background: #fdf8ec; c
 .hero .date { font-size: 18px; opacity: 0.95; text-shadow: 0 1px 6px rgba(0,0,0,0.65); }
 /* Focused line in title area, like Nation box (Sujitha, 2026-12-16). */
 .hero .time { font-size: 21px; font-weight: 900; line-height: 1.55; margin: 12px auto 2px; max-width: 560px; background: rgba(26,5,51,0.82); border: 3px solid #ffe9a8; border-radius: 16px; padding: 12px 16px; color: #ffe9a8; box-shadow: 0 0 0 3px rgba(255,233,168,0.35), 0 0 22px rgba(250,204,21,0.55); text-shadow: 0 1px 6px rgba(0,0,0,0.65); }
+.urgentbox { background: linear-gradient(135deg,#fff1f2,#ffe4e6); border: 4px solid #dc2626; border-radius: 18px; padding: 18px 20px; margin: 16px 0 8px; box-shadow: 0 0 0 4px rgba(220,38,38,.18), 0 8px 24px rgba(220,38,38,.22); }
+.urgentbox h2 { font-size: 26px; font-weight: 900; color: #b91c1c; text-align: center; margin: 0 0 12px; line-height: 1.4; }
+.urgentbox ol { margin: 0; padding: 0 4px 0 34px; font-size: 21px; font-weight: 800; line-height: 1.65; color: #450a0a; }
+.urgentbox li { margin: 0 0 12px; padding-left: 4px; overflow-wrap: anywhere; word-break: break-word; }
+.urgentbox li:last-child { margin-bottom: 0; }
 .sectitle { text-align: center; font-size: 24px; font-weight: 900; margin: 10px 0 4px; }
 .count { text-align: center; font-size: 26px; font-weight: 900; margin: 6px 0 6px; }
 .bar { height: 14px; background: #e8e0c8; border-radius: 8px; overflow: hidden; }
@@ -171,6 +176,14 @@ footer { text-align: center; color: #888; font-size: 14px; margin-top: 20px; fon
 <div class="time">தினம் தோறும் உங்களுக்கு உகந்த நேரத்தில் ஜெபிக்க வாய்ப்பு!</div>
 </div>
 <div class="wrap">
+
+<div class="urgentbox" id="urgentBox" hidden>
+<h2>🔴 முக்கிய ஜெபக் குறிப்பு</h2>
+<ol>
+<li>நமது சகோதரி செல்வகுமாரி அவர்கள் குடும்பத்திற்கு கர்த்தர் ஆறுதலையும் சமாதானத்தையும் கொடுக்க ஜெபிப்போம்</li>
+<li>நமது சகோதரி ஹில்சியா மற்றும் அவர்களது பிள்ளைகளும் காய்ச்சலினால் அவதிப்படுவதால் பரிபூரண சுகம் உண்டாக ஜெபிப்போம்</li>
+</ol>
+</div>
 
 <div class="sectitle">Chain Prayer Done</div>
 <div class="count" id="count">0 / 29 done</div>
@@ -336,6 +349,10 @@ function indiaDateStr() {
     return d.getFullYear() + '-' + ('0' + (d.getMonth() + 1)).slice(-2) + '-' + ('0' + d.getDate()).slice(-2);
   }
 }
+
+// Urgent prayer points (Sujitha, 2026-12-18): show at top through
+// Sunday 20-12-2026 India date, then hide automatically.
+(function(){ var b=document.getElementById('urgentBox'); if(b && indiaDateStr() <= '2026-12-20') b.hidden=false; })();
 // Assignment dialog: show today's family + kid + prayer point for a
 // pray-er. Returns true when a dialog was shown, false when the name
 // has no assignment today (no dialog — just marks done as before).
