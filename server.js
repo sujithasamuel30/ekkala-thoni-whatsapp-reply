@@ -1331,11 +1331,16 @@ const server = http.createServer((req, res) => {
   // Page content still lives on GitHub Pages (daily updates push
   // there); this route fetches and re-serves it, rewriting inner
   // GitHub links back to this host. Old GitHub links keep working.
-  if (req.method === 'GET' && (/^\/[A-Za-z0-9_-]+\.html$/.test(url.pathname) || url.pathname === '/daily')) {
+  if (req.method === 'GET' && (/^\/[A-Za-z0-9_-]+\.(html|png|jpg|jpeg|gif|webp|svg)$/.test(url.pathname) || url.pathname === '/daily')) {
     const page = url.pathname === '/daily' ? 'daily-verse.html' : url.pathname.slice(1);
     fetch('https://sujithasamuel30.github.io/ekkala-thoni-whatsapp-reply/' + page)
       .then(async (r) => {
         if (!r.ok) { res.writeHead(404, { 'Content-Type': 'text/plain; charset=utf-8' }); res.end('Page illa'); return; }
+        if (!page.endsWith('.html')) {
+          const buf = Buffer.from(await r.arrayBuffer());
+          res.writeHead(200, { 'Content-Type': r.headers.get('content-type') || 'application/octet-stream', 'Cache-Control': 'public, max-age=86400' });
+          res.end(buf); return;
+        }
         let html = await r.text();
         html = html.split('https://sujithasamuel30.github.io/ekkala-thoni-whatsapp-reply/')
           .join('https://ekkala-thoni-whatsapp-reply.onrender.com/');
