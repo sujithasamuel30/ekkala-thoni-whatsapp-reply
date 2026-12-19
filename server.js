@@ -195,7 +195,7 @@ const NAME_ALIASES = {
 };
 const MAX_CUSTOM_NAMES = 200;
 const MAX_NAME_LEN = 60;
-function normName(n) { return String(n || '').trim().replace(/\s+/g, ' ').replace(/^sis\.\s*/i, '').replace(/[.,]+$/,'').toLowerCase(); }
+function normName(n) { return String(n || '').trim().replace(/\s+/g, ' ').replace(/^(sis|bro)\.\s*/i, '').replace(/[.,]+$/,'').toLowerCase(); }
 function cleanName(n) { return String(n || '').trim().replace(/\s+/g, ' '); }
 // Every displayed name carries the "Sis." prefix (Sujitha, 2026-12-04).
 function withSis(n) { const c = cleanName(n); return /^sis\.\s/i.test(c) ? c : 'Sis. ' + c; }
@@ -204,7 +204,7 @@ function validCustomNames(a) {
   const seen = new Set();
   const out = [];
   for (const n of a) {
-    const c = withSis(n);
+    const c = /^bro\.\s/i.test(cleanName(n)) ? cleanName(n) : withSis(n);
     if (!c || c.length > MAX_NAME_LEN) continue;
     // A fixed member (or an English alias of one) never stays a custom
     // name — the fixed Tamil box is the one box (Sujitha, 2026-12-11).
@@ -470,19 +470,27 @@ function loadDailyDone() {
   const clean = (a) => {
     if (!Array.isArray(a)) return [];
     const out = [];
-    for (const n of a) { const c = canonicalName(n, names) || withSis(n); if (c && out.indexOf(c) < 0) out.push(c); }
+    for (const n of a) { const c = canonicalName(n, names) || (/^bro\.\s/i.test(cleanName(n)) ? cleanName(n) : withSis(n)); if (c && out.indexOf(c) < 0) out.push(c); }
+    return out;
+  };
+  const cleanGroups = (g) => {
+    const out = {};
+    if (g && typeof g === 'object') for (const k of Object.keys(g)) {
+      if (['1','2','3','4'].includes(String(g[k]))) out[normName(k)] = String(g[k]);
+    }
     return out;
   };
   const monday = mondayOfWeek(today);
   const week = {};
   const rawWeek = stored && stored.week && typeof stored.week === 'object' ? stored.week : {};
   for (const d of Object.keys(rawWeek)) {
-    if (d >= monday && d <= today) week[d] = { verse: clean(rawWeek[d] && rawWeek[d].verse), reading: clean(rawWeek[d] && rawWeek[d].reading) };
+    if (d >= monday && d <= today) week[d] = { verse: clean(rawWeek[d] && rawWeek[d].verse), reading: clean(rawWeek[d] && rawWeek[d].reading), groups: cleanGroups(rawWeek[d] && rawWeek[d].groups) };
   }
   const verse = stored && stored.date === today ? clean(stored.verse) : [];
   const reading = stored && stored.date === today ? clean(stored.reading) : [];
-  week[today] = { verse: verse.slice(), reading: reading.slice() };
-  return { date: today, verse, reading, names, week };
+  const groups = stored && stored.date === today ? cleanGroups(stored.groups) : {};
+  week[today] = { verse: verse.slice(), reading: reading.slice(), groups: { ...groups } };
+  return { date: today, verse, reading, groups, names, week };
 }
 function saveDailyDone(state) {
   try { fs.writeFileSync(DAILY_DONE_FILE, JSON.stringify(state, null, 2)); }
@@ -500,7 +508,26 @@ function publicDailyDone(state) {
     if (both === null) both = dayBoth.slice();
     else { const s2 = new Set(dayBoth.map(normName)); both = both.filter((n) => s2.has(normName(n))); }
   }
-  return { date: state.date, verse: state.verse, reading: state.reading, names: state.names || [], perfectBoth: both || [], perfectFrom: monday, perfectThrough: through };
+  const byGroup = {};
+  for (const g of ['1','2','3','4']) {
+    byGroup[g] = {
+      verse: state.verse.filter((n) => (state.groups || {})[normName(n)] === g),
+      reading: state.reading.filter((n) => (state.groups || {})[normName(n)] === g),
+    };
+  }
+  const perfectByGroup = {};
+  for (const g of ['1','2','3','4']) {
+    let gb = null;
+    for (let d = monday; d <= through; d = addDays(d, 1)) {
+      const day = state.week[d] || { verse: [], reading: [], groups: {} };
+      const dg = day.groups || {};
+      const dayBoth = day.verse.filter((n) => dg[normName(n)] === g && day.reading.some((m) => normName(m) === normName(n)));
+      if (gb === null) gb = dayBoth.slice();
+      else { const s2 = new Set(dayBoth.map(normName)); gb = gb.filter((n) => s2.has(normName(n))); }
+    }
+    perfectByGroup[g] = gb || [];
+  }
+  return { date: state.date, verse: state.verse, reading: state.reading, groups: state.groups || {}, byGroup, perfectByGroup, names: state.names || [], perfectBoth: both || [], perfectFrom: monday, perfectThrough: through };
 }
 
 // ---- Voice prayer points (Sujitha, 2026-12-05) ----
@@ -1536,10 +1563,12 @@ const server = http.createServer((req, res) => {
           res.end(JSON.stringify({ error: 'name and type verse|reading required' }));
           return;
         }
+        const group = ['1','2','3','4'].includes(String(payload.group)) ? String(payload.group) : null;
         const state = loadDailyDone();
         let name = canonicalName(raw, state.names);
         if (!name) {
-          name = withSis(raw);
+          const c = cleanName(raw).replace(/^(sis|bro)\.\s*/i, '');
+          name = (group === '4' ? 'Bro. ' : 'Sis. ') + c;
           state.names.push(name);
           if (state.names.length > MAX_CUSTOM_NAMES) state.names.splice(0, state.names.length - MAX_CUSTOM_NAMES);
         }
@@ -1547,9 +1576,13 @@ const server = http.createServer((req, res) => {
         const i = list.findIndex((n) => normName(n) === normName(name));
         if (i >= 0) { if (payload.ensure !== true) list.splice(i, 1); }
         else list.push(name);
-        state.week[state.date] = { verse: state.verse.slice(), reading: state.reading.slice() };
+        state.groups = state.groups || {};
+        const stillIn = state.verse.concat(state.reading).some((n) => normName(n) === normName(name));
+        if (group && stillIn) state.groups[normName(name)] = group;
+        else if (!stillIn) delete state.groups[normName(name)];
+        state.week[state.date] = { verse: state.verse.slice(), reading: state.reading.slice(), groups: { ...state.groups } };
         saveDailyDone(state);
-        log({ event: 'daily_done', date: state.date, type, verse: state.verse.length, reading: state.reading.length });
+        log({ event: 'daily_done', date: state.date, type, group, verse: state.verse.length, reading: state.reading.length });
         res.writeHead(200, { 'Content-Type': 'application/json' });
         res.end(JSON.stringify({ ...publicDailyDone(state), name }));
       });
@@ -1581,7 +1614,7 @@ const server = http.createServer((req, res) => {
       const list = loadVoicePoints().slice()
         .sort((a, b) => String(b.receivedAt || '').localeCompare(String(a.receivedAt || '')));
       res.writeHead(200, { 'Content-Type': 'application/json' });
-      res.end(JSON.stringify({ points: list.map((p) => ({ id: p.id, prayerDay: p.prayerDay, receivedAt: p.receivedAt, size: p.size, ext: p.ext, kind: p.kind || 'prayer-point', name: p.name || '', url: '/api/voice-prayer-points/' + p.id })) }));
+      res.end(JSON.stringify({ points: list.map((p) => ({ id: p.id, prayerDay: p.prayerDay, receivedAt: p.receivedAt, size: p.size, ext: p.ext, kind: p.kind || 'prayer-point', name: p.name || '', group: p.group || '', url: '/api/voice-prayer-points/' + p.id })) }));
       return;
     }
     if (req.method === 'GET') {
@@ -1638,7 +1671,7 @@ const server = http.createServer((req, res) => {
         const file = id + '.' + ext;
         fs.writeFileSync(path.join(VOICE_POINTS_DIR, file), buf);
         const list = loadVoicePoints();
-        list.push({ id, file, ext, size: buf.length, prayerDay: prayerDayStr(), receivedAt: new Date().toISOString(), kind: String(url.searchParams.get('kind') || 'prayer-point').slice(0, 40), name: cleanName(url.searchParams.get('name') || '').slice(0, 60) });
+        list.push({ id, file, ext, size: buf.length, prayerDay: prayerDayStr(), receivedAt: new Date().toISOString(), kind: String(url.searchParams.get('kind') || 'prayer-point').slice(0, 40), name: cleanName(url.searchParams.get('name') || '').slice(0, 60), group: ['1','2','3','4'].includes(String(url.searchParams.get('group'))) ? String(url.searchParams.get('group')) : '' });
         while (list.length > MAX_VOICE_ENTRIES) {
           const old = list.shift();
           try { fs.unlinkSync(path.join(VOICE_POINTS_DIR, old.file)); } catch { /* already gone */ }
