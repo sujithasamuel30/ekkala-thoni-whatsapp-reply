@@ -399,6 +399,12 @@ function loadPrayerDone() {
     if (today >= '2026-12-17' && (!week['2026-12-17'] || !week['2026-12-17'].length)) {
       week['2026-12-17'] = cleanList(['Sis. அனிதா D', 'Sis. ஜாய்தாசன்', 'Sis. அணி', 'Sis. வசந்தா', 'Sis. சகுந்தலா', 'Sis. சுஜிதா', 'Sis. ஸ்ரீலதா', 'Sis. ஹில்சியா', 'Sis. ரோஸ்மேரி பிரான்சிஸ்', 'Sis. ஸ்டெல்லா எஸ்தர்', 'Sis. ஜேனட் செல்வின்']);
     }
+    // Fri 18 Dec 2026 saved list (same one-week repair, 2026-12-18):
+    // a restart wiped it, so Saturday perfect/previous showed wrong.
+    // Exact list from the pre-push snapshot; seed only when missing.
+    if (today >= '2026-12-18' && (!week['2026-12-18'] || !week['2026-12-18'].length)) {
+      week['2026-12-18'] = cleanList(['Sis. ஹில்சியா', 'Sis. ஸ்டெல்லா எஸ்தர்', 'Sis. அணி', 'Sis. வசந்தா', 'Sis. ஜேனட் செல்வின்', 'Sis. சுஜிதா', 'Sis. சகுந்தலா', 'Sis. ஸ்ரீலதா', 'Sis. அனிதா D', 'Sis. கிருபா முனுசாமி']);
+    }
   }
   // Chain Prayer: DAILY (unchanged) — clears at 4:30 AM IST.
   // New shape: {date, prayer: [], nation: [], names: []}. Old shape
