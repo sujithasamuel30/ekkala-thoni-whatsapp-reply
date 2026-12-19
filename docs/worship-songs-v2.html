@@ -51,7 +51,9 @@ button.morebtn{display:block;width:100%;font-size:21px;font-weight:800;padding:1
 .songdetail .dtitle .pill{display:inline-block;background:#f5d76e;color:#3d2412;border-radius:999px;padding:3px 14px;font-size:17px;font-weight:900;margin-bottom:8px}
 .songdetail .dtitle h2{margin:0;font-size:28px;line-height:1.45;color:#ffe1a8;overflow-wrap:break-word}
 .songdetail .dcols{display:flex;flex-direction:column;gap:12px}
-.songdetail .dtext{flex:1.25;background:#ffffff;border:4px solid #1565c0;border-radius:18px;padding:18px;font-size:21px;font-weight:700;line-height:1.85;white-space:pre-line;overflow-wrap:break-word;color:#14260f}
+.songdetail .dtext{flex:1.25;background:#ffffff;border:4px solid #1565c0;border-radius:18px;padding:16px;font-size:18px;font-weight:700;line-height:1.7;overflow-wrap:break-word;color:#14260f}
+.songdetail .dtext p{margin:0 0 16px}
+.songdetail .dtext p:last-child{margin-bottom:0}
 .songdetail .dtext .tlabel{display:inline-block;background:#1565c0;color:#fff;border-radius:999px;padding:4px 16px;font-size:19px;font-weight:900;margin-bottom:10px}
 .songdetail .dyt{flex:1;background:#fff5f5;border:4px solid #c62828;border-radius:18px;padding:14px}
 .songdetail .dyt .ylabel{display:inline-block;background:#c62828;color:#fff;border-radius:999px;padding:4px 16px;font-size:19px;font-weight:900;margin-bottom:10px}
@@ -73,12 +75,10 @@ button.morebtn{display:block;width:100%;font-size:21px;font-weight:800;padding:1
 <div id="newNameMsg" style="text-align:center;font-size:18px;font-weight:700;color:#c62828;margin-top:8px"></div></div>
 
 <div class="box" id="songbox" style="display:none"><button onclick="document.getElementById('songbox').style.display='none';document.getElementById('names').style.display='grid';document.getElementById('typeNameBox').style.display='block'" style="float:right;background:#c62828;color:#fff;border:none;border-radius:10px;padding:10px 22px;font-size:18px">Close ✕</button><div style="clear:both"></div>
-<label><span style="display:inline-block;background:#1b5e20;color:#fff;padding:8px 18px;border-radius:12px">1. ஆராதனை பாடல்</span></label>
-<button class="pick" id="choose1" style="width:100%;padding:14px;font-size:19px;border-radius:12px;border:2px solid #2e7d32;background:#e8f5e9;margin-bottom:8px">🎵 <b>ஆராதனை பாடல்கள்</b> <span style="font-weight:400;font-size:15px;opacity:.7">— touch பண்ணி choose பண்ணுங்கள்</span></button>
+<button class="pick" id="choose1" style="width:100%;padding:16px;margin-top:8px;font-size:19px;border-radius:12px;border:2px solid #2e7d32;background:#e8f5e9;margin-bottom:8px">🎵 <b>1. ஆராதனை பாடல்</b> <span style="font-weight:700;font-size:16px;opacity:.8">👉 touch பண்ணுங்கள்</span></button>
 <input id="s1" placeholder="🔍 பாடல் பெயர் type பண்ணி search பண்ணுங்கள்" style="display:none;width:100%;font-size:19px;padding:14px;border-radius:12px;border:2px solid #2e7d32;box-sizing:border-box;margin-bottom:8px"><div id="list1" style="display:none;margin-bottom:8px"></div>
 <textarea id="t1" style="display:none" rows="4" placeholder="ஆராதனை பாடல் பெயர் type பண்ணுங்கள்" style="width:100%;font-size:20px;line-height:1.6;padding:14px;border-radius:12px;border:2px solid #b8860b;box-sizing:border-box"></textarea><div class="selname" id="n1"></div><div id="p1"></div><div class="btnrow"><button onclick="clearSong('t1')" style="background:#ef9a9a;color:#fff;border-color:#ef9a9a">🗑️ delete</button><button class="sendbtn" id="send1" style="background:linear-gradient(180deg,#b45309,#7c2d12);color:#fff;font-weight:800;font-size:20px;border:2px solid #f57f17;box-shadow:0 3px 8px #0003">send</button></div><input type="file" id="f1" accept="audio/*">
-<label><span style="display:inline-block;background:#6a1b9a;color:#fff;padding:8px 18px;border-radius:12px">2. அபிஷேக பாடல்</span></label>
-<button class="pick" id="choose2" style="width:100%;padding:14px;font-size:19px;border-radius:12px;border:2px solid #6a1b9a;background:#f3e5f5;margin-bottom:8px">🎵 <b>அபிஷேக பாடல்கள்</b> <span style="font-weight:400;font-size:15px;opacity:.7">— touch பண்ணி choose பண்ணுங்கள்</span></button>
+<button class="pick" id="choose2" style="width:100%;padding:16px;margin-top:18px;font-size:19px;border-radius:12px;border:2px solid #6a1b9a;background:#f3e5f5;margin-bottom:8px">🎵 <b>2. அபிஷேக பாடல்</b> <span style="font-weight:700;font-size:16px;opacity:.8">👉 touch பண்ணுங்கள்</span></button>
 <input id="s2" placeholder="🔍 பாடல் பெயர் type பண்ணி search பண்ணுங்கள்" style="display:none;width:100%;font-size:19px;padding:14px;border-radius:12px;border:2px solid #6a1b9a;box-sizing:border-box;margin-bottom:8px"><div id="list2" style="display:none;margin-bottom:8px"></div>
 <textarea id="t2" style="display:none" rows="4" placeholder="அபிஷேக பாடல் பெயர் type பண்ணுங்கள்" style="width:100%;font-size:20px;line-height:1.6;padding:14px;border-radius:12px;border:2px solid #b8860b;box-sizing:border-box"></textarea><div class="selname" id="n2"></div><div id="p2"></div><div class="btnrow"><button onclick="clearSong('t2')" style="background:#ef9a9a;color:#fff;border-color:#ef9a9a">🗑️ delete</button><button class="sendbtn" id="send2" style="background:linear-gradient(180deg,#b45309,#7c2d12);color:#fff;font-weight:800;font-size:20px;border:2px solid #f57f17;box-shadow:0 3px 8px #0003">send</button></div><input type="file" id="f2" accept="audio/*">
 
@@ -214,7 +214,7 @@ function recorder(btnId,slot,nameId,label,textId){
  };
 }
 function clearSong(id){
- document.getElementById(id).value='';document.getElementById(id==='t1'?'choose1':'choose2').innerHTML=id==='t1'?'🎵 <b>ஆராதனை பாடல்கள்</b> <span style="font-weight:400;font-size:15px;opacity:.7">— touch பண்ணி choose பண்ணுங்கள்</span>':'🎵 <b>அபிஷேக பாடல்கள்</b> <span style="font-weight:400;font-size:15px;opacity:.7">— touch பண்ணி choose பண்ணுங்கள்</span>';document.getElementById(id==='t1'?'n1':'n2').innerHTML='';
+ document.getElementById(id).value='';document.getElementById(id==='t1'?'choose1':'choose2').innerHTML=id==='t1'?'🎵 <b>1. ஆராதனை பாடல்</b> <span style="font-weight:700;font-size:16px;opacity:.8">👉 touch பண்ணுங்கள்</span>':'🎵 <b>2. அபிஷேக பாடல்</b> <span style="font-weight:700;font-size:16px;opacity:.8">👉 touch பண்ணுங்கள்</span>';document.getElementById(id==='t1'?'n1':'n2').innerHTML='';
  document.getElementById(id==='t1'?'p1':'p2').innerHTML='';document.getElementById(id==='t1'?'choose1':'choose2').style.display='block';document.getElementById(id==='t1'?'send1':'send2').parentElement.style.display='flex';
  document.getElementById(id).focus();
 }
@@ -230,6 +230,24 @@ function dupCheck(id){
  return false;
 }
 function escHtml(x){return String(x||'').replace(/&/g,'&amp;').replace(/</g,'&lt;').replace(/>/g,'&gt;');}
+function formatLyrics(text){
+ const lines=String(text||'').split(/\r?\n/).map(x=>x.trim());
+ const paras=[];let cur=[];
+ const flush=()=>{if(cur.length){paras.push(cur);cur=[];}};
+ const isHead=x=>/^(பல்லவி|அனுபல்லவி|சரணம்|சரணங்கள்|Chorus|Verse)(\s|:|$)/i.test(x)||/^\d+\s*[.)]\s/.test(x);
+ lines.forEach(x=>{
+  if(!x){flush();return;}
+  if(isHead(x)&&cur.length&&!(cur.length===1&&/^(சரணம்|சரணங்கள்)$/.test(cur[0])))flush();
+  cur.push(x);
+ });
+ flush();
+ let groups=paras;
+ if(groups.length===1&&groups[0].length>8){
+  groups=[];
+  for(let i=0;i<paras[0].length;i+=4)groups.push(paras[0].slice(i,i+4));
+ }
+ return groups.map(g=>'<p>'+g.map(escHtml).join('<br>')+'</p>').join('');
+}
 async function autoLink(id){
  if(dupCheck(id))return;
  const box=document.getElementById(id);const t=box.value.trim().split('\n')[0];const tamilUrl=(box.value.match(/https?:\/\/\S+/)||[])[0]||'';
@@ -251,7 +269,7 @@ async function autoLink(id){
  const showIframe=()=>{ if(tamilUrl&&textEl) textEl.innerHTML='<iframe width="100%" height="520" style="border:2px solid #1565c0;border-radius:12px;background:#fff" src="'+tamilUrl+'"></iframe>'; else if(textEl) textEl.textContent='Text கிடைக்கவில்லை. YouTube பார்த்து confirm பண்ணுங்கள்.'; };
  fetch(API+'/lyrics?q='+encodeURIComponent(t)+(tamilUrl?'&url='+encodeURIComponent(tamilUrl):''))
   .then(r=>r.json()).then(l=>{
-   if(l.text&&textEl) textEl.textContent=l.text; else showIframe();
+   if(l.text&&textEl) textEl.innerHTML=formatLyrics(l.text); else showIframe();
   }).catch(showIframe);
  try{const d=await (await fetch(API+'/search?q='+encodeURIComponent(t))).json();
   const ytEl=document.getElementById('dyt'+id);
