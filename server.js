@@ -1321,6 +1321,27 @@ const server = http.createServer((req, res) => {
     return;
   }
 
+  // Ekkala Thoni-name page links (Sujitha 2026-12-19): serve the
+  // ministry pages from this Render host so the shared link shows
+  // ekkala-thoni-whatsapp-reply, never her personal GitHub name.
+  // Page content still lives on GitHub Pages (daily updates push
+  // there); this route fetches and re-serves it, rewriting inner
+  // GitHub links back to this host. Old GitHub links keep working.
+  if (req.method === 'GET' && (/^\/[A-Za-z0-9_-]+\.html$/.test(url.pathname) || url.pathname === '/daily')) {
+    const page = url.pathname === '/daily' ? 'daily-verse.html' : url.pathname.slice(1);
+    fetch('https://sujithasamuel30.github.io/ekkala-thoni-whatsapp-reply/' + page)
+      .then(async (r) => {
+        if (!r.ok) { res.writeHead(404, { 'Content-Type': 'text/plain; charset=utf-8' }); res.end('Page illa'); return; }
+        let html = await r.text();
+        html = html.split('https://sujithasamuel30.github.io/ekkala-thoni-whatsapp-reply/')
+          .join('https://ekkala-thoni-whatsapp-reply.onrender.com/');
+        res.writeHead(200, { 'Content-Type': 'text/html; charset=utf-8', 'Cache-Control': 'no-cache' });
+        res.end(html);
+      })
+      .catch(() => { res.writeHead(502, { 'Content-Type': 'text/plain; charset=utf-8' }); res.end('Konjam wait panni thirumba touch pannunga'); });
+    return;
+  }
+
   // Prayer Done shared lists (Jeba Veerargal, Sujitha 2026-12-04).
   // GET returns today's lists {date, prayer, nation, names}; POST
   // {name, type} toggles one name in one list (type "prayer" = Chain
