@@ -144,7 +144,8 @@ if(false)document.getElementById('send').onclick=async()=>{
  for(const id of ['t1','t2']){
   const box=document.getElementById(id);const t=box.value.trim().split('\n')[0];const tamilUrl=(box.value.match(/https?:\/\/\S+/)||[])[0]||'';
   if(t&&!t.includes('youtube.com')){
-   try{const d=await (await fetch(API+'/search?q='+encodeURIComponent(t))).json();
+   try{const d=await (await fetch(API+'/search?q='+encodeURIComponent(t)+(tamilUrl?'&url='+encodeURIComponent(tamilUrl):''))).json();
+   if(window.__autoTok[id]!==_tok||box.value.trim().split('\n')[0]!==t)return;
     if(d.url) box.value=t+'\n▶️ '+d.url;
    }catch(e){}
   }
@@ -214,6 +215,7 @@ function recorder(btnId,slot,nameId,label,textId){
  };
 }
 function clearSong(id){
+ window.__autoTok=window.__autoTok||{};window.__autoTok[id]=(window.__autoTok[id]||0)+1;
  document.getElementById(id).value='';document.getElementById(id==='t1'?'choose1':'choose2').innerHTML=id==='t1'?'🎵 <b>1. ஆராதனை பாடல்</b> <span style="font-weight:700;font-size:16px;opacity:.8">👉 touch பண்ணுங்கள்</span>':'🎵 <b>2. அபிஷேக பாடல்</b> <span style="font-weight:700;font-size:16px;opacity:.8">👉 touch பண்ணுங்கள்</span>';document.getElementById(id==='t1'?'n1':'n2').innerHTML='';
  document.getElementById(id==='t1'?'p1':'p2').innerHTML='';document.getElementById(id==='t1'?'choose1':'choose2').style.display='block';document.getElementById(id==='t1'?'send1':'send2').parentElement.style.display='flex';
  document.getElementById(id).focus();
@@ -249,6 +251,7 @@ function formatLyrics(text){
  return groups.map(g=>'<p>'+g.map(escHtml).join('<br>')+'</p>').join('');
 }
 async function autoLink(id){
+ const _tok=(window.__autoTok=window.__autoTok||{},window.__autoTok[id]=(window.__autoTok[id]||0)+1);
  if(dupCheck(id))return;
  const box=document.getElementById(id);const t=box.value.trim().split('\n')[0];const tamilUrl=(box.value.match(/https?:\/\/\S+/)||[])[0]||'';
  if(!t||t.includes('youtube.com'))return;
@@ -266,12 +269,14 @@ async function autoLink(id){
  p.scrollIntoView({behavior:'smooth',block:'start'});
  // Full exact text from this song's own lyrics page, visible at once.
  const textEl=document.getElementById('dtext'+id);
- const showIframe=()=>{ if(tamilUrl&&textEl) textEl.innerHTML='<iframe width="100%" height="520" style="border:2px solid #1565c0;border-radius:12px;background:#fff" src="'+tamilUrl+'"></iframe>'; else if(textEl) textEl.textContent='Text கிடைக்கவில்லை. YouTube பார்த்து confirm பண்ணுங்கள்.'; };
+ const showIframe=()=>{ if(window.__autoTok[id]!==_tok)return; if(tamilUrl&&textEl) textEl.innerHTML='<iframe width="100%" height="520" style="border:2px solid #1565c0;border-radius:12px;background:#fff" src="'+tamilUrl+'"></iframe>'; else if(textEl) textEl.textContent='Text கிடைக்கவில்லை. YouTube பார்த்து confirm பண்ணுங்கள்.'; };
  fetch(API+'/lyrics?q='+encodeURIComponent(t)+(tamilUrl?'&url='+encodeURIComponent(tamilUrl):''))
   .then(r=>r.json()).then(l=>{
+   if(window.__autoTok[id]!==_tok||box.value.trim().split('\n')[0]!==t)return;
    if(l.text&&textEl) textEl.innerHTML=formatLyrics(l.text); else showIframe();
   }).catch(showIframe);
- try{const d=await (await fetch(API+'/search?q='+encodeURIComponent(t))).json();
+ try{const d=await (await fetch(API+'/search?q='+encodeURIComponent(t)+(tamilUrl?'&url='+encodeURIComponent(tamilUrl):''))).json();
+   if(window.__autoTok[id]!==_tok||box.value.trim().split('\n')[0]!==t)return;
   const ytEl=document.getElementById('dyt'+id);
   if(d.url){
    if(!box.value.includes('youtube.com'))
@@ -279,7 +284,7 @@ async function autoLink(id){
    const vid=(d.url.split('v=')[1]||'').split('&')[0];
    if(ytEl) ytEl.innerHTML='<iframe src="https://www.youtube.com/embed/'+vid+'" allowfullscreen></iframe>';
   }else if(ytEl){ ytEl.innerHTML='<div style="font-size:19px;font-weight:700">YouTube கிடைக்கவில்லை. Text பார்த்து confirm பண்ணுங்கள்.</div>'; }
- }catch(e){ const ytEl=document.getElementById('dyt'+id); if(ytEl) ytEl.innerHTML='<div style="font-size:19px;font-weight:700">YouTube கிடைக்கவில்லை. Text பார்த்து confirm பண்ணுங்கள்.</div>'; }
+ }catch(e){ if(window.__autoTok[id]!==_tok)return; const ytEl=document.getElementById('dyt'+id); if(ytEl) ytEl.innerHTML='<div style="font-size:19px;font-weight:700">YouTube கிடைக்கவில்லை. Text பார்த்து confirm பண்ணுங்கள்.</div>'; }
 }
 ['t1','t2'].forEach(id=>{let tm;const b=document.getElementById(id);
  b.addEventListener('input',()=>{clearTimeout(tm);tm=setTimeout(()=>autoLink(id),2500);});});
