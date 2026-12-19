@@ -399,14 +399,6 @@ function loadPrayerDone() {
     if (today >= '2026-12-17' && (!week['2026-12-17'] || !week['2026-12-17'].length)) {
       week['2026-12-17'] = cleanList(['Sis. அனிதா D', 'Sis. ஜாய்தாசன்', 'Sis. அணி', 'Sis. வசந்தா', 'Sis. சகுந்தலா', 'Sis. சுஜிதா', 'Sis. ஸ்ரீலதா', 'Sis. ஹில்சியா', 'Sis. ரோஸ்மேரி பிரான்சிஸ்', 'Sis. ஸ்டெல்லா எஸ்தர்', 'Sis. ஜேனட் செல்வின்']);
     }
-    // Fri 18 Dec 2026 saved list (same one-week repair, 2026-12-19):
-    // the Sat 4:30 AM IST daily-page push restarted the server and
-    // wiped Fri, so previous showed Thu and perfect showed empty.
-    // Seed only once Fri is a past day and only when missing; exact
-    // list from the pre-push snapshot taken after the rollover.
-    if (today > '2026-12-18' && (!week['2026-12-18'] || !week['2026-12-18'].length)) {
-      week['2026-12-18'] = cleanList(['Sis. ஹில்சியா', 'Sis. ஸ்டெல்லா எஸ்தர்', 'Sis. அணி', 'Sis. வசந்தா', 'Sis. ஜேனட் செல்வின்', 'Sis. சுஜிதா', 'Sis. சகுந்தலா', 'Sis. ஸ்ரீலதா', 'Sis. அனிதா D', 'Sis. கிருபா முனுசாமி']);
-    }
   }
   // Chain Prayer: DAILY (unchanged) — clears at 4:30 AM IST.
   // New shape: {date, prayer: [], nation: [], names: []}. Old shape
@@ -1680,9 +1672,47 @@ const server = http.createServer((req, res) => {
     }
     if (req.method === 'GET' && url.pathname === '/api/worship-songs/lyrics') {
       const q = String(url.searchParams.get('q')||'').slice(0,200);
-      if (!q) { res.writeHead(400,{'Content-Type':'application/json'}); res.end(JSON.stringify({error:'q required'})); return; }
+      const exactUrl = String(url.searchParams.get('url')||'').slice(0,500);
+      if (!q && !exactUrl) { res.writeHead(400,{'Content-Type':'application/json'}); res.end(JSON.stringify({error:'q required'})); return; }
       (async()=>{
         try{
+          // Exact song text: fetch the very lyrics page linked to the touched
+          // song title, so a similar-titled song never shows another text.
+          if (exactUrl) {
+            const allowedHosts = ['lovelychrist.com','tamilchristianworship.com','tamilchristianworld.com','tamilchristiansongs.in','tamilchristiansongs.org','christianppttamil.com','sujithasamuel30.github.io','worldtamilchristians.com','christsquare.com'];
+            let host = '';
+            try { host = new URL(exactUrl).hostname.toLowerCase(); } catch(e) {}
+            if (allowedHosts.some(h => host === h || host.endsWith('.' + h))) {
+              try {
+                const html = await (await fetch(exactUrl,{headers:{'User-Agent':'Mozilla/5.0'}})).text();
+                const decode = t => t.replace(/&nbsp;/g,' ').replace(/&amp;/g,'&').replace(/&quot;/g,'"').replace(/&#39;|&apos;/g,"'").replace(/&lt;/g,'<').replace(/&gt;/g,'>').replace(/&#(\d+);/g,(m,n)=>String.fromCharCode(+n));
+                let lines = decode(html
+                  .replace(/<script[\s\S]*?<\/script>/gi,'').replace(/<style[\s\S]*?<\/style>/gi,'')
+                  .replace(/<nav[\s\S]*?<\/nav>/gi,'').replace(/<header[\s\S]*?<\/header>/gi,'').replace(/<footer[\s\S]*?<\/footer>/gi,'')
+                  .replace(/<br\s*\/?>/gi,'\n').replace(/<\/(p|div|li|h[1-6]|tr)>/gi,'\n')
+                  .replace(/<[^>]+>/g,' '))
+                  .split('\n').map(l=>l.replace(/\s+/g,' ').trim())
+                  .filter(l => /[\u0B80-\u0BFF]/.test(l) && l.length>1 && l.length<220 && !l.includes('http'));
+                const navWords = ['முகப்பு','பகிர்','கருத்து','லேபிள்','வகைகள்','அடுத்த பதிவு','முந்தைய பதிவு','தேடல்','உள்நுழை','பதிவு செய்','எங்களைப் பற்றி','தொடர்பு கொள்ள'];
+                lines = lines.filter(l => !navWords.some(w => l === w || (l.length < 30 && l.includes(w))));
+                // Start at the song title line when it appears, so page menus
+                // above the lyrics are dropped.
+                if (q) {
+                  const core = q.split(/\s+/).slice(0,3).join(' ');
+                  const idx = lines.findIndex(l => l.includes(core));
+                  if (idx > 0) lines = lines.slice(idx);
+                }
+                const dedup = [];
+                for (const l of lines) { if (dedup[dedup.length-1] !== l) dedup.push(l); }
+                if (dedup.length >= 2) {
+                  res.writeHead(200,{'Content-Type':'application/json'});
+                  res.end(JSON.stringify({text:dedup.slice(0,90).join('\n'),source:exactUrl,exact:true}));
+                  return;
+                }
+              } catch(e) {}
+            }
+            if (!q) { res.writeHead(404,{'Content-Type':'application/json'}); res.end(JSON.stringify({error:'not found'})); return; }
+          }
           try{
             const yt=await (await fetch('https://www.youtube.com/results?search_query='+encodeURIComponent(q+' Tamil Christian song'),{headers:{'User-Agent':'Mozilla/5.0'}})).text();
             const vid=(yt.match(/"videoId":"([A-Za-z0-9_-]{11})"/)||[])[1];
