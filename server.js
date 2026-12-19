@@ -1708,6 +1708,15 @@ const server = http.createServer((req, res) => {
                   const idx = lines.findIndex(l => l.includes(core));
                   if (idx > 0) lines = lines.slice(idx);
                 }
+                lines = lines.filter(l => !/skip to content/i.test(l));
+                // Cut related-song lists at the page bottom, so another
+                // song's name/text never appears under this song.
+                let cut = lines.length;
+                for (let i = 5; i < lines.length; i++) {
+                  if (lines[i].includes('·') || /related|popular posts|recent posts|you may also/i.test(lines[i])) { cut = i; break; }
+                  if (/^[A-Za-z]/.test(lines[i]) && /^[A-Za-z]/.test(lines[i+1]||'') && /^[A-Za-z]/.test(lines[i+2]||'')) { cut = i; break; }
+                }
+                lines = lines.slice(0, cut);
                 const dedup = [];
                 for (const l of lines) { if (dedup[dedup.length-1] !== l) dedup.push(l); }
                 if (dedup.length >= 2) {
