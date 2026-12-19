@@ -68,10 +68,12 @@ img,audio,input{max-width:100%}
 <button onclick="location.href='whatsapp://send?phone=15519986764';setTimeout(function(){if(!document.hidden)location.href='https://wa.me/15519986764'},1500)" style="position:fixed;top:10px;right:10px;z-index:9999;background:#d40000;color:#fff;border:none;border-radius:999px;padding:10px 16px;font-size:18px;font-weight:900">✕ Close</button>
 <script>
 /* ============================================================
-   DAILY UPDATE HERE — change only this DAILY object every day.
-   Memory verse / Bible reading / Prayer point for the day.
+   WEEK UPDATE HERE — add one entry per India date (YYYY-MM-DD).
+   Page automatic-a India date (4:30 AM IST boundary) padi select pannum.
+   Next week: copy one day block, date + verse/reading/prayer maathunga.
    ============================================================ */
-var DAILY = {
+var WEEK = {
+ "2026-12-19": {
   dateTa: "இன்று (சனிக்கிழமை) 19-12-2026",
   verseTa: "இவையெல்லாவற்றிலேயும் நாம் நம்மில் அன்புகூருகிறவராலே முற்றும் ஜெயங்கொள்ளுகிறவர்களாயிருக்கிறோமே.",
   verseRefTa: "ரோமர் 8:37",
@@ -81,8 +83,26 @@ var DAILY = {
   readingEn: "Proverbs 17 : 1 - 14<br>Luke 17 : 20 - 37",
   prayerTa: "கள்ளக்குறிச்சி மாவட்டத்துக்காக ஜெபிப்போம். சாலைகளில் விபத்து நேரிடாமல் மக்கள் பாதுகாப்பாக பயணம் செய்யவும், முதியோர்களுக்கு மருத்துவ காப்பீடு கிடைக்கவும், மற்றும் இங்கு ஜனங்கள் இரட்சிக்கப்படவும் ஜெபிப்போம்.",
   prayerEn: "Pray for Kallakurichi district. People travelling safely without road accidents, elderly people getting medical insurance, and souls saved here."
+ },
+ "2026-12-20": {
+  dateTa: "இன்று (ஞாயிற்றுக்கிழமை) 20-12-2026",
+  verseTa: "நாம் தேவனுடைய பிள்ளைகளென்று அழைக்கப்படுவதினாலே பிதாவானவர் நமக்குப் பாராட்டின அன்பு எவ்வளவு பெரிதென்று பாருங்கள்.",
+  verseRefTa: "1 யோவான் 3:1",
+  verseEn: "Behold, what manner of love the Father hath bestowed upon us, that we should be called the sons of God.",
+  verseRefEn: "1 John 3:1",
+  readingTa: "நீதிமொழிகள் 17 : 15 - 28<br>லூக்கா 18 : 1 - 21",
+  readingEn: "Proverbs 17 : 15 - 28<br>Luke 18 : 1 - 21",
+  prayerTa: "ஜெபக்குறிப்பு விரைவில் வரும்.",
+  prayerEn: "Prayer point coming soon."
+ }
+ /* Next week days inga add pannunga:
+ ,"2026-12-21": { dateTa:"", verseTa:"", verseRefTa:"", verseEn:"", verseRefEn:"", readingTa:"", readingEn:"", prayerTa:"", prayerEn:"" }
+ */
 };
-/* ==================== end DAILY UPDATE ==================== */
+function indiaPrayerDay(){var n=new Date();var ist=new Date(n.getTime()+(330+n.getTimezoneOffset())*60000);ist.setMinutes(ist.getMinutes()-270);var y=ist.getFullYear(),m=('0'+(ist.getMonth()+1)).slice(-2),d=('0'+ist.getDate()).slice(-2);return y+'-'+m+'-'+d}
+var TODAY_KEY=indiaPrayerDay();
+var DAILY=WEEK[TODAY_KEY]||{dateTa:"இன்று "+TODAY_KEY.split('-').reverse().join('-'),verseTa:"இன்றைய மனப்பாட வசனம் விரைவில் update ஆகும்.",verseRefTa:"",verseEn:"Today's memory verse coming soon.",verseRefEn:"",readingTa:"வேத வாசிப்பு விரைவில் வரும்.",readingEn:"Bible reading coming soon.",prayerTa:"ஜெபக்குறிப்பு விரைவில் வரும்.",prayerEn:"Prayer point coming soon."};
+/* ==================== end WEEK UPDATE ==================== */
 var API='https://ekkala-thoni-whatsapp-reply.onrender.com/api/daily-done';
 var VOICE_API='https://ekkala-thoni-whatsapp-reply.onrender.com/api/voice-prayer-points';
 var REGULAR_NAMES={"1": ["Babisha Anand", "Dora", "Hilzia Emimal", "Joy Dason", "M. Kiruba", "Maha Esther", "Mankaiyarkarsi", "Mary Sehar", "Rachel", "Rathi Chandran", "Rathna", "Roeslin", "Rose Mary", "Ruby Jesudas", "Sujitha Rinold", "Sumathi Stalin", "Veronica"], "2": ["Anita Jancy Rani", "Gladys Jemila", "Janet", "Josphine Starlin", "Kalaivani", "Kirubavathy", "Mabel", "Mangalam", "Meenakumari", "Mispa King", "Mizbah Jerlin", "Sathiavani", "Stella Esther", "Suji", "Viji"], "3": ["Ajila", "Anantha Selvi", "Annal", "Anne", "Anushia", "Betty", "Deepa", "Helen", "Hemalatha", "Jessly", "Jeya Selvi", "Joy Thilagam", "Julie", "Malliga", "Mercy", "Ponrani", "Rukmini", "S.Shanthi", "Sakuntala", "Selvi Kores", "Sharly", "Sharmy", "Sri Latha", "Stella Kanakaraj", "Sudarkodi", "Suganthi", "Vanaja", "Vasantha Sathiya"], "4": []};var NAME_TA={"Babisha Anand": "பபிஷா ஆனந்த்", "Dora": "டோரா", "Hilzia Emimal": "ஹில்சியா எமிமால்", "Joy Dason": "ஜாய் தாசன்", "M. Kiruba": "எம். கிருபா", "Maha Esther": "மஹா எஸ்தர்", "Mankaiyarkarsi": "மங்கையற்கரசி", "Mary Sehar": "மேரி சேகர்", "Rachel": "ரேச்சல்", "Rathi Chandran": "ரதி சந்திரன்", "Rathna": "ரத்னா", "Roeslin": "ரோஸ்லின்", "Rose Mary": "ரோஸ் மேரி", "Ruby Jesudas": "ரூபி ஜேசுதாஸ்", "Sujitha Rinold": "சுஜிதா ரினோல்ட்", "Sumathi Stalin": "சுமதி ஸ்டாலின்", "Veronica": "வெரோனிகா", "Anita Jancy Rani": "அனிதா ஜான்சி ராணி", "Gladys Jemila": "கிளாடிஸ் ஜெமிலா", "Janet": "ஜேனட்", "Josphine Starlin": "ஜோஸ்பின் ஸ்டார்லின்", "Kalaivani": "கலைவாணி", "Kirubavathy": "கிருபாவதி", "Mabel": "மேபல்", "Mangalam": "மங்களம்", "Meenakumari": "மீனாகுமாரி", "Mispa King": "மிஸ்பா கிங்", "Mizbah Jerlin": "மிஸ்பா ஜெர்லின்", "Sathiavani": "சத்தியவாணி", "Stella Esther": "ஸ்டெல்லா எஸ்தர்", "Suji": "சுஜி", "Viji": "விஜி", "Ajila": "அஜிலா", "Anantha Selvi": "அனந்த செல்வி", "Annal": "அன்னாள்", "Anne": "அணி", "Anushia": "அனுசியா", "Betty": "பெட்டி", "Deepa": "தீபா", "Helen": "ஹெலன்", "Hemalatha": "ஹேமலதா", "Jessly": "ஜெஸ்லி", "Jeya Selvi": "ஜெய செல்வி", "Joy Thilagam": "ஜாய் திலகம்", "Julie": "ஜூலி", "Malliga": "மல்லிகா", "Mercy": "மெர்சி", "Ponrani": "பொன்ராணி", "Rukmini": "ருக்மினி", "S.Shanthi": "எஸ். சாந்தி", "Sakuntala": "சகுந்தலா", "Selvi Kores": "செல்வி கோரேஸ்", "Sharly": "ஷார்லி", "Sharmy": "ஷார்மி", "Sri Latha": "ஸ்ரீலதா", "Stella Kanakaraj": "ஸ்டெல்லா கனகராஜ்", "Sudarkodi": "சுடர்கொடி", "Suganthi": "சுகந்தி", "Vanaja": "வனஜா", "Vasantha Sathiya": "வசந்தா சத்தியா"};var dailyState={verse:[],reading:[],prayer:[],groups:{},byGroup:{}};var myGroup='';var GROUP_NAMES={'1':'எக்காள தொனி 1','2':'எக்காள தொனி 2','3':'எக்காள தொனி 3','4':'எக்காள தொனி 4 (Mens)'};
