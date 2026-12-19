@@ -1661,19 +1661,91 @@ const server = http.createServer((req, res) => {
     res.setHeader('Access-Control-Allow-Headers', 'Content-Type');
     if (req.method === 'OPTIONS') { res.writeHead(204); res.end(); return; }
     if (req.method === 'GET' && url.pathname === '/api/worship-songs/search') {
-      const q = String(url.searchParams.get('q')||'').slice(0,200);
+      const q = String(url.searchParams.get('q')||'').slice(0,200).trim();
+      const songUrl = String(url.searchParams.get('url')||'').slice(0,500);
       if (!q) { res.writeHead(400,{'Content-Type':'application/json'}); res.end(JSON.stringify({error:'q required'})); return; }
-      fetch('https://www.youtube.com/results?search_query='+encodeURIComponent(q+' Tamil Christian song'),{headers:{'User-Agent':'Mozilla/5.0'}})
-        .then(r=>r.text()).then(async html=>{
-          const ids=[...new Set([...html.matchAll(/"videoId":"([A-Za-z0-9_-]{11})"/g)].map(x=>x[1]))].slice(0,8);
-          for(const id of ids){
-            try{const o=await fetch('https://www.youtube.com/oembed?url=https://www.youtube.com/watch?v='+id+'&format=json');
-              if(o.ok){res.writeHead(200,{'Content-Type':'application/json'});res.end(JSON.stringify({url:'https://www.youtube.com/watch?v='+id}));return;}}catch(e){}
-          }
-          if (!ids.length) { res.writeHead(404,{'Content-Type':'application/json'}); res.end(JSON.stringify({error:'not found'})); return; }
-          res.writeHead(200,{'Content-Type':'application/json'});
-          res.end(JSON.stringify({url:'https://www.youtube.com/watch?v='+ids[0]}));
-        }).catch(e=>{res.writeHead(502,{'Content-Type':'application/json'});res.end(JSON.stringify({error:'search failed'}));});
+      (async()=>{
+        // A video is shown only when its title really matches this song.
+        // Never fall back to the first result: a wrong-song video under the
+        // right text confused the sisters (2026-12-18). No match = no video.
+        const normTa = s => String(s||'').toLowerCase().replace(/[^\u0B80-\u0BFFa-z0-9 ]/g,' ').replace(/\s+/g,' ').trim();
+        const normEnTok = w => w.toLowerCase().replace(/[^a-z]/g,'')
+          .replace(/dh/g,'t').replace(/th/g,'t').replace(/zh/g,'l')
+          .replace(/aa/g,'a').replace(/ee/g,'i').replace(/oo/g,'u')
+          .replace(/ae/g,'e').replace(/d/g,'t').replace(/z/g,'s');
+        const taTokens = [...new Set(normTa(q).split(' ').filter(w=>/[\u0B80-\u0BFF]/.test(w)&&w.length>1))];
+        let slugTokens = [];
+        try {
+          const seg = new URL(songUrl).pathname.split('/').filter(Boolean).pop()||'';
+          slugTokens = [...new Set(seg.replace(/\.html?$/i,'').split(/[-_]/)
+            .filter(w=>/^[a-z]{3,}$/i.test(w)&&!/^(lyrics|song|songs|tamil|christian|thuthi|abishegam|aaradhanai)$/i.test(w))
+            .map(normEnTok).filter(w=>w.length>2))];
+        } catch(e) {}
+        const scoreTitle = title => {
+          const nt = normTa(title);
+          if (taTokens.length && nt.includes(normTa(q))) return 100;
+          const taHit = taTokens.filter(w=>nt.includes(w)).length;
+          const taRatio = taTokens.length ? taHit/taTokens.length : 0;
+          const enToks = new Set(String(title||'').toLowerCase().split(/[^a-z]+/).filter(Boolean).map(normEnTok));
+          const slugHit = slugTokens.filter(w=>enToks.has(w)).length;
+          const slugRatio = slugTokens.length ? slugHit/slugTokens.length : 0;
+          const pass = taRatio>=0.66 || slugRatio>=0.66 || (taTokens.length>=3 && slugTokens.length>=3 && taRatio>=0.5 && slugRatio>=0.5)
+            || (taTokens.length===1 && taHit===1) || (slugTokens.length===1 && slugHit===1);
+          return pass ? Math.max(taRatio,slugRatio)*90 + Math.min(taRatio,slugRatio)*10 : -1;
+        };
+        const candidates = new Map(); // id -> {id,title,rank}
+        const addCand = (id,title,rank)=>{ if(id && !candidates.has(id)) candidates.set(id,{id,title:title||'',rank}); };
+        // Candidate from the song's own lyrics page, title-checked like the rest.
+        if (songUrl) {
+          try {
+            const host = new URL(songUrl).hostname.toLowerCase();
+            const allowed = ['lovelychrist.com','tamilchristianworship.com','tamilchristianworld.com','tamilchristiansongs.in','tamilchristiansongs.org','christianppttamil.com','sujithasamuel30.github.io','worldtamilchristians.com','christsquare.com'];
+            if (allowed.some(h=>host===h||host.endsWith('.'+h))) {
+              const html = await (await fetch(songUrl,{headers:{'User-Agent':'Mozilla/5.0'},signal:AbortSignal.timeout(8000)})).text();
+              const ids = [...new Set([...html.matchAll(/(?:youtube\.com\/(?:embed\/|watch\?v=)|youtu\.be\/)([A-Za-z0-9_-]{11})/g)].map(m=>m[1]))].slice(0,3);
+              for (const id of ids) {
+                try {
+                  const o = await fetch('https://www.youtube.com/oembed?url=https://www.youtube.com/watch?v='+id+'&format=json',{signal:AbortSignal.timeout(6000)});
+                  if (o.ok) { const j = await o.json(); addCand(id,j.title||'',-1); }
+                } catch(e) {}
+              }
+            }
+          } catch(e) {}
+        }
+        const queries = [];
+        if (slugTokens.length>=2) {
+          try { queries.push(new URL(songUrl).pathname.split('/').filter(Boolean).pop().replace(/\.html?$/i,'').replace(/[-_]/g,' ')+' Tamil Christian song'); } catch(e) {}
+        }
+        queries.push(q+' Tamil Christian song');
+        await Promise.all(queries.map(async query=>{
+          try {
+            const html = await (await fetch('https://www.youtube.com/results?search_query='+encodeURIComponent(query),{headers:{'User-Agent':'Mozilla/5.0'},signal:AbortSignal.timeout(10000)})).text();
+            let rank = 0;
+            for (const m of html.matchAll(/"videoRenderer":\{"videoId":"([A-Za-z0-9_-]{11})"[\s\S]{0,800}?"title":\{"runs":\[\{"text":"((?:[^"\\]|\\.)*)"/g)) {
+              let title = m[2];
+              try { title = JSON.parse('"'+title.replace(/"/g,'\\"')+'"'); } catch(e) { title = title.replace(/\\u0026/g,'&'); }
+              addCand(m[1],title,rank++);
+              if (rank>=25) break;
+            }
+          } catch(e) {}
+        }));
+        const ranked = [...candidates.values()]
+          .map(c=>({...c,score:scoreTitle(c.title)}))
+          .filter(c=>c.score>=0)
+          .sort((a,b)=>b.score-a.score || a.rank-b.rank);
+        for (const c of ranked.slice(0,8)) {
+          try {
+            const o = await fetch('https://www.youtube.com/oembed?url=https://www.youtube.com/watch?v='+c.id+'&format=json',{signal:AbortSignal.timeout(6000)});
+            if (o.ok) {
+              res.writeHead(200,{'Content-Type':'application/json'});
+              res.end(JSON.stringify({url:'https://www.youtube.com/watch?v='+c.id,title:c.title}));
+              return;
+            }
+          } catch(e) {}
+        }
+        res.writeHead(404,{'Content-Type':'application/json'});
+        res.end(JSON.stringify({error:'no matching video'}));
+      })().catch(()=>{ try{res.writeHead(502,{'Content-Type':'application/json'});res.end(JSON.stringify({error:'search failed'}));}catch(e){} });
       return;
     }
     if (req.method === 'GET' && url.pathname === '/api/worship-songs/lyrics') {
