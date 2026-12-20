@@ -1331,8 +1331,10 @@ const server = http.createServer((req, res) => {
   // Page content still lives on GitHub Pages (daily updates push
   // there); this route fetches and re-serves it, rewriting inner
   // GitHub links back to this host. Old GitHub links keep working.
-  if (req.method === 'GET' && (/^\/[A-Za-z0-9_-]+\.(html|png|jpg|jpeg|gif|webp|svg)$/.test(url.pathname) || url.pathname === '/daily')) {
-    const page = url.pathname === '/daily' ? 'daily-verse.html' : url.pathname.slice(1);
+  if (req.method === 'GET' && (/^\/[A-Za-z0-9_-]+\.(html|png|jpg|jpeg|gif|webp|svg)$/.test(url.pathname) || url.pathname === '/daily' || url.pathname === '/worship')) {
+    const page = url.pathname === '/daily' ? 'daily-verse.html'
+      : url.pathname === '/worship' ? 'worship-songs-v4.html'
+      : url.pathname.slice(1);
     fetch('https://sujithasamuel30.github.io/ekkala-thoni-whatsapp-reply/' + page)
       .then(async (r) => {
         if (!r.ok) { res.writeHead(404, { 'Content-Type': 'text/plain; charset=utf-8' }); res.end('Page illa'); return; }
