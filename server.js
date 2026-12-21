@@ -225,6 +225,24 @@ function canonicalName(input, names) {
   for (const n of PRAYER_DONE_NAMES.concat(names || [])) {
     if (normName(n) === k) return n;
   }
+  // Typed/voice-typed duplicate guard (Sujitha, 2026-12-21): extra
+  // words around a known full name (e.g. a prefix plus repeated
+  // "and" / "அன்ட்") must resolve to that member's existing box,
+  // never create a corrupted duplicate custom name. Require the
+  // whole known name/alias as a contiguous phrase; longest wins,
+  // so Stella Esther and Stella Kanakaraj stay separate.
+  const filler = new Set(['and', 'அன்ட்', '&']);
+  const toks = k.split(' ').filter((t) => t && !filler.has(t));
+  const cleaned = toks.join(' ');
+  if (NAME_ALIASES[cleaned]) return NAME_ALIASES[cleaned];
+  const candidates = [];
+  for (const alias of Object.keys(NAME_ALIASES)) candidates.push([alias, NAME_ALIASES[alias]]);
+  for (const n of PRAYER_DONE_NAMES.concat(names || [])) candidates.push([normName(n), n]);
+  candidates.sort((a, b) => b[0].length - a[0].length);
+  const padded = ' ' + cleaned + ' ';
+  for (const [phrase, target] of candidates) {
+    if (phrase && phrase.length >= 3 && padded.includes(' ' + phrase + ' ')) return target;
+  }
   return null;
 }
 function indiaDateStr(d) {
