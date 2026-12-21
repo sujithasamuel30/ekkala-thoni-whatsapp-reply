@@ -594,7 +594,7 @@ function saveVedhaTopics(list) {
 
 // Repeat block (Sujitha, 2026-12-15): a song sung/submitted within the
 // last 2 months cannot be chosen again by anyone, same sister included.
-const WORSHIP_REPEAT_MSG='இந்தப் பாடல் ஏற்கனவே பாடியாயிற்று. வேறு பாடல் தேர்ந்தெடுங்கள்.';
+const WORSHIP_REPEAT_MSG='ஏற்கனவே இந்தப் பாடல் பாடியாச்சு';
 // Known submissions before this rule; kept so the block survives restarts
 // that wipe worship-songs.json. Dates are the original submission days.
 const WORSHIP_SEED_HISTORY=[
@@ -604,6 +604,10 @@ const WORSHIP_SEED_HISTORY=[
  {name:'Sis. சுபா',kind:'abishegam',text:'அக்கினியில் நடந்து வந்தோம்',receivedAt:'2026-12-15T12:00:00.000Z'},
  {name:'Sung 2026-12-16',kind:'aaradhanai',text:'ஆகாதது எதுவுமில்ல',receivedAt:'2026-12-16T12:00:00.000Z'},
  {name:'Sung 2026-12-16',kind:'abishegam',text:'அசைவாடும் ஆவியே',receivedAt:'2026-12-16T12:00:00.000Z'},
+ {name:'Sis. ஜாய் திலகம்',kind:'aaradhanai',text:'ஆதாரம் நீர் தான் ஐயா',receivedAt:'2026-12-18T12:00:00.000Z'},
+ {name:'Sis. ஜாய் திலகம்',kind:'abishegam',text:'நிறைவான அபிஷேகம் தாரும்',receivedAt:'2026-12-18T12:00:00.000Z'},
+ {name:'Sis. ரூபி ஜேசுதாஸ்',kind:'aaradhanai',text:'அக்கறையுள்ள தெய்வம்',receivedAt:'2026-12-18T12:00:00.000Z'},
+ {name:'Sis. ரூபி ஜேசுதாஸ்',kind:'abishegam',text:'ராஜா உம் பிரசன்னம் போதுமையா',receivedAt:'2026-12-18T12:00:00.000Z'},
 ];
 function normSongTitle(x){return String(x||'').split('\n')[0].toLowerCase().replace(/[^\p{L}\p{N}]/gu,'');}
 function isRecentWorshipDup(text){
