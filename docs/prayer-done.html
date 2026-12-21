@@ -21,18 +21,18 @@ body { font-family: 'Noto Serif Tamil', serif; margin: 0; background: #fdf8ec; c
 .hero .date { font-size: 18px; opacity: 0.95; text-shadow: 0 1px 6px rgba(0,0,0,0.65); }
 /* Focused line in title area, like Nation box (Sujitha, 2026-12-16). */
 .hero .time { font-size: 21px; font-weight: 900; line-height: 1.55; margin: 12px auto 2px; max-width: 560px; background: rgba(26,5,51,0.82); border: 3px solid #ffe9a8; border-radius: 16px; padding: 12px 16px; color: #ffe9a8; box-shadow: 0 0 0 3px rgba(255,233,168,0.35), 0 0 22px rgba(250,204,21,0.55); text-shadow: 0 1px 6px rgba(0,0,0,0.65); }
-.urgentbox { background: linear-gradient(135deg,#fff1f2,#ffe4e6); border: 4px solid #dc2626; border-radius: 18px; padding: 18px 20px; margin: 16px 0 8px; box-shadow: 0 0 0 4px rgba(220,38,38,.18), 0 8px 24px rgba(220,38,38,.22); }
-.urgentbox h2 { font-size: 26px; font-weight: 900; color: #b91c1c; text-align: center; margin: 0 0 12px; line-height: 1.4; }
+.urgentbox { background: #fff1f2; border: 3px solid #dc2626; border-radius: 14px; padding: 10px 12px; margin: 10px 0 6px; }
+.urgentbox h2 { font-size: 19px; font-weight: 900; color: #b91c1c; text-align: center; margin: 0 0 4px; line-height: 1.35; }
 .urgentbox ol { margin: 0; padding: 0 4px 0 34px; font-size: 21px; font-weight: 800; line-height: 1.65; color: #450a0a; }
 .urgentbox li { margin: 0 0 12px; padding-left: 4px; overflow-wrap: anywhere; word-break: break-word; }
 .urgentbox li:last-child { margin-bottom: 0; }
 .urgentbox .examtitle { font-size: 24px; font-weight: 900; text-align: center; line-height: 1.5; color: #7f1d1d; margin: 0 0 4px; }
 .urgentbox .examverse { font-size: 20px; font-weight: 900; text-align: center; line-height: 1.5; color: #b91c1c; margin: 0 0 10px; }
-.urgentbox .examhead { font-size: 22px; font-weight: 900; text-align: center; line-height: 1.55; color: #450a0a; margin: 0 0 14px; }
-.urgentbox .examlist { margin: 0; padding: 0; list-style: none; }
-.urgentbox .examlist li { display: flex; justify-content: space-between; gap: 14px; font-size: 21px; font-weight: 900; line-height: 1.5; color: #450a0a; margin: 0; padding: 9px 6px; border-top: 2px solid rgba(220,38,38,.35); }
+.urgentbox .examhead { font-size: 18px; font-weight: 900; text-align: center; line-height: 1.4; color: #450a0a; margin: 0 0 6px; }
+.urgentbox .examlist { margin: 0; padding: 0; list-style: none; display:grid; grid-template-columns:1fr 1fr; column-gap:14px; }
+.urgentbox .examlist li { display: flex; justify-content: space-between; gap: 6px; font-size: 16px; font-weight: 900; line-height: 1.35; color: #450a0a; margin: 0; padding: 4px 2px; border-top: 1px solid rgba(220,38,38,.3); overflow-wrap:anywhere; }
 .urgentbox .examlist li span:last-child { color: #b91c1c; text-align: right; }
-.urgentbox .urgentpoint { font-size: 21px; font-weight: 800; line-height: 1.65; color: #450a0a; margin: 16px 0 0; padding: 14px 6px 0; border-top: 3px solid rgba(220,38,38,.45); overflow-wrap: anywhere; }
+.urgentbox .urgentpoint { font-size: 16px; font-weight: 800; line-height: 1.45; color: #450a0a; margin: 6px 0 0; padding: 6px 2px 0; border-top: 2px solid rgba(220,38,38,.4); overflow-wrap: anywhere; }
 .sectitle { text-align: center; font-size: 24px; font-weight: 900; margin: 10px 0 4px; }
 .count { text-align: center; font-size: 26px; font-weight: 900; margin: 6px 0 6px; }
 .bar { height: 14px; background: #e8e0c8; border-radius: 8px; overflow: hidden; }
@@ -186,14 +186,12 @@ footer { text-align: center; color: #888; font-size: 14px; margin-top: 20px; fon
 
 <div class="urgentbox" id="urgentBox" hidden>
 <h2>🔴 முக்கிய ஜெபக் குறிப்பு</h2>
-<div class="examtitle">ஜெயமோ கர்த்தரால் வரும்</div>
-<div class="examverse">நீதிமொழிகள் 21:31</div>
 <div class="examhead">இன்று தேர்வு எழுதும் பிள்ளைகளுக்காக ஜெபிப்போம்</div>
 <ul class="examlist">
 <li><span>Jeslin</span><span>Maths</span></li>
 <li><span>Jency</span><span>Science</span></li>
-<li><span>John</span><span>Computer Science</span></li>
-<li><span>Jenisha</span><span>Computer Science</span></li>
+<li><span>John</span><span>Comp. Science</span></li>
+<li><span>Jenisha</span><span>Comp. Science</span></li>
 <li><span>Benita</span><span>Science</span></li>
 <li><span>Joshua</span><span>Commerce</span></li>
 </ul>
