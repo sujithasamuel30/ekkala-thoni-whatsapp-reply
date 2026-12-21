@@ -186,6 +186,7 @@ footer { text-align: center; color: #888; font-size: 14px; margin-top: 20px; fon
 
 <div class="urgentbox" id="urgentBox" hidden>
 <h2>🔴 முக்கிய ஜெபக் குறிப்பு</h2>
+<div id="urgentExam" hidden>
 <div class="examhead">இன்று தேர்வு எழுதும் பிள்ளைகளுக்காக ஜெபிப்போம்</div>
 <ul class="examlist">
 <li><span>ஜெஸ்லின்</span><span>கணிதம்</span></li>
@@ -195,7 +196,8 @@ footer { text-align: center; color: #888; font-size: 14px; margin-top: 20px; fon
 <li><span>பெனிட்டா</span><span>அறிவியல்</span></li>
 <li><span>ஜோஷுவா</span><span>வணிகம்</span></li>
 </ul>
-<div class="urgentpoint">நமது சகோதரி எஸ்தர் அவர்களது அப்பாவுக்கு டெங்கு காய்ச்சலில் இருந்து பரிபூரண சுகம் உண்டாக ஜெபிப்போம்</div>
+</div>
+<div class="urgentpoint" id="urgentEsther" hidden>நமது சகோதரி எஸ்தர் அவர்களது அப்பாவுக்கு டெங்கு காய்ச்சலில் இருந்து பரிபூரண சுகம் உண்டாக ஜெபிப்போம்</div>
 </div>
 
 <div class="sectitle">Chain Prayer Done</div>
@@ -364,10 +366,27 @@ function indiaDateStr() {
   }
 }
 
-// Urgent prayer point (Sujitha, 2026-12-20): exam kids, content
-// only (not her template image). Show Monday 21-12-2026 India date
-// only, then hide automatically.
-(function(){ var b=document.getElementById('urgentBox'); if(b && indiaDateStr() === '2026-12-21') b.hidden=false; })();
+// Urgent prayer points — ALWAYS RULE (Sujitha, 2026-12-20):
+// exam points show TODAY India date only; sickness/healing points
+// show 3 India days. Each point has its own expiry; the red box
+// hides automatically when no point is active. Content only,
+// never her template image. Current points: exam Monday
+// 21-12-2026 only; Sis. Esther's father dengue healing
+// 21, 22, 23-12-2026 India dates.
+(function(){
+  var today = indiaDateStr();
+  var examActive = today === '2026-12-21';
+  var estherActive = ['2026-12-21','2026-12-22','2026-12-23'].indexOf(today) >= 0;
+  var box = document.getElementById('urgentBox');
+  var exam = document.getElementById('urgentExam');
+  var esther = document.getElementById('urgentEsther');
+  if (exam) exam.hidden = !examActive;
+  if (esther) {
+    esther.hidden = !estherActive;
+    if (!examActive) { esther.style.borderTop = 'none'; esther.style.marginTop = '0'; esther.style.paddingTop = '0'; }
+  }
+  if (box) box.hidden = !(examActive || estherActive);
+})();
 // Assignment dialog: show today's family + kid + prayer point for a
 // pray-er. Returns true when a dialog was shown, false when the name
 // has no assignment today (no dialog — just marks done as before).
