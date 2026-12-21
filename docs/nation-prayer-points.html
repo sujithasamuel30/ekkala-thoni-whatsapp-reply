@@ -389,6 +389,7 @@ function render() {
     var b = document.createElement('button');
     b.className = 'namebtn' + (done.indexOf(n) >= 0 ? ' done' : '');
     b.textContent = (done.indexOf(n) >= 0 ? '✓ ' : '') + dispName(n);
+    if (nationCleared()) { b.style.opacity = '0.55'; b.style.filter = 'grayscale(0.6)'; }
     armLongPress(b, n);
     b.onclick = function(){ if (Date.now() < suppressClickUntil) return; toggleName(n); };
     wrap.appendChild(b);
@@ -421,6 +422,7 @@ function localToggle(name) {
 // tap another box while you have one confirmed, or a green box that
 // belongs to someone else -> blocked with a message.
 function toggleName(name) {
+  if (nationCleared()) { showBlockDialog('ஜெபக்குறிப்புகள் இன்னும் போடல. போட்ட பிறகு ஜெபித்து Done போடுங்கள்.'); return; }
   var mine = getMine();
   if (mine && normN(mine) === normN(name)) {
     if (done.indexOf(name) >= 0) { undoName(name); return; }
@@ -502,7 +504,7 @@ function armLongPress(b, name) {
     lpTimer = setTimeout(function () {
       lpTimer = null;
       suppressClickUntil = Date.now() + 500;
-      if (isCustomName(name)) showDeleteDialog(name);
+      if (!nationCleared() && isCustomName(name)) showDeleteDialog(name);
     }, LONG_PRESS_MS);
   }
   function lpCancel() { if (lpTimer) { clearTimeout(lpTimer); lpTimer = null; } }
@@ -559,6 +561,7 @@ document.getElementById('confirmCancelBtn').onclick = hideConfirmDialog;
 // block if this phone already confirmed another name or the name is
 // already done by someone else, else confirm popup, then POST typed.
 function submitTypedName() {
+  if (nationCleared()) { showBlockDialog('ஜெபக்குறிப்புகள் இன்னும் போடல. போட்ட பிறகு ஜெபித்து Done போடுங்கள்.'); return; }
   var input = document.getElementById('nameInput');
   var raw = (input.value || '').trim();
   if (!raw) return;
@@ -608,7 +611,7 @@ function applyPointsVisibility() {
   var b = document.getElementById('doneOptBtn');
   if (b) b.style.display = 'none'; // .doneopt sets display:block, which overrides the hidden attribute
   var ds = document.getElementById('doneSection');
-  if (ds) ds.hidden = true;
+  if (ds) ds.hidden = false; // names visible, Done blocked until points posted (2026-12-21)
 }
 applyPointsVisibility();
 render();
