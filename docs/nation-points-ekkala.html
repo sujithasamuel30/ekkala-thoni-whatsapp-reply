@@ -34,7 +34,8 @@ header .time { font-size: 19px; font-weight: 900; line-height: 1.55; margin: 10p
 .donebox .line { font-size: 19px; font-weight: 700; color: #2e7d32; line-height: 1.6; }
 .donebox .empty { font-size: 16px; color: #555; }
 .pressinfo { font-size: 20px; font-weight: 700; text-align: center; line-height: 1.6; color: #fff; background: #16224a; border: 2px solid #d4af37; border-radius: 14px; padding: 20px 18px; margin: 20px 0 6px; }
-.searchbar { display:flex; align-items:center; gap:10px; background:#fff; border:3px solid #d4af37; border-radius:14px; padding:10px 14px; margin-top:16px; }
+.searchlabel { font-size:19px; font-weight:900; line-height:1.5; text-align:center; color:#16224a; background:#fff8e1; border:2px solid #d4af37; border-radius:12px; padding:10px 12px; margin-top:16px; }
+.searchbar { display:flex; align-items:center; gap:10px; background:#fff; border:3px solid #d4af37; border-radius:14px; padding:10px 14px; margin-top:10px; }
 .searchbar .searchicon { font-size:30px; line-height:1; flex:0 0 auto; }
 .searchbar input { flex:1; min-width:0; border:0; outline:0; font-family:inherit; font-size:19px; font-weight:700; color:#111; background:transparent; }
 .searchbar input::placeholder { color:#555; opacity:1; }
@@ -141,6 +142,7 @@ if (location.hostname === 'sujithasamuel30.github.io') {
 <div id="doneList"><div class="empty">இன்னும் யாரும் nation prayer done பண்ணல.</div></div>
 </div>
 <div class="pressinfo">இங்கே Nation Prayer Done என்று உங்களது பெயரைப் போட கீழே நகர்த்தி உங்கள் பெயர் போடப்பட்டுள்ள Box - ஐ அழுத்தவும்.</div>
+<div class="searchlabel">உங்க பெயரை தேட இங்கே முதல் எழுத்தை டைப் பண்ணவும்</div>
 <div class="searchbar"><span class="searchicon">🔍</span><input id="searchInput" type="text" placeholder="உங்க பெயரை தேட இங்கே முதல் எழுத்தை டைப் பண்ணவும்" autocomplete="off"></div>
 <div class="names" id="names"></div>
 <div class="typename">
