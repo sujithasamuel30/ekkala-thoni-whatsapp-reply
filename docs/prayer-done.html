@@ -26,6 +26,12 @@ body { font-family: 'Noto Serif Tamil', serif; margin: 0; background: #fdf8ec; c
 .urgentbox ol { margin: 0; padding: 0 4px 0 34px; font-size: 21px; font-weight: 800; line-height: 1.65; color: #450a0a; }
 .urgentbox li { margin: 0 0 12px; padding-left: 4px; overflow-wrap: anywhere; word-break: break-word; }
 .urgentbox li:last-child { margin-bottom: 0; }
+.urgentbox .examtitle { font-size: 24px; font-weight: 900; text-align: center; line-height: 1.5; color: #7f1d1d; margin: 0 0 4px; }
+.urgentbox .examverse { font-size: 20px; font-weight: 900; text-align: center; line-height: 1.5; color: #b91c1c; margin: 0 0 10px; }
+.urgentbox .examhead { font-size: 22px; font-weight: 900; text-align: center; line-height: 1.55; color: #450a0a; margin: 0 0 14px; }
+.urgentbox .examlist { margin: 0; padding: 0; list-style: none; }
+.urgentbox .examlist li { display: flex; justify-content: space-between; gap: 14px; font-size: 21px; font-weight: 900; line-height: 1.5; color: #450a0a; margin: 0; padding: 9px 6px; border-top: 2px solid rgba(220,38,38,.35); }
+.urgentbox .examlist li span:last-child { color: #b91c1c; text-align: right; }
 .sectitle { text-align: center; font-size: 24px; font-weight: 900; margin: 10px 0 4px; }
 .count { text-align: center; font-size: 26px; font-weight: 900; margin: 6px 0 6px; }
 .bar { height: 14px; background: #e8e0c8; border-radius: 8px; overflow: hidden; }
@@ -179,10 +185,17 @@ footer { text-align: center; color: #888; font-size: 14px; margin-top: 20px; fon
 
 <div class="urgentbox" id="urgentBox" hidden>
 <h2>🔴 முக்கிய ஜெபக் குறிப்பு</h2>
-<ol>
-<li>நமது சகோதரி செல்வகுமாரி அவர்கள் குடும்பத்திற்கு கர்த்தர் ஆறுதலையும் சமாதானத்தையும் கொடுக்க ஜெபிப்போம்</li>
-<li>நமது சகோதரி ஹில்சியா மற்றும் அவர்களது பிள்ளைகளும் காய்ச்சலினால் அவதிப்படுவதால் பரிபூரண சுகம் உண்டாக ஜெபிப்போம்</li>
-</ol>
+<div class="examtitle">ஜெயமோ கர்த்தரால் வரும்</div>
+<div class="examverse">நீதிமொழிகள் 21:31</div>
+<div class="examhead">இன்று தேர்வு எழுதும் பிள்ளைகளுக்காக ஜெபிப்போம்</div>
+<ul class="examlist">
+<li><span>Jeslin</span><span>Maths</span></li>
+<li><span>Jency</span><span>Science</span></li>
+<li><span>John</span><span>Computer Science</span></li>
+<li><span>Jenisha</span><span>Computer Science</span></li>
+<li><span>Benita</span><span>Science</span></li>
+<li><span>Joshua</span><span>Commerce</span></li>
+</ul>
 </div>
 
 <div class="sectitle">Chain Prayer Done</div>
@@ -351,9 +364,10 @@ function indiaDateStr() {
   }
 }
 
-// Urgent prayer points (Sujitha, 2026-12-18): show at top through
-// Sunday 20-12-2026 India date, then hide automatically.
-(function(){ var b=document.getElementById('urgentBox'); if(b && indiaDateStr() <= '2026-12-20') b.hidden=false; })();
+// Urgent prayer point (Sujitha, 2026-12-20): exam kids, content
+// only (not her template image). Show Monday 21-12-2026 India date
+// only, then hide automatically.
+(function(){ var b=document.getElementById('urgentBox'); if(b && indiaDateStr() === '2026-12-21') b.hidden=false; })();
 // Assignment dialog: show today's family + kid + prayer point for a
 // pray-er. Returns true when a dialog was shown, false when the name
 // has no assignment today (no dialog — just marks done as before).
