@@ -1517,7 +1517,9 @@ const server = http.createServer((req, res) => {
           else if (i < 0) {
             // Typed name: newest done goes to the TOP of the done list.
             if (payload.typed === true) list.unshift(name); else list.push(name);
-            state[type + 'Times'][normName(name)] = (typeof payload.time === 'string' && /^\d{4}-\d{2}-\d{2} \d{2}:\d{2}$/.test(payload.time)) ? payload.time : indiaTimeStr();
+            const _gt = (typeof payload.time === 'string' && /^\d{4}-\d{2}-\d{2} \d{2}:\d{2}$/.test(payload.time)) ? payload.time : null;
+            if (_gt) state[type + 'Times'][normName(name)] = _gt;
+            else if (payload.ensure !== true) state[type + 'Times'][normName(name)] = indiaTimeStr();
           }
         } else {
           res.writeHead(400, { 'Content-Type': 'application/json' });
@@ -1670,7 +1672,7 @@ const server = http.createServer((req, res) => {
         if (i >= 0) {
           if (payload.ensure !== true) { list.splice(i, 1); delete state.times[type][normName(name)]; }
           else if (givenTime) state.times[type][normName(name)] = givenTime;
-        } else { list.push(name); state.times[type][normName(name)] = givenTime || indiaTimeStr(); }
+        } else { list.push(name); if (givenTime) state.times[type][normName(name)] = givenTime; else if (payload.ensure !== true) state.times[type][normName(name)] = indiaTimeStr(); }
         state.groups = state.groups || {};
         const stillIn = state.verse.concat(state.reading).concat(state.prayer || []).some((n) => normName(n) === normName(name));
         if (group && stillIn) state.groups[normName(name)] = group;
