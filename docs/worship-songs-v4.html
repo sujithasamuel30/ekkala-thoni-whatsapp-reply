@@ -44,6 +44,8 @@ button.songcard{display:block;width:100%;text-align:left;font-size:22px;font-wei
 button.songcard.purple{border-color:#6a1b9a}
 button.songcard .num{display:inline-block;font-size:17px;font-weight:900;color:#fff;background:#1b5e20;border-radius:999px;padding:2px 14px;margin-bottom:6px}
 button.songcard.purple .num{background:#6a1b9a}
+.songcard.used{opacity:.45;filter:grayscale(1);background:#e5e7eb;color:#6b7280;border-color:#9ca3af;box-shadow:none}
+.songcard.used .num{background:#9ca3af;color:#fff}
 button.songcard:active{transform:scale(.99)}
 button.morebtn{display:block;width:100%;font-size:21px;font-weight:800;padding:16px;border-radius:16px;border:3px solid #b8860b;background:#fff8e1;color:#4a2c14;cursor:pointer;margin:0 0 12px}
 .songdetail{margin-top:12px}
@@ -88,9 +90,9 @@ button.morebtn{display:block;width:100%;font-size:21px;font-weight:800;padding:1
 const API='https://ekkala-thoni-whatsapp-reply.onrender.com/api/worship-songs';
 const NAMES=['Sis. ஜாய் திலகம்','Sis. ஜேனட் செல்வின்','Sis. ரூபி ஜேசுதாஸ்','Sis. கிருபாவதி','Sis. சுபா','Sis. ஜோஸ்பின் ஜான்'];
 let sel='';let allSongs=[];
-const REPEAT_MSG='இந்தப் பாடல் ஏற்கனவே பாடியாயிற்று. வேறு பாடல் தேர்ந்தெடுங்கள்.';
+const REPEAT_MSG='ஏற்கனவே இந்தப் பாடல் பாடியாச்சு';
 function normSong(x){return String(x||'').split('\n')[0].toLowerCase().replace(/[^\p{L}\p{N}]/gu,'');}
-const SUNG_HIDDEN=[{text:'ஆகாதது எதுவுமில்ல',receivedAt:'2026-12-16T12:00:00.000Z'},{text:'அசைவாடும் ஆவியே',receivedAt:'2026-12-16T12:00:00.000Z'}];
+const SUNG_HIDDEN=[{text:'ஆகாதது எதுவுமில்ல',receivedAt:'2026-12-16T12:00:00.000Z'},{text:'அசைவாடும் ஆவியே',receivedAt:'2026-12-16T12:00:00.000Z'},{text:'ஆதாரம் நீர் தான் ஐயா',receivedAt:'2026-12-18T12:00:00.000Z'},{text:'நிறைவான அபிஷேகம் தாரும்',receivedAt:'2026-12-18T12:00:00.000Z'},{text:'அக்கறையுள்ள தெய்வம்',receivedAt:'2026-12-18T12:00:00.000Z'},{text:'ராஜா உம் பிரசன்னம் போதுமையா',receivedAt:'2026-12-18T12:00:00.000Z'},{text:'அனைத்தையும் அருளிடும்',receivedAt:'2026-12-18T12:00:00.000Z'},{text:'அக்கினியில் நடந்து வந்தோம்',receivedAt:'2026-12-18T12:00:00.000Z'},{text:'கர்த்தரை தெய்வமாக கொண்டோர்',receivedAt:'2026-12-18T12:00:00.000Z'},{text:'தேற்றரவாளனே என்னைத் தேடி வந்தீரே',receivedAt:'2026-12-18T12:00:00.000Z'}];
 function isHiddenSung(title){const cut=new Date();cut.setMonth(cut.getMonth()-2);return SUNG_HIDDEN.some(s=>normSong(s.text)===normSong(title)&&new Date(s.receivedAt)>=cut);}
 function isRecentDup(title){const cut=new Date();cut.setMonth(cut.getMonth()-2);return isHiddenSung(title)||allSongs.some(s=>s.text&&normSong(s.text)===normSong(title)&&new Date(s.receivedAt||0)>=cut);}
 function showRepeatDlg(){let d=document.getElementById('repeatDlg');if(!d){d=document.createElement('div');d.id='repeatDlg';d.style.cssText='position:fixed;inset:0;background:rgba(0,0,0,.55);display:flex;align-items:center;justify-content:center;z-index:100;padding:20px';d.innerHTML='<div style="background:#fff;border-radius:18px;padding:28px 22px;max-width:420px;text-align:center"><div style="font-size:23px;font-weight:bold;line-height:1.6;color:#7c2d12">⚠️ '+REPEAT_MSG+'</div><button onclick="document.getElementById(\'repeatDlg\').style.display=\'none\'" style="margin-top:20px;background:#b45309;color:#fff;border:none;border-radius:12px;padding:14px 44px;font-size:21px;font-weight:bold">OK</button></div>';document.body.appendChild(d);}d.style.display='flex';}
@@ -225,7 +227,7 @@ function dupCheck(id){
  const first=t.split('\n')[0];
  if(first&&isRecentDup(first)){showRepeatDlg();
   document.getElementById(id==='t1'?'p1':'p2').innerHTML=
-   '<div style="background:#fff3e0;border:2px solid #e65100;border-radius:12px;padding:12px;margin-top:8px;font-size:18px;line-height:1.6">⚠️ இந்தப் பாடல் ஏற்கனவே பாடியாயிற்று. வேறு பாடல் தேர்ந்தெடுங்கள்.<br><button onclick="this.parentElement.remove()" style="margin-top:10px;background:#c62828;color:#fff;border:0;border-radius:10px;padding:10px 22px;font-size:18px;font-weight:bold">Close</button></div>';
+   '<div style="background:#fff3e0;border:2px solid #e65100;border-radius:12px;padding:12px;margin-top:8px;font-size:18px;line-height:1.6">⚠️ ஏற்கனவே இந்தப் பாடல் பாடியாச்சு<br><button onclick="this.parentElement.remove()" style="margin-top:10px;background:#c62828;color:#fff;border:0;border-radius:10px;padding:10px 22px;font-size:18px;font-weight:bold">Close</button></div>';
   return true;
  }
  return false;
@@ -303,7 +305,7 @@ const PRAISE=[["அக்கறையுள்ள தெய்வம்", "https
 const list1=document.getElementById('list1');
 function renderList(el,data,textId,q){
  el.innerHTML='';
- const items=data.map(x=>[x[0],x[1]]).filter(([t])=>!isHiddenSung(t)&&(!q||t.toLowerCase().includes(q)))
+ const items=data.map(x=>[x[0],x[1]]).filter(([t])=>(!q||t.toLowerCase().includes(q)))
   .sort((a,b)=>((isRecentDup(a[0])?1:0)-(isRecentDup(b[0])?1:0))||a[0].localeCompare(b[0],'ta'))
   .map((x,i)=>[x[0],x[1],i+1]);
  if(!items.length){el.innerHTML='<div style="padding:14px;font-size:19px;font-weight:700">Paadal kidaikala, vera per type pannunga</div>';return;}
@@ -317,7 +319,7 @@ function renderList(el,data,textId,q){
   const next=items.slice(shown,shown+60);
   next.forEach(([t,u,num])=>{
    const b=document.createElement('button');
-   b.className='songcard'+(textId==='t2'?' purple':'');
+   b.className='songcard'+(textId==='t2'?' purple':'')+(isRecentDup(t)?' used':'');
    b.innerHTML='<span class="num">பாடல் '+num+'</span><br>'+escHtml(t);
    b.onclick=()=>{if(isRecentDup(t)){showRepeatDlg();return;}document.getElementById(textId).value=t+'\n📝 '+u;el.style.display='none';document.getElementById(textId==='t1'?'s1':'s2').style.display='none';document.getElementById(textId==='t1'?'choose1':'choose2').textContent='🎵 '+t;document.getElementById(textId==='t1'?'n1':'n2').innerHTML='✅ <b>'+escHtml(t)+'</b>';autoLink(textId);};
    el.insertBefore(b,more);
