@@ -172,6 +172,10 @@ function normN(n){ return String(n || '').trim().replace(/\s+/g, ' ').replace(/^
 // matching keeps working.
 function dispName(n){ return n || ''; }
 var done = [];
+var doneTimes = {};
+function normT(n){return String(n||'').trim().replace(/\s+/g,' ').replace(/^(sis|bro)\.\s*/i,'').replace(/[.,]+$/,'').toLowerCase();}
+function timeLabel(n){var t=doneTimes[normT(n)];if(!t)return '';var d=t.slice(8,10)+'-'+t.slice(5,7)+'-'+t.slice(0,4);var h=parseInt(t.slice(11,13),10);var ap=h>=12?'PM':'AM';var h12=h%12;if(h12===0)h12=12;return ' <span style="font-size:0.82em;opacity:0.85">🕐 '+d+' '+h12+':'+t.slice(14,16)+' '+ap+' (India time)</span>';}
+
 var TYPE = 'nation';
 // Nation Prayer week (Sujitha, 2026-12-07): the Nation done list runs
 // Monday -> Saturday 11:30 PM IST with NO daily reset — whoever marks
@@ -367,6 +371,7 @@ function applyServerState(s) {
   stateLoaded = true;
   if (Array.isArray(s.nationNames)) extraNames = s.nationNames.filter(function(n){ return typeof n === 'string' && n.trim(); });
   if (Array.isArray(s.nation)) done = validList(s.nation);
+  if (s.nationTimes) doneTimes = s.nationTimes;
 }
 
 function render() {
@@ -384,7 +389,7 @@ function render() {
   document.getElementById('bar').style.width = (all.length ? done.length / all.length * 100 : 0) + '%';
   var box = document.getElementById('doneList');
   if (done.length) {
-    box.innerHTML = done.map(function(n, i){ return '<div class="line">' + (i + 1) + '. Nation Prayer done by ' + dispName(n) + '</div>'; }).join('');
+    box.innerHTML = done.map(function(n, i){ return '<div class="line">' + (i + 1) + '. Nation Prayer done by ' + dispName(n) + timeLabel(n) + '</div>'; }).join('');
   } else {
     box.innerHTML = '<div class="empty">இன்னும் யாரும் nation prayer done பண்ணல.</div>';
   }
