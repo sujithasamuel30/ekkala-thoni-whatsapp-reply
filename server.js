@@ -1338,8 +1338,8 @@ const server = http.createServer((req, res) => {
   if (req.method === 'GET' && (/^\/[A-Za-z0-9_-]+\.(html|png|jpg|jpeg|gif|webp|svg)$/.test(url.pathname) || url.pathname === '/daily' || url.pathname === '/worship' || url.pathname === '/nation' || url.pathname === '/nation-done' || url.pathname === '/links')) {
     const page = url.pathname === '/daily' ? 'daily-verse.html'
       : url.pathname === '/worship' ? 'worship-songs-v4.html'
-      : url.pathname === '/nation' ? 'nation-prayer-points.html'
-      : url.pathname === '/nation-done' ? 'nation-prayer-done.html'
+      : url.pathname === '/nation' ? 'nation-points-ekkala.html'
+      : url.pathname === '/nation-done' ? 'nation-done-ekkala.html'
       : url.pathname === '/links' ? 'links.html'
       : url.pathname.slice(1);
     fetch('https://sujithasamuel30.github.io/ekkala-thoni-whatsapp-reply/' + page)
