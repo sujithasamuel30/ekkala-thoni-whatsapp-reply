@@ -1,0 +1,735 @@
+<!DOCTYPE html>
+<html lang="ta"><head><meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<meta http-equiv="Cache-Control" content="no-cache, no-store, must-revalidate">
+<meta http-equiv="Pragma" content="no-cache">
+<meta http-equiv="Expires" content="0">
+<title>Nation Prayer Done - Ekkala Thoni Ministries</title>
+<link rel="preconnect" href="https://fonts.googleapis.com">
+<link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+<link href="https://fonts.googleapis.com/css2?family=Noto+Serif+Tamil:wght@400;700;900&display=swap" rel="stylesheet">
+<style>
+* { box-sizing: border-box; }
+body { font-family: 'Noto Serif Tamil', serif; margin: 0; background: linear-gradient(180deg,#e0f2f1,#fff8e1); color: #111; min-height: 100vh; }
+.wrap { max-width: 640px; margin: 0 auto; padding: 16px 12px 40px; }
+header { text-align: center; background: rgba(26,5,51,0.85); border: 2px solid #d4af37; color: #fff; border-radius: 14px; padding: 16px 10px 14px; }
+header .logo { width: 96px; height: 96px; border-radius: 50%; background: #fff; border: 3px solid #d4af37; display: block; margin: 0 auto 10px; }
+header h1 { font-size: 28px; font-weight: 900; margin: 0 0 4px; }
+header .globe { font-size: 40px; }
+header .date { font-size: 15px; opacity: 0.95; }
+header .time { font-size: 19px; font-weight: 900; line-height: 1.55; margin: 10px auto 2px; max-width: 520px; background: rgba(255,233,168,.16); border: 2px solid #ffe9a8; border-radius: 14px; padding: 10px 14px; color: #ffe9a8; }
+.sectitle { color:#fff; text-align: center; font-size: 24px; font-weight: 900; margin: 24px 0 4px; }
+.count { color:#ffe082; text-align: center; font-size: 26px; font-weight: 900; margin: 10px 0 8px; }
+.bar { height: 14px; background: #e8e0c8; border-radius: 8px; overflow: hidden; }
+.bar > div { height: 100%; background: #b8860b; width: 0%; transition: width 0.3s; }
+.donebox { background: #e8f5e9; border: 2px solid #4caf50; border-radius: 12px; padding: 12px 14px; margin-top: 16px; }
+.donebox h2 { font-size: 20px; font-weight: 900; color: #2e7d32; margin: 0 0 8px; }
+.donebox .line { font-size: 19px; font-weight: 700; color: #2e7d32; line-height: 1.6; }
+.donebox .empty { font-size: 16px; color: #555; }
+.names { display: grid; grid-template-columns: 1fr 1fr; gap: 10px; margin-top: 16px; }
+.namebtn { padding: 14px 8px; font-family: inherit; font-size: 18px; font-weight: 700; color: #111; background: #fff; border: 2px solid #d4af37; border-radius: 12px; cursor: pointer; }
+.namebtn.done { background: #c8e6c9; border-color: #4caf50; color: #2e7d32; }
+.pressinfo { font-size: 20px; font-weight: 700; text-align: center; line-height: 1.6; color: #fff; background: #16224a; border: 2px solid #d4af37; border-radius: 14px; padding: 20px 18px; margin: 20px 0 6px; }
+.pointsbox { background: #fff8e1; border: 2px solid #d4af37; border-radius: 12px; padding: 14px 16px; margin-top: 16px; }
+.pointsbox .point { font-size: 18px; font-weight: 700; line-height: 1.7; margin: 12px 0; }
+.typename { background: #fff8e1; border: 2px solid #d4af37; border-radius: 12px; padding: 14px; margin-top: 16px; }
+.typelabel { font-size: 17px; font-weight: 700; line-height: 1.5; margin-bottom: 10px; }
+.typerow { display: flex; gap: 10px; }
+.typename input { flex: 1; min-width: 0; font-family: inherit; font-size: 18px; padding: 12px; border: 2px solid #d4af37; border-radius: 10px; }
+.typename button { font-family: inherit; font-size: 18px; font-weight: 700; color: #fff; background: #2e7d32; border: 2px solid #2e7d32; border-radius: 10px; padding: 12px 20px; cursor: pointer; }
+.typeerr { color: #d40000; font-size: 15px; font-weight: 700; margin-top: 8px; }
+.clearbtn { display: block; width: 100%; margin-top: 18px; padding: 12px; font-family: inherit; font-size: 16px; font-weight: 700; color: #666; background: #fff; border: 2px solid #ccc; border-radius: 10px; cursor: pointer; }
+.toprow { display: flex; justify-content: flex-end; margin-bottom: 10px; }
+.closebtn { padding: 10px 18px; font-family: inherit; font-size: 16px; font-weight: 700; color: #333; background: #fff; border: 2px solid #999; border-radius: 999px; cursor: pointer; }
+.close-direct { color: #fff; background: #d40000; border-color: #d40000; }
+.closed { position: fixed; inset: 0; background: #fdf8ec; display: none; align-items: center; justify-content: center; padding: 20px; z-index: 50; }
+.closed.show { display: flex; }
+.closed .card { background: #fff; border-radius: 16px; padding: 28px 22px; max-width: 480px; text-align: center; box-shadow: 0 4px 24px rgba(0,0,0,0.12); }
+.closed .tick { width: 72px; height: 72px; border-radius: 50%; background: #2e7d32; color: #fff; font-size: 40px; line-height: 72px; margin: 0 auto 16px; }
+.closed h2 { font-size: 26px; font-weight: 900; margin: 0 0 10px; }
+.closed p { font-size: 17px; line-height: 1.6; color: #333; margin: 8px 0; }
+.closed .goback { margin-top: 18px; padding: 12px 20px; font-family: inherit; font-size: 17px; font-weight: 700; color: #fff; background: #2e7d32; border: 2px solid #2e7d32; border-radius: 999px; cursor: pointer; display: block; width: 100%; }
+.closed .reopen { margin-top: 18px; padding: 12px 20px; font-family: inherit; font-size: 17px; font-weight: 700; color: #333; background: #fff; border: 2px solid #999; border-radius: 999px; cursor: pointer; }
+.note { text-align: center; color: #888; font-size: 13px; margin-top: 16px; }
+.offline { text-align: center; color: #b26a00; font-size: 14px; margin-top: 10px; }
+footer { text-align: center; color: #888; font-size: 14px; margin-top: 20px; font-style: italic; }
+/* Long-press delete (Sujitha, 2026-12-05): a typed name can be
+   deleted by pressing and holding its button. No text selection or
+   callout while holding. */
+.namebtn { -webkit-user-select: none; user-select: none; -webkit-touch-callout: none; }
+/* Delete-name dialog: long-press a typed name button -> confirm ->
+   the name is removed from every page. Same clean card style as the
+   other dialogs. */
+.deldialog { position: fixed; inset: 0; background: rgba(0,0,0,0.35); display: none; align-items: center; justify-content: center; padding: 20px; z-index: 60; }
+.deldialog.show { display: flex; }
+.deldialog .card { background: #fff; border-radius: 16px; padding: 26px 22px; max-width: 480px; width: 100%; text-align: center; box-shadow: 0 4px 24px rgba(0,0,0,0.18); }
+.deldialog h2 { font-size: 22px; font-weight: 900; color: #7a5c00; margin: 0 0 14px; line-height: 1.5; }
+.deldialog p { font-size: 19px; font-weight: 700; line-height: 1.7; margin: 4px 0 18px; word-break: break-word; }
+.deldialog .delbtns { display: flex; gap: 10px; justify-content: center; flex-wrap: wrap; }
+.deldialog .delbtns button { padding: 12px 34px; font-family: inherit; font-size: 18px; font-weight: 700; border-radius: 999px; cursor: pointer; }
+.deldialog .del-yes { color: #fff; background: #d40000; border: 2px solid #d40000; }
+.deldialog .del-no { color: #333; background: #fff; border: 2px solid #999; }
+.deldialog .delerr { color: #d40000; font-size: 15px; font-weight: 700; margin-top: 12px; }
+/* Confirm / block dialog (Sujitha, 2026-12-07): one box per phone per
+   day - tap a name to confirm, tap your own green box again to undo.
+   Same clean card style as the delete dialog. */
+.confirmdialog { position: fixed; inset: 0; background: rgba(0,0,0,0.35); display: none; align-items: center; justify-content: center; padding: 20px; z-index: 60; }
+.confirmdialog.show { display: flex; }
+.confirmdialog .card { background: #fff; border-radius: 16px; padding: 26px 22px; max-width: 480px; width: 100%; text-align: center; box-shadow: 0 4px 24px rgba(0,0,0,0.18); }
+.confirmdialog p { font-size: 20px; font-weight: 900; line-height: 1.7; margin: 4px 0 18px; word-break: break-word; }
+.confirmdialog .delbtns { display: flex; gap: 10px; justify-content: center; flex-wrap: wrap; }
+.confirmdialog .delbtns button { padding: 12px 34px; font-family: inherit; font-size: 18px; font-weight: 700; border-radius: 999px; cursor: pointer; }
+.confirmdialog .confirm-ok { color: #fff; background: #2e7d32; border: 2px solid #2e7d32; }
+.confirmdialog .confirm-cancel { color: #333; background: #fff; border: 2px solid #999; }
+</style></head><body>
+<script>
+/* Old sujithasamuel30 link disabled (Sujitha 2026-12-21): only the new
+   Ekkala Thoni link is active. On the old GitHub link, show the new
+   link and stop — no points / Done marking here. */
+if (location.hostname === 'sujithasamuel30.github.io') {
+  document.body.style.display = 'none';
+  var _fetch = window.fetch; window.fetch = function(u, o) { if (o && o.method && o.method !== 'GET') return Promise.reject(new Error('old link disabled')); return _fetch(u, o); };
+  document.addEventListener('DOMContentLoaded', function() {
+    document.body.innerHTML = '<div style="max-width:640px;margin:0 auto;padding:24px 16px;font-family:\'Noto Serif Tamil\',serif;text-align:center">'
+      + '<div style="background:#16224a;color:#fff;border:3px solid #d4af37;border-radius:18px;padding:26px 20px;line-height:1.7">'
+      + '<div style="font-size:30px;font-weight:900">🌍 Nation Prayer Done</div>'
+      + '<div style="font-size:22px;font-weight:900;margin-top:14px">இந்த பழைய LINK இனி வேலை செய்யாது.</div>'
+      + '<div style="font-size:20px;font-weight:700;margin-top:10px">புதிய Ekkala Thoni LINK-ஐ touch செய்து ஜெபிக்கவும்.</div>'
+      + '<a href="https://ekkala-thoni-whatsapp-reply.onrender.com/nation-done" style="display:block;margin-top:20px;background:#2e7d32;color:#fff;text-decoration:none;font-size:22px;font-weight:900;padding:18px 14px;border-radius:14px">👉 புதிய LINK-ஐ touch பண்ணுங்கள்</a>'
+      + '<div style="font-size:15px;margin-top:14px;word-break:break-all">https://ekkala-thoni-whatsapp-reply.onrender.com/nation-done</div>'
+      + '</div></div>';
+    document.body.style.display = 'block';
+  });
+  throw new Error('old nation link disabled');
+}
+</script>
+
+<div class="wrap">
+<div class="toprow"><button class="closebtn close-direct" id="closeBtn" onclick="location.href='https://ekkala-thoni-whatsapp-reply.onrender.com/links'">← Back</button></div>
+<header>
+<img class="logo" src="ekkala-thoni-logo.png" alt="Ekkala Thoni Ministries logo">
+<h1><span class="globe">🌍</span> Nation Prayer Done</h1>
+<div class="date" id="todayDate"></div>
+<div class="time">Zoom -இல் கலந்துகொண்டு தேசத்திற்கான ஜெபகுறிப்புக்கு ஜெபித்தவர்கள் NATION PRAYER DONE என்று போட கீழே உங்கள் பெயரை Touch செய்யவும்.</div>
+</header>
+
+<div class="sectitle">🌍 Nation Prayer Done</div>
+<div class="count" id="count">0 / 23 done</div>
+<div class="bar"><div id="bar"></div></div>
+<div class="donebox">
+<h2>✓ Nation Prayer done by</h2>
+<div id="doneList"><div class="empty">இன்னும் யாரும் nation prayer done பண்ணல.</div></div>
+</div>
+<div class="pressinfo">இங்கே Nation Prayer Done என்று உங்களது பெயரைப் போட கீழே நகர்த்தி உங்கள் பெயர் போடப்பட்டுள்ள Box - ஐ அழுத்தவும்.</div>
+<div class="names" id="names"></div>
+<div class="typename">
+<div class="typelabel">உங்கள் பெயர் இங்கே உள்ள பாக்ஸில் எங்கேயும் இல்லை என்றால், இங்கே உங்களது பெயரை டைப் செய்து Done என்ற பட்டனை அழுத்தவும்.</div>
+<div class="typerow"><input id="nameInput" type="text" placeholder="உங்கள் பெயர்" autocomplete="off"><button id="nameDoneBtn" type="button">Done</button></div>
+<div class="typeerr" id="typeErr" hidden>முயற்சிக்கவும் — இணையம் இல்லை</div>
+</div>
+
+
+<div class="offline" id="offlineNote" hidden>Offline — taps show on this phone only. Internet வந்ததும் shared list வரும்.</div>
+<div class="note">Ekkala Thoni Ministries &bull; ஜெப வீரர்கள்</div>
+<footer>ஜெபம் செய்த பிறகு உங்கள் பெயரை touch செய்யுங்கள்.</footer>
+</div>
+
+<div class="closed" id="closedOverlay"><div class="card">
+<div class="tick">✓</div>
+<h2>முடிந்தது — Page Closed</h2>
+<p>இந்த page close ஆகிவிட்டது.</p>
+<button class="goback" id="goBackBtn">← WhatsApp-க்கு திரும்ப</button>
+<p>Button வேலை செய்யலைன்னா, phone-இன் back button-ஐ touch பண்ணுங்கள்.</p>
+<button class="reopen" id="reopenBtn">Page-ஐ மீண்டும் திறக்க</button>
+</div></div>
+
+<div class="deldialog" id="deleteDialog"><div class="card">
+<h2>பெயரை நீக்கவா?</h2>
+<p id="deleteNameText"></p>
+<div class="delbtns"><button id="deleteYesBtn" type="button" class="del-yes">Delete</button><button id="deleteNoBtn" type="button" class="del-no">Cancel</button></div>
+<div class="delerr" id="deleteErr" hidden>முயற்சிக்கவும் — இணையம் இல்லை</div>
+</div></div>
+<div class="confirmdialog" id="confirmDialog"><div class="card">
+<p id="confirmText"></p>
+<div class="delbtns"><button id="confirmCancelBtn" type="button" class="confirm-cancel">Cancel</button><button id="confirmOkBtn" type="button" class="confirm-ok">OK</button></div>
+</div></div>
+
+
+<script>
+var API = 'https://ekkala-thoni-whatsapp-reply.onrender.com/api/prayer-done';
+var NAMES = ["Sis. மல்லிகா ஜெயசிங்", "Sis. கிருபா முனுசாமி", "Sis. ஹெப்சி மோசஸ்", "Sis. ஜேனட் செல்வின்", "Sis. சுஜிதா", "Sis. அனிதா D", "Sis. ரூபி", "Sis. சுபா", "Sis. மங்களம்", "Sis. தியாக ஜோதி", "Sis. கிருபாவதி", "Sis. ஜூலி நெல்சன்", "Sis. ஜெர்லின்", "Sis. செல்வகுமாரி", "Sis. ரஜூலா", "Sis. ஜாய்தாசன்", "Sis. வசந்தா", "Sis. ஜோஸ்பின் அணி", "Sis. ஹில்சியா", "Sis. ரோஸ்மேரி பிரான்சிஸ்", "Sis. சாந்தி சுரேஷ்", "Sis. ஸ்ரீலதா", "Sis. ஸ்டெல்லா எஸ்தர்", "Sis. ஸ்டெல்லா கனகராஜ்", "Sis. ஜாய் திலகம்", "Sis. ஹெலன்", "Sis. கஸ்தூரி", "Sis. டோரா", "Sis. அணி", "Sis. சுமதி", "Sis. ரோஸ் மேரி", "Sis. பபிஷா ஆனந்த", "Sis. மிஸ்பா கிங்", "Sis. மிஸ்பா ஜெர்லின்", "Sis. மீனாகுமாரி", "Sis. ருக்மணி பிரேம்", "Sis. ஆனந்த செல்வி", "Sis. ஷர்லி", "Sis. ஜெஸ்லி", "Sis. ஷர்மி", "Sis. செல்வி கோரேஸ்", "Sis. அஜிலா", "Sis. ஜெய செல்வி", "Sis. அன்னாள்", "Sis. மெர்சி", "Sis. பொன்ராணி", "Sis. ஏ. பெனிட்டா", "Sis. சுஜி", "Sis. கலைவாணி", "Sis. விஜி", "Sis. கிளாடிஸ் ஜெமிலா", "Sis. ஜோஸ்பின் ஸ்டார்லின்", "Sis. மேபிள்", "Sis. சகுந்தலா", "Sis. ஹேமலதா", "Sis. பெட்டி", "Sis. சுகந்தி", "Sis. வனஜா", "Sis. மேரி சேகர்", "Sis. சத்தியவாணி"];
+function normN(n){ return String(n || '').trim().replace(/\s+/g, ' ').replace(/^sis\.\s*/i, '').toLowerCase(); }
+// Display names as stored "Sis. X" (Sujitha, 2026-12-09: no full "Sister", just "Sis.").
+// Display-only: the stored/API value stays "Sis. X" so done
+// matching keeps working.
+function dispName(n){ return n || ''; }
+var done = [];
+var TYPE = 'nation';
+// Nation Prayer week (Sujitha, 2026-12-07): the Nation done list runs
+// Monday -> Saturday 11:30 PM IST with NO daily reset — whoever marks
+// done at any point in the week stays on the list. After Saturday
+// 11:30 PM IST it clears and stays clear until the next week's points
+// are put in on Monday. The week key is the Monday (IST date) that
+// starts the active week; during the cleared window (Sat 23:30 IST
+// through Sunday) the key is NEXT Monday. The one-box-per-phone rule
+// is per WEEK now (mineKey below), not per day. Chain Prayer is NOT
+// affected — it still resets daily at 4:30 AM IST.
+// POINTS_WEEK — *** UPDATE EVERY MONDAY when new points are pushed:
+// set to that Monday's date (YYYY-MM-DD). The done page shows the
+// name boxes only while the current week key equals POINTS_WEEK;
+// after Saturday 11:30 PM IST the week key flips to next Monday, so
+// the boxes hide and the common box below shows instead. ***
+var POINTS_WEEK = '2026-12-21';
+function nationWeekStr(d) {
+  var now = d || new Date();
+  var ist = new Date(now.getTime() + 5.5 * 3600000);
+  var wd = ist.getUTCDay(); // 0=Sun .. 6=Sat, IST
+  var mins = ist.getUTCHours() * 60 + ist.getUTCMinutes();
+  var istDate = ist.toISOString().slice(0, 10);
+  var dt = new Date(istDate + 'T12:00:00Z');
+  dt.setUTCDate(dt.getUTCDate() - ((dt.getUTCDay() + 6) % 7));
+  var monday = dt.toISOString().slice(0, 10);
+  if ((wd === 6 && mins >= 23 * 60 + 30) || wd === 0) {
+    var nx = new Date(monday + 'T12:00:00Z');
+    nx.setUTCDate(nx.getUTCDate() + 7);
+    monday = nx.toISOString().slice(0, 10);
+  }
+  return monday;
+}
+function nationCleared() { return nationWeekStr() !== POINTS_WEEK; }
+var CLEARED_MSG = 'திங்கட்கிழமை மறுபடியும் தேசத்திற்கான ஜெபக்குறிப்புகள் போடப்படும்';
+var extraNames = [];
+var apiOK = false;
+var LOCAL_KEY = 'prayer-done-local-nation-' + nationWeekStr();
+var DONE_LABEL = 'Nation Prayer Done';
+var DONE_SHORT = 'Nation Prayer';
+// One box per phone per WEEK (Sujitha, 2026-12-07): each phone may
+// confirm only ONE name box per prayer list per WEEK for Nation. The
+// confirmed name is remembered in localStorage, keyed by TYPE and the
+// Nation week Monday (nationWeekStr), not the day — so a Monday done
+// still counts on Friday, and the phone can tap again only next week.
+// Prayer day still mirrors the server's prayerDayStr for the Chain
+// daily lists; Nation no longer uses it.
+var stateLoaded = false;
+function prayerDayStr() {
+  var t = new Date(Date.now() + 5.5 * 3600000 - 4.5 * 3600000);
+  return t.toISOString().slice(0, 10);
+}
+function mineKey() { return 'prayer-done-mine-' + TYPE + '-' + nationWeekStr(); }
+function getMine() { try { return localStorage.getItem(mineKey()) || ''; } catch (e) { return ''; } }
+function setMine(name) { try { if (name) localStorage.setItem(mineKey(), name); else localStorage.removeItem(mineKey()); } catch (e) {} }
+// Self-heal (on every render, once the list has loaded): if my
+// confirmed name is no longer in today's done list (4:30 AM reset, or
+// someone else toggled it off), forget it so this phone can tap again.
+function healMine() {
+  var m = getMine();
+  if (m && done.indexOf(m) < 0) setMine('');
+}
+
+
+// India date for the header.
+try {
+  var weekday = new Intl.DateTimeFormat('ta-IN', { timeZone: 'Asia/Kolkata', weekday: 'long' }).format(new Date());
+  var dstr = new Intl.DateTimeFormat('en-GB', { timeZone: 'Asia/Kolkata', day: '2-digit', month: '2-digit', year: 'numeric' }).format(new Date()).replace(/\//g, '-');
+  document.getElementById('todayDate').textContent = weekday + ' ' + dstr;
+} catch (e) {
+  document.getElementById('todayDate').textContent = '';
+}
+
+function allNames() {
+  var out = NAMES.slice();
+  var seen = {};
+  NAMES.forEach(function(n){ seen[normN(n)] = true; });
+  extraNames.forEach(function(n){
+    var k = normN(n);
+    if (n && !seen[k]) { seen[k] = true; out.push(n); }
+  });
+  // Tamil alphabetical order (Sujitha, 2026-12-11): people find
+  // their name box easily.
+  out.sort(function(a, b){ return normN(a).localeCompare(normN(b), 'ta'); });
+  return out;
+}
+// English spellings members type when they have no Tamil keyboard
+// (Sujitha, 2026-12-11): resolves to the Tamil box name, so typing in
+// English shows the same "box-la irukkiradhu" message as Tamil typing
+// and never creates a second box. Keys are normN() form.
+var NAME_ALIASES = {
+  'mallika jeyasingh': 'Sis. மல்லிகா ஜெயசிங்', 'malliga jeyasingh': 'Sis. மல்லிகா ஜெயசிங்', 'mallika jaisingh': 'Sis. மல்லிகா ஜெயசிங்',
+  'kiruba munusamy': 'Sis. கிருபா முனுசாமி', 'kirupa munusamy': 'Sis. கிருபா முனுசாமி', 'krupa munusamy': 'Sis. கிருபா முனுசாமி',
+  'hepsi moses': 'Sis. ஹெப்சி மோசஸ்', 'hepsy moses': 'Sis. ஹெப்சி மோசஸ்', 'hepzi moses': 'Sis. ஹெப்சி மோசஸ்',
+  'janet selvin': 'Sis. ஜேனட் செல்வின்', 'janet': 'Sis. ஜேனட் செல்வின்',
+  'sujitha': 'Sis. சுஜிதா', 'sujeetha': 'Sis. சுஜிதா',
+  'anitha d': 'Sis. அனிதா D', 'anita d': 'Sis. அனிதா D',
+  'ruby': 'Sis. ரூபி', 'rubi': 'Sis. ரூபி',
+  'suba': 'Sis. சுபா', 'subha': 'Sis. சுபா', 'shuba': 'Sis. சுபா',
+  'mangalam': 'Sis. மங்களம்', 'mangalum': 'Sis. மங்களம்',
+  'thiyaga jothi': 'Sis. தியாக ஜோதி', 'thiyaga jyothi': 'Sis. தியாக ஜோதி', 'thiaga jothi': 'Sis. தியாக ஜோதி',
+  'kirubavathi': 'Sis. கிருபாவதி', 'kirubavadhi': 'Sis. கிருபாவதி', 'kirupavathy': 'Sis. கிருபாவதி',
+  'julie nelson': 'Sis. ஜூலி நெல்சன்', 'juli nelson': 'Sis. ஜூலி நெல்சன்',
+  'jerlin': 'Sis. ஜெர்லின்', 'jerline': 'Sis. ஜெர்லின்',
+  'selvakumari': 'Sis. செல்வகுமாரி', 'selva kumari': 'Sis. செல்வகுமாரி',
+  'rajula': 'Sis. ரஜூலா', 'rajoola': 'Sis. ரஜூலா',
+  'joy dason': 'Sis. ஜாய்தாசன்', 'joydason': 'Sis. ஜாய்தாசன்', 'joy thasan': 'Sis. ஜாய்தாசன்',
+  'vasantha': 'Sis. வசந்தா', 'vasantha sathiya': 'Sis. வசந்தா',
+  'josphine ani': 'Sis. ஜோஸ்பின் அணி', 'josephine ani': 'Sis. ஜோஸ்பின் அணி', 'josphine anne': 'Sis. ஜோஸ்பின் அணி', 'josephine anne': 'Sis. ஜோஸ்பின் அணி',
+  'hilsiya': 'Sis. ஹில்சியா', 'hilzia': 'Sis. ஹில்சியா', 'hilsia': 'Sis. ஹில்சியா',
+  'rosemary francis': 'Sis. ரோஸ்மேரி பிரான்சிஸ்', 'rose mary francis': 'Sis. ரோஸ்மேரி பிரான்சிஸ்',
+  'shanthi suresh': 'Sis. சாந்தி சுரேஷ்', 'santhi suresh': 'Sis. சாந்தி சுரேஷ்', 'shanti suresh': 'Sis. சாந்தி சுரேஷ்',
+  'sri latha': 'Sis. ஸ்ரீலதா', 'srilatha': 'Sis. ஸ்ரீலதா', 'sree latha': 'Sis. ஸ்ரீலதா',
+  'stella esther': 'Sis. ஸ்டெல்லா எஸ்தர்', 'stella esthar': 'Sis. ஸ்டெல்லா எஸ்தர்',
+  'kasthuri': 'Sis. கஸ்தூரி', 'kasturi': 'Sis. கஸ்தூரி', 'kasthoori': 'Sis. கஸ்தூரி',
+  'ani': 'Sis. அணி', 'anne': 'Sis. அணி', 'anee': 'Sis. அணி', 'anne ulthal': 'Sis. அணி', 'ani ulthal': 'Sis. அணி',
+  'sakuntala': 'Sis. சகுந்தலா', 'sakunthala': 'Sis. சகுந்தலா', 'sagunthala': 'Sis. சகுந்தலா',
+  'blesi': 'Sis. பிளசி', 'blessi': 'Sis. பிளசி',
+  'stella kanakaraj': 'Sis. ஸ்டெல்லா கனகராஜ்', 'stella kanagaraj': 'Sis. ஸ்டெல்லா கனகராஜ்', 'ஸ்டெல்லா கணகராஜ்': 'Sis. ஸ்டெல்லா கனகராஜ்',
+  'joy thilagam': 'Sis. ஜாய் திலகம்', 'joy thilakam': 'Sis. ஜாய் திலகம்', 'joythilagam': 'Sis. ஜாய் திலகம்', 'ஜாயதிலகம்': 'Sis. ஜாய் திலகம்',
+  'helen': 'Sis. ஹெலன்', 'hellen': 'Sis. ஹெலன்',
+  'dora': 'Sis. டோரா', 'dhora': 'Sis. டோரா',
+  'sumathi': 'Sis. சுமதி', 'sumathy': 'Sis. சுமதி', 'sumathi stalin': 'Sis. சுமதி',
+  'rose mary': 'Sis. ரோஸ் மேரி',
+  'babisha ananth': 'Sis. பபிஷா ஆனந்த', 'babisha anand': 'Sis. பபிஷா ஆனந்த',
+  'mispa king': 'Sis. மிஸ்பா கிங்', 'mizpa king': 'Sis. மிஸ்பா கிங்', 'misbah king': 'Sis. மிஸ்பா கிங்',
+  'mispa jerlin': 'Sis. மிஸ்பா ஜெர்லின்', 'mizbah jerlin': 'Sis. மிஸ்பா ஜெர்லின்', 'misbah jerlin': 'Sis. மிஸ்பா ஜெர்லின்',
+  'meenakumari': 'Sis. மீனாகுமாரி', 'meena kumari': 'Sis. மீனாகுமாரி',
+  'rukmini prem': 'Sis. ருக்மணி பிரேம்', 'rukmani prem': 'Sis. ருக்மணி பிரேம்',
+  'anantha selvi': 'Sis. ஆனந்த செல்வி', 'ananda selvi': 'Sis. ஆனந்த செல்வி', 'aanantha selvi': 'Sis. ஆனந்த செல்வி',
+  'sharly': 'Sis. ஷர்லி', 'shirly': 'Sis. ஷர்லி',
+  'jessly': 'Sis. ஜெஸ்லி', 'jesly': 'Sis. ஜெஸ்லி',
+  'sharmy': 'Sis. ஷர்மி', 'sharmi': 'Sis. ஷர்மி', 'sharme': 'Sis. ஷர்மி',
+  'selvi kores': 'Sis. செல்வி கோரேஸ்', 'selvi gores': 'Sis. செல்வி கோரேஸ்',
+  'ajila': 'Sis. அஜிலா', 'ajilla': 'Sis. அஜிலா',
+  'jeya selvi': 'Sis. ஜெய செல்வி', 'jaya selvi': 'Sis. ஜெய செல்வி',
+  'annal': 'Sis. அன்னாள்', 'annaal': 'Sis. அன்னாள்',
+  'mercy': 'Sis. மெர்சி', 'mercy deborah': 'Sis. மெர்சி',
+  'ponrani': 'Sis. பொன்ராணி', 'ponraani': 'Sis. பொன்ராணி',
+  'a benita': 'Sis. ஏ. பெனிட்டா', 'a. benita': 'Sis. ஏ. பெனிட்டா', 'benita': 'Sis. ஏ. பெனிட்டா',
+  'suji': 'Sis. சுஜி', 'sujee': 'Sis. சுஜி',
+  'kalaivani': 'Sis. கலைவாணி', 'kalai vani': 'Sis. கலைவாணி',
+  'viji': 'Sis. விஜி', 'vijee': 'Sis. விஜி',
+  'gladys jemila': 'Sis. கிளாடிஸ் ஜெமிலா', 'gladys jemilla': 'Sis. கிளாடிஸ் ஜெமிலா',
+  'josphine starlin': 'Sis. ஜோஸ்பின் ஸ்டார்லின்', 'josephine starlin': 'Sis. ஜோஸ்பின் ஸ்டார்லின்',
+  'mabel': 'Sis. மேபிள்', 'maybel': 'Sis. மேபிள்',
+  'hemalatha': 'Sis. ஹேமலதா', 'hema latha': 'Sis. ஹேமலதா',
+  'betty': 'Sis. பெட்டி', 'betti': 'Sis. பெட்டி',
+  'suganthi': 'Sis. சுகந்தி', 'sugandhi': 'Sis. சுகந்தி',
+  'vanaja': 'Sis. வனஜா', 'vanajaa': 'Sis. வனஜா',
+  'mary sekar': 'Sis. மேரி சேகர்', 'mary shekar': 'Sis. மேரி சேகர்',
+  'sathiyavani': 'Sis. சத்தியவாணி', 'sathyavani': 'Sis. சத்தியவாணி', 'sathya vani': 'Sis. சத்தியவாணி',
+};
+function validList(a) {
+  var lower = {};
+  allNames().forEach(function(n){ lower[normN(n)] = n; });
+  Object.keys(NAME_ALIASES).forEach(function(k){
+    var t = NAME_ALIASES[k];
+    if (lower[normN(t)] && !lower[k]) lower[k] = lower[normN(t)];
+  });
+  if (!Array.isArray(a)) return [];
+  var out = [];
+  a.forEach(function(n){
+    var canon = lower[normN(n)];
+    if (canon && out.indexOf(canon) < 0) out.push(canon);
+  });
+  return out;
+}
+function loadLocal() { try { return validList(JSON.parse(localStorage.getItem(LOCAL_KEY) || '[]')); } catch (e) { return []; } }
+function saveLocal(arr) { try { localStorage.setItem(LOCAL_KEY, JSON.stringify(arr)); } catch (e) {} }
+
+function applyServerState(s) {
+  if (!s) return;
+  stateLoaded = true;
+  if (Array.isArray(s.nationNames)) extraNames = s.nationNames.filter(function(n){ return typeof n === 'string' && n.trim(); });
+  if (Array.isArray(s.nation)) done = validList(s.nation);
+}
+
+function render() {
+  if (stateLoaded) healMine();
+  var all = allNames();
+  document.getElementById('count').textContent = done.length + ' / ' + all.length + ' done';
+  document.getElementById('bar').style.width = (all.length ? done.length / all.length * 100 : 0) + '%';
+  var box = document.getElementById('doneList');
+  if (done.length) {
+    box.innerHTML = done.map(function(n, i){ return '<div class="line">' + (i + 1) + '. Nation Prayer done by ' + dispName(n) + '</div>'; }).join('');
+  } else {
+    box.innerHTML = '<div class="empty">இன்னும் யாரும் nation prayer done பண்ணல.</div>';
+  }
+  var wrap = document.getElementById('names');
+  wrap.innerHTML = '';
+  all.forEach(function(n){
+    var b = document.createElement('button');
+    b.className = 'namebtn' + (done.indexOf(n) >= 0 ? ' done' : '');
+    b.textContent = (done.indexOf(n) >= 0 ? '✓ ' : '') + dispName(n);
+    if (nationCleared()) { b.style.opacity = '0.55'; b.style.filter = 'grayscale(0.6)'; }
+    armLongPress(b, n);
+    b.onclick = function(){ if (Date.now() < suppressClickUntil) return; toggleName(n); };
+    wrap.appendChild(b);
+  });
+  document.getElementById('offlineNote').hidden = apiOK;
+}
+
+function refreshFromServer() {
+  return fetch(API).then(function(r){ if (!r.ok) throw new Error('http ' + r.status); return r.json(); }).then(function(s){
+    apiOK = true;
+    applyServerState(s);
+    render();
+  }).catch(function(){
+    apiOK = false;
+    done = loadLocal();
+    stateLoaded = true;
+    render();
+  });
+}
+
+function localToggle(name) {
+  var i = done.indexOf(name);
+  if (i >= 0) done.splice(i, 1); else done.push(name);
+  saveLocal(done);
+}
+
+
+// One box per phone per day (Sujitha, 2026-12-07): tap a white box ->
+// confirm popup; tap YOUR OWN green box again -> undo, no popup;
+// tap another box while you have one confirmed, or a green box that
+// belongs to someone else -> blocked with a message.
+function toggleName(name) {
+  if (nationCleared()) { showBlockDialog('ஜெபக்குறிப்புகள் இன்னும் போடல. போட்ட பிறகு ஜெபித்து Done போடுங்கள்.'); return; }
+  var mine = getMine();
+  if (mine && normN(mine) === normN(name)) {
+    if (done.indexOf(name) >= 0) { undoName(name); return; }
+    setMine('');
+    mine = '';
+  }
+  if (mine) { showBlockDialog('You already did ' + dispName(mine) + '. Tap it again to undo if it was a mistake.'); return; }
+  if (done.indexOf(name) >= 0) { showBlockDialog(dispName(name) + ' ஏற்கனவே Nation Prayer Done பண்ணிட்டாங்க.'); return; }
+  showConfirmDialog(name);
+}
+
+// Mark a name done (after the confirm popup's OK): POST toggles it on;
+// offline, toggle the local list. Remember it as this phone's box.
+function markName(name) {
+  if (apiOK) {
+    fetch(API, { method: 'POST', headers: { 'Content-Type': 'application/json' }, body: JSON.stringify({ name: name, type: TYPE }) })
+      .then(function(r){ if (!r.ok) throw new Error('http ' + r.status); return r.json(); })
+      .then(function(s){ applyServerState(s); render(); })
+      .catch(function(){ apiOK = false; localToggle(name); render(); });
+  } else {
+    localToggle(name);
+    render();
+  }
+  setMine(name);
+}
+
+// Undo this phone's own confirmed box: POST toggles it off (the name
+// itself is never deleted from the list); offline, toggle the local list.
+function undoName(name) {
+  if (apiOK) {
+    fetch(API, { method: 'POST', headers: { 'Content-Type': 'application/json' }, body: JSON.stringify({ name: name, type: TYPE }) })
+      .then(function(r){ if (!r.ok) throw new Error('http ' + r.status); return r.json(); })
+      .then(function(s){ applyServerState(s); render(); })
+      .catch(function(){ apiOK = false; localToggle(name); render(); });
+  } else {
+    localToggle(name);
+    render();
+  }
+  setMine('');
+}
+
+// Long-press to delete a TYPED name (Sujitha, 2026-12-05): press and
+// hold a name button ~600ms -> a confirm dialog -> Delete removes the
+// name from every page. Only names typed in by members (extraNames)
+// can be deleted — the fixed list cannot. A quick tap still marks
+// done, unchanged; a long-press never also marks done.
+var LONG_PRESS_MS = 600;
+var deleteName = '';
+var suppressClickUntil = 0;
+function isCustomName(n) {
+  var k = normN(n);
+  if (NAMES.some(function (f) { return normN(f) === k; })) return false;
+  return extraNames.some(function (e) { return normN(e) === k; });
+}
+function showDeleteDialog(name) {
+  deleteName = name;
+  document.getElementById('deleteNameText').textContent = "Delete '" + dispName(name) + "'?";
+  document.getElementById('deleteErr').hidden = true;
+  document.getElementById('deleteDialog').classList.add('show');
+}
+function hideDeleteDialog() {
+  deleteName = '';
+  document.getElementById('deleteDialog').classList.remove('show');
+}
+function confirmDeleteName() {
+  var name = deleteName;
+  if (!name) return;
+  var err = document.getElementById('deleteErr');
+  err.hidden = true;
+  fetch(API + '/names/' + encodeURIComponent(name), { method: 'DELETE' })
+    .then(function (r) { if (!r.ok) throw new Error('http ' + r.status); return r.json(); })
+    .then(function (s) { hideDeleteDialog(); if (s) applyServerState(s); render(); })
+    .catch(function () { err.hidden = false; });
+}
+function armLongPress(b, name) {
+  var lpTimer = null;
+  function lpStart() {
+    if (lpTimer) clearTimeout(lpTimer);
+    lpTimer = setTimeout(function () {
+      lpTimer = null;
+      suppressClickUntil = Date.now() + 500;
+      if (!nationCleared() && isCustomName(name)) showDeleteDialog(name);
+    }, LONG_PRESS_MS);
+  }
+  function lpCancel() { if (lpTimer) { clearTimeout(lpTimer); lpTimer = null; } }
+  b.addEventListener('pointerdown', lpStart);
+  b.addEventListener('pointerup', lpCancel);
+  b.addEventListener('pointerleave', lpCancel);
+  b.addEventListener('pointercancel', lpCancel);
+  b.addEventListener('contextmenu', function (e) { e.preventDefault(); });
+}
+document.getElementById('deleteYesBtn').onclick = confirmDeleteName;
+document.getElementById('deleteNoBtn').onclick = hideDeleteDialog;
+// Confirm popup (Sujitha, 2026-12-07): tap a white name box -> this
+// dialog shows "DONE_LABEL by [Name]". OK marks it done; Cancel does
+// nothing. The same dialog also shows the one-box block messages,
+// with OK only.
+var confirmOnOk = null;
+function showConfirmDialog(name, onOk) {
+  confirmOnOk = onOk || function(){ markName(name); };
+  document.getElementById('confirmText').textContent = DONE_LABEL + ' by ' + dispName(name);
+  document.getElementById('confirmCancelBtn').style.display = '';
+  document.getElementById('confirmDialog').classList.add('show');
+}
+function showBlockDialog(text) {
+  confirmOnOk = null;
+  document.getElementById('confirmText').textContent = text;
+  document.getElementById('confirmCancelBtn').style.display = 'none';
+  document.getElementById('confirmDialog').classList.add('show');
+}
+function hideConfirmDialog() {
+  confirmOnOk = null;
+  document.getElementById('confirmDialog').classList.remove('show');
+}
+document.getElementById('confirmOkBtn').onclick = function(){
+  var cb = confirmOnOk;
+  hideConfirmDialog();
+  if (cb) cb();
+};
+document.getElementById('confirmCancelBtn').onclick = hideConfirmDialog;
+
+
+// "Type your name" (Sujitha, 2026-12-04): member whose name is not in the
+// box types it here and presses Done. The server adds it to the permanent
+// custom-names list (stays an option on both pages, every day) and marks
+// it done for today, at the TOP of the done list. If the POST fails, show
+// the error and do NOT add the name.
+
+// "Type your name" (Sujitha, 2026-12-04): member whose name is not in the
+// box types it here and presses Done. The server adds it to the permanent
+// custom-names list (stays an option on both pages, every day) and marks
+// it done for today, at the TOP of the done list. If the POST fails, show
+// the error and do NOT add the name.
+// One-box rule (Sujitha, 2026-12-07): same as tapping a box —
+// canonicalise the typed name, undo if it is this phone's own box,
+// block if this phone already confirmed another name or the name is
+// already done by someone else, else confirm popup, then POST typed.
+function submitTypedName() {
+  if (nationCleared()) { showBlockDialog('ஜெபக்குறிப்புகள் இன்னும் போடல. போட்ட பிறகு ஜெபித்து Done போடுங்கள்.'); return; }
+  var input = document.getElementById('nameInput');
+  var raw = (input.value || '').trim();
+  if (!raw) return;
+  var err = document.getElementById('typeErr');
+  err.hidden = true;
+  var canon = validList([raw]);
+  var name = canon.length ? canon[0] : raw;
+  var mine = getMine();
+  if (mine && normN(mine) === normN(name)) {
+    if (done.indexOf(name) >= 0) { undoName(name); input.value = ''; return; }
+    setMine('');
+    mine = '';
+  }
+  if (mine) { showBlockDialog('You already did ' + dispName(mine) + '. Tap it again to undo if it was a mistake.'); return; }
+  if (done.indexOf(name) >= 0) { showBlockDialog(dispName(name) + ' ஏற்கனவே Nation Prayer Done பண்ணிட்டாங்க.'); return; }
+  // (Sujitha, 2026-12-07): if the typed name already has a box above,
+  // do NOT create a duplicate — tell them their name is in a box above
+  // and to touch that box instead.
+  if (canon.length) { showBlockDialog('உங்கள் பெயர் மேலே box-ல் இருக்கிறது, அந்த box-ஐ touch செய்யுங்கள்.'); input.value = ''; return; }
+  showConfirmDialog(name, function(){ markTypedName(name, input, err); });
+}
+// Mark a typed name done after the confirm popup's OK: POST with
+// typed:true so the server adds a new name to the permanent
+// custom-names list. Remember it as this phone's box — only on success.
+function markTypedName(name, input, err) {
+  fetch(API, { method: 'POST', headers: { 'Content-Type': 'application/json' }, body: JSON.stringify({ name: name, type: TYPE, typed: true }) })
+    .then(function(r){ if (!r.ok) throw new Error('http ' + r.status); return r.json(); })
+    .then(function(s){
+      applyServerState(s);
+      input.value = '';
+      render();
+      // English-typed name of a known member (Sujitha, 2026-12-11):
+      // the server resolves it to the Tamil name. If she is already
+      // done, say so — the mark stays, no duplicate box is made.
+      if (s.alreadyDone) { showBlockDialog(dispName(s.name || name) + ' ஏற்கனவே Nation Prayer Done பண்ணிட்டாங்க.'); return; }
+      setMine(s.name || name);
+      document.querySelector('.donebox').scrollIntoView();
+    })
+    .catch(function(){ err.hidden = false; });
+}
+document.getElementById('nameDoneBtn').onclick = submitTypedName;
+document.getElementById('nameInput').addEventListener('keydown', function(e){ if (e.key === 'Enter') submitTypedName(); });
+
+// Name boxes ALWAYS show on this Done-only page (Sujitha, 2026-12-21):
+// Names visible always, but Done marking blocked until points
+// for the current week are posted (Sujitha, 2026-12-21).
+render();
+refreshFromServer();
+setInterval(function(){ refreshFromServer(); }, 30000);
+
+// Close: go straight to WhatsApp in one tap (Sujitha, 2026-12-08).
+// history.back() looped back to the details page after coming from it,
+// so Close never closed. No history.back() here; if still here after a
+// moment, show the closed screen.
+function closePage() {
+  window.location.href = 'https://wa.me/15519986764';
+  setTimeout(function(){
+    document.getElementById('closedOverlay').classList.add('show');
+    window.scrollTo(0, 0);
+  }, 600);
+}
+function goBack() {
+  // One tap, immediate: open WhatsApp itself. A wa.me link WITH a number
+  // is a real App Link that opens the app; bare wa.me/ only loads a
+  // webpage and needed several taps. No history.back() and no delay.
+  window.location.href = 'https://wa.me/15519986764';
+}
+function reopenPage() {
+  document.getElementById('closedOverlay').classList.remove('show');
+}
+/* Back to main links page (Sujitha 2026-12-21); Close only on main page */
+document.getElementById('goBackBtn').onclick = goBack;
+document.getElementById('reopenBtn').onclick = reopenPage;
+</script>
+<script>
+/* English -> Tamil live transliteration for name inputs (Sujitha, 2026-12-16).
+   Typing English (Rachel) shows Tamil (ரேச்சல்) live. Duplicate check:
+   a typed English name that matches an existing Tamil name resolves to
+   that existing name, so submit shows/highlights the existing box/list
+   entry instead of saving a duplicate. */
+(function(){
+var WORDS={'rachel':'ரேச்சல்','christy':'கிறிஸ்டி','christina':'கிறிஸ்டினா','jesus':'இயேசு','mary':'மேரி','john':'ஜான்','joy':'ஜாய்','grace':'கிரேஸ்','esther':'எஸ்தர்','stella':'ஸ்டெல்லா','helen':'ஹெலன்','dora':'டோரா','ruby':'ரூபி','mercy':'மெர்சி','gladys':'கிளாடிஸ்','janet':'ஜேனட்','julie':'ஜூலி','rosemary':'ரோஸ்மேரி','selvi':'செல்வி','selva':'செல்வ','kumar':'குமார்','selvakumar':'செல்வகுமார்','suresh':'சுரேஷ்','nelson':'நெல்சன்','francis':'பிரான்சிஸ்','moses':'மோசஸ்','prem':'பிரேம்','starlin':'ஸ்டார்லின்','benita':'பெனிட்டா','betty':'பெட்டி','mabel':'மேபிள்','king':'கிங்','ani':'அணி','anne':'அணி','anitha':'அனிதா','anita':'அனிதா','sujitha':'சுஜிதா','suba':'சுபா','vasantha':'வசந்தா','ajila':'அஜிலா','vanaja':'வனஜா','jeya':'ஜெய','jaya':'ஜெய','anantha':'ஆனந்த','ananda':'ஆனந்த','selvin':'செல்வின்','jerlin':'ஜெர்லின்','srilatha':'ஸ்ரீலதா','kasthuri':'கஸ்தூரி','shanthi':'சாந்தி','santhi':'சாந்தி','shanti':'சாந்தி','mangalam':'மங்களம்','kiruba':'கிருபா','kirupa':'கிருபா','hepsi':'ஹெப்சி','thilagam':'திலகம்','kanakaraj':'கனகராஜ்','kanagaraj':'கனகராஜ்','jeyasingh':'ஜெயசிங்','munusamy':'முனுசாமி','sakunthala':'சகுந்தலா','sakuntala':'சகுந்தலா','blesi':'பிளசி','blessi':'பிளசி','deborah':'தெபொராள்','jemila':'ஜெமிலா','kalaivani':'கலைவாணி','suganthi':'சுகந்தி','hemalatha':'ஹேமலதா','meenakumari':'மீனாகுமாரி','rukmini':'ருக்மணி','sharly':'ஷர்லி','jessly':'ஜெஸ்லி','sharmy':'ஷர்மி','sharmi':'ஷர்மி','ponrani':'பொன்ராணி','sumathi':'சுமதி','sathiyavani':'சத்தியவாணி','sathyavani':'சத்தியவாணி','mispa':'மிஸ்பா','babisha':'பபிஷா','hilsiya':'ஹில்சியா','rajula':'ரஜூலா','viji':'விஜி','suji':'சுஜி','d':'D','priya':'பிரியா','divya':'திவ்யா','kavitha':'கவிதா','deepa':'தீபா','preethi':'பிரீதி','anbu':'அன்பு','arul':'அருள்','nirmala':'நிர்மலா','revathi':'ரேவதி','gomathi':'கோமதி','lakshmi':'லட்சுமி','parvathi':'பார்வதி','saranya':'சரண்யா','vijaya':'விஜயா','kirubavathi':'கிருபாவதி','kirupavathy':'கிருபாவதி','mallika':'மல்லிகா','malliga':'மல்லிகா','selvakumari':'செல்வகுமாரி','selva kumari':'செல்வகுமாரி','rani':'ராணி','vani':'வாணி','mani':'மணி','ponni':'பொன்னி','thangam':'தங்கம்'};
+var FULL={'christy selva kumar':'கிறிஸ்டி செல்வகுமார்','christy selvakumar':'கிறிஸ்டி செல்வகுமார்','selva kumar':'செல்வகுமார்','rose mary':'ரோஸ் மேரி','joy dason':'ஜாய்தாசன்','joy thilagam':'ஜாய் திலகம்','stella esther':'ஸ்டெல்லா எஸ்தர்','stella kanakaraj':'ஸ்டெல்லா கனகராஜ்'};
+var CONS={'zh':'ழ','ng':'ங','nj':'ஞ','ch':'ச','sh':'ஷ','th':'த','dh':'த','bh':'ப','ph':'ப','kh':'க','gh':'க','jh':'ஜ','k':'க','g':'க','c':'க','s':'ச','j':'ஜ','t':'ட','d':'ட','n':'ந','p':'ப','b':'ப','m':'ம','y':'ய','r':'ர','l':'ல','v':'வ','w':'வ','z':'ஜ','f':'ஃப','h':'ஹ','q':'க','x':'க்ஸ'};
+var VOW={'aa':['ஆ','ா'],'ee':['ஈ','ீ'],'ii':['ஈ','ீ'],'oo':['ஊ','ூ'],'uu':['ஊ','ூ'],'ai':['ஐ','ை'],'au':['ஔ','ௌ'],'ei':['ஏ','ே'],'a':['அ',''],'e':['எ','ெ'],'i':['இ','ி'],'o':['ஒ','ொ'],'u':['உ','ு']};
+function transWord(w){
+  var lw=w.toLowerCase();
+  if(WORDS[lw])return WORDS[lw];
+  if(typeof NAME_ALIASES!=='undefined'&&NAME_ALIASES[lw])return NAME_ALIASES[lw].replace(/^Sis\.\s*/i,'');
+  var out='',i=0;
+  while(i<lw.length){
+    var two=lw.substr(i,2),one=lw[i];
+    if(VOW[two]&&!(two==='ai'&&i>0&&lw[i-1]==='a')){out+=VOW[two][0];i+=2;continue;}
+    if(VOW[one]){out+=VOW[one][0];i++;continue;}
+    var cons=null,clen=0;
+    if(CONS[two]&&two!=='ng'||(two==='ng'&&i+2<lw.length&&VOW[lw[i+2]])){cons=CONS[two];clen=2;}
+    else if(CONS[one]){cons=CONS[one];clen=1;}
+    if(!cons){out+=w[i];i++;continue;}
+    var j=i+clen;
+    /* final -y as vowel i (mercy, sharmy) */
+    if(lw[j]==='y'&&j===lw.length-1){out+=cons+'ி';i=j+1;continue;}
+    var v2=lw.substr(j,2),v1=lw[j];
+    if(v2.length===2&&VOW[v2]){out+=cons+VOW[v2][1];i=j+2;continue;}
+    if(VOW[v1]){
+      var sign=VOW[v1][1];
+      /* word-final single a in names is usually long aa (suba, dora) */
+      if(v1==='a'&&j===lw.length-1&&lw.length>2)sign='ா';
+      out+=cons+sign;i=j+1;continue;
+    }
+    /* consonant with no vowel: pulli; final n -> ன் */
+    if(j>=lw.length&&(one==='n'))cons='ன';
+    if(clen===1&&one==='n'&&j<lw.length&&!VOW[lw[j]]&&lw.substr(j,2)!=='th'&&lw.substr(j,2)!=='dh')cons='ன';
+    out+=cons+'்';i=j;
+  }
+  return out;
+}
+function convertName(raw){
+  var trail=/\s$/.test(raw)?' ':'';
+  var t=raw.trim().replace(/\s+/g,' ');
+  if(!t)return '';
+  var lt=t.toLowerCase();
+  if(FULL[lt])return FULL[lt]+trail;
+  if(typeof NAME_ALIASES!=='undefined'&&NAME_ALIASES[lt])return NAME_ALIASES[lt].replace(/^Sis\.\s*/i,'')+trail;
+  return t.split(' ').map(transWord).join(' ')+trail;
+}
+window.__engToTamil=convertName;
+/* Duplicate guard aliases: Tamil form <-> existing English custom name,
+   so neither spelling creates a second box (Rachel / ரேச்சல்,
+   Christy selva kumar / கிறிஸ்டி செல்வகுமார்). */
+if(typeof NAME_ALIASES!=='undefined'){
+  NAME_ALIASES['rachel']='Sis. ரேச்சல்';
+  NAME_ALIASES['ரேச்சல்']='Sis. Rachel';
+  NAME_ALIASES['christy selva kumar']='Sis. கிறிஸ்டி செல்வகுமார்';
+  NAME_ALIASES['christy selvakumar']='Sis. கிறிஸ்டி செல்வகுமார்';
+  NAME_ALIASES['கிறிஸ்டி செல்வகுமார்']='Sis. Christy selva kumar';
+}
+/* Fuzzy duplicate guard: transliterated spelling variant of an existing
+   Tamil name (vowel-length / ஷ-ச differences) resolves to the existing
+   name instead of saving a duplicate. Only on a unique skeleton match. */
+if(typeof validList==='function'&&typeof allNames==='function'){
+  var origValid=validList;
+  var skel=function(n){return String(n||'').replace(/^sis\.\s*/i,'').toLowerCase().replace(/[\s.]/g,'').replace(/[ாிீுூெேைொோௌ்]/g,'').replace(/ஷ/g,'ச').replace(/ஸ/g,'ச').replace(/ஜ/g,'ச').replace(/ஹ/g,'').replace(/ஆ/g,'அ').replace(/ஈ/g,'இ').replace(/ஊ/g,'உ').replace(/ஏ/g,'எ').replace(/ஓ/g,'ஒ')};
+  validList=function(a){
+    var r=origValid(a);
+    if(r.length||!Array.isArray(a)||!a.length)return r;
+    var k=skel(a[0]);
+    if(k.length<3)return r;
+    var hits=allNames().filter(function(n){return skel(n)===k});
+    return hits.length===1?hits:r;
+  };
+}
+/* Daily page: if typed English matches a name already in today's done
+   lists (Tamil or English form), use that existing name — no duplicate. */
+function dailyCanon(input){
+  try{
+    if(typeof dailyState==='undefined')return;
+    var all=(dailyState.verse||[]).concat(dailyState.reading||[]);
+    var cur=input.value.trim(),raw=(input.dataset.rawEnglish||'').trim().toLowerCase();
+    for(var i=0;i<all.length;i++){
+      var ex=all[i].replace(/^Sis\.\s*/i,'');
+      if(ex===cur||ex.toLowerCase()===raw||convertName(ex)===cur||(raw&&convertName(raw)===ex)||FULL[ex.toLowerCase()]===cur){
+        if(input.value!==ex){input.value=ex;input.dataset.lastRendered=ex;}
+        return;
+      }
+    }
+  }catch(e){}
+}
+function attach(input){
+  if(!input||input.dataset.translit)return;
+  input.dataset.translit='1';
+  input.placeholder='English / Tamil type பண்ணுங்கள்';
+  var raw='',last='';
+  input.addEventListener('input',function(){
+    var v=input.value;
+    if(v===last)return;
+    if(last&&v.indexOf(last)===0){
+      var added=v.slice(last.length);
+      if(/^[A-Za-z .'-]+$/.test(added)){raw+=added;}
+      else{raw='';last=v;input.dataset.rawEnglish='';return;}
+    }else if(last&&last.indexOf(v)===0){
+      var del=last.length-v.length;
+      while(del-->0&&raw)raw=raw.slice(0,-1);
+    }else if(/^[A-Za-z .'-]*$/.test(v)){
+      raw=v;
+    }else{
+      raw='';last=v;input.dataset.rawEnglish='';return;
+    }
+    input.dataset.rawEnglish=raw;
+    var conv=convertName(raw);
+    input.value=conv;last=conv;input.dataset.lastRendered=conv;
+    try{input.setSelectionRange(conv.length,conv.length)}catch(e){}
+    if(typeof syncWay2==='function')syncWay2();
+  });
+  ['nameNextBtn','verseDoneBtn','readingDoneBtn'].forEach(function(id){
+    var b=document.getElementById(id);
+    if(b)b.addEventListener('click',function(){dailyCanon(input)},true);
+  });
+}
+['myName','joinInput','nameInput'].forEach(function(id){attach(document.getElementById(id))});
+})();
+</script>
+</body></html>
