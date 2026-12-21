@@ -176,7 +176,7 @@ footer { text-align: center; color: #888; font-size: 14px; margin-top: 20px; fon
 .confirmdialog .confirm-cancel { color: #333; background: #fff; border: 2px solid #999; }
 </style></head><body>
 <div class="hero">
-<button class="closebtn close-direct" id="closeDirectBtn">Close</button>
+<button class="closebtn close-direct" id="closeDirectBtn" onclick="location.href='https://ekkala-thoni-whatsapp-reply.onrender.com/links'">← Back</button>
 <img class="logo" src="ekkala-thoni-logo.png" alt="Ekkala Thoni Ministries logo">
 <h1>ஜெப வீரர்கள் Prayer Rotation</h1>
 <div class="date" id="todayDate"></div>
@@ -994,7 +994,7 @@ document.getElementById('goBackBtn').onclick = goBack;
 document.getElementById('reopenBtn').onclick = reopenPage;
 // Direct Close (Sujitha, 2026-12-05): one tap straight back to WhatsApp,
 // same destination as the "← WhatsApp-க்கு திரும்ப" button.
-document.getElementById('closeDirectBtn').onclick = goBack;
+/* Back to main links page */
 // Mon–Fri perfect list (Sujitha, 2026-12-07): tap the green button to
 // open the list on its own inner page (chain-prayer-perfect.html).
 document.getElementById('perfectBtn').onclick = function(){ window.location.href = 'chain-prayer-perfect.html'; };
