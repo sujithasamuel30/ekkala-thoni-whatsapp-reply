@@ -10,7 +10,7 @@
 <link href="https://fonts.googleapis.com/css2?family=Noto+Serif+Tamil:wght@400;700;900&display=swap" rel="stylesheet">
 <style>
 * { box-sizing: border-box; }
-body { font-family: 'Noto Serif Tamil', serif; margin: 0; background: linear-gradient(180deg,#1a0533,#5b1049 45%,#a83232 75%,#e08a2e); color: #111; min-height: 100vh; }
+body { font-family: 'Noto Serif Tamil', serif; margin: 0; background: linear-gradient(180deg,#00251a,#00695c 45%,#00897b 75%,#26a69a) /* Done-only page separate background (Sujitha 2026-12-21) */; color: #111; min-height: 100vh; }
 .wrap { max-width: 640px; margin: 0 auto; padding: 16px 12px 40px; }
 header { text-align: center; background: rgba(26,5,51,0.85); border: 2px solid #d4af37; color: #fff; border-radius: 14px; padding: 16px 10px 14px; }
 header .logo { width: 96px; height: 96px; border-radius: 50%; background: #fff; border: 3px solid #d4af37; display: block; margin: 0 auto 10px; }
@@ -99,7 +99,6 @@ footer { text-align: center; color: #888; font-size: 14px; margin-top: 20px; fon
 <div id="doneList"><div class="empty">இன்னும் யாரும் nation prayer done பண்ணல.</div></div>
 </div>
 <div class="pressinfo">இங்கே Nation Prayer Done என்று உங்களது பெயரைப் போட கீழே நகர்த்தி உங்கள் பெயர் போடப்பட்டுள்ள Box - ஐ அழுத்தவும்.</div>
-<div class="pointsbox" id="clearedBox" hidden><div class="point" style="text-align:center;">திங்கட்கிழமை மறுபடியும் தேசத்திற்கான ஜெபக்குறிப்புகள் போடப்படும்</div></div>
 <div class="names" id="names"></div>
 <div class="typename">
 <div class="typelabel">உங்கள் பெயர் இங்கே உள்ள பாக்ஸில் எங்கேயும் இல்லை என்றால், இங்கே உங்களது பெயரை டைப் செய்து Done என்ற பட்டனை அழுத்தவும்.</div>
@@ -550,25 +549,12 @@ function markTypedName(name, input, err) {
 document.getElementById('nameDoneBtn').onclick = submitTypedName;
 document.getElementById('nameInput').addEventListener('keydown', function(e){ if (e.key === 'Enter') submitTypedName(); });
 
-// Weekly cleared state (Sujitha, 2026-12-07): after Saturday 11:30 PM
-// IST the Nation done list clears and the name boxes hide — no points
-// to pray, no names to mark — and only the common box below shows,
-// until the next week's points are put in on Monday.
-function applyClearedState() {
-  if (!nationCleared()) return; // active week: leave everything as-is
-  var cb = document.getElementById('clearedBox');
-  if (cb) cb.hidden = false;
-  var nm = document.getElementById('names');
-  if (nm) nm.style.display = 'none'; // .names sets display:grid, which overrides the hidden attribute
-  var tn = document.querySelector('.typename');
-  if (tn) tn.hidden = true;
-  var pi = document.querySelector('.pressinfo');
-  if (pi) pi.hidden = true;
-}
-applyClearedState();
+// Name boxes ALWAYS show on this Done-only page (Sujitha, 2026-12-21):
+// Zoom pray-ers mark Done even before Monday points update. No
+// 'points will be posted' box on this page.
 render();
 refreshFromServer();
-setInterval(function(){ applyClearedState(); refreshFromServer(); }, 30000);
+setInterval(function(){ refreshFromServer(); }, 30000);
 
 // Close: go straight to WhatsApp in one tap (Sujitha, 2026-12-08).
 // history.back() looped back to the details page after coming from it,
