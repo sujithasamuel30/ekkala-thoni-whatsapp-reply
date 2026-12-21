@@ -77,6 +77,7 @@ a.monthlybox { display: block; cursor: pointer; text-decoration: none; color: in
    deleted by pressing and holding its button. No text selection or
    callout while holding. */
 .namebtn { -webkit-user-select: none; user-select: none; -webkit-touch-callout: none; }
+.namebtn.locked-other { opacity: .45; filter: grayscale(1); }
 /* Delete-name dialog: long-press a typed name button -> confirm ->
    the name is removed from every page. Same clean card style as the
    other dialogs. */
@@ -260,6 +261,12 @@ function prayerDayStr() {
 function mineKey() { return 'prayer-done-mine-' + TYPE + '-' + nationWeekStr(); }
 function getMine() { try { return localStorage.getItem(mineKey()) || ''; } catch (e) { return ''; } }
 function setMine(name) { try { if (name) localStorage.setItem(mineKey(), name); else localStorage.removeItem(mineKey()); } catch (e) {} }
+// One name touch per phone per week (Sujitha, 2026-12-21): first name
+// touched is this member's name. Other names grey shadow; touching one
+// only shows a dialog. Same key on Nation Points + Nation Done pages.
+function touchKey() { return 'prayer-done-touch-' + TYPE + '-' + nationWeekStr(); }
+function getTouched() { try { return localStorage.getItem(touchKey()) || getMine() || ''; } catch (e) { return getMine() || ''; } }
+function setTouched(name) { try { if (name) localStorage.setItem(touchKey(), name); } catch (e) {} }
 // Self-heal (on every render, once the list has loaded): if my
 // confirmed name is no longer in today's done list (4:30 AM reset, or
 // someone else toggled it off), forget it so this phone can tap again.
@@ -438,7 +445,8 @@ function render() {
   wrap.innerHTML = '';
   shown.forEach(function(n){
     var b = document.createElement('button');
-    b.className = 'namebtn' + (done.indexOf(n) >= 0 ? ' done' : '');
+    var _touched = getTouched();
+    b.className = 'namebtn' + (done.indexOf(n) >= 0 ? ' done' : '') + (_touched && normN(_touched) !== normN(n) ? ' locked-other' : '');
     b.textContent = (done.indexOf(n) >= 0 ? '✓ ' : '') + dispName(n);
     if (nationCleared()) { b.style.opacity = '0.55'; b.style.filter = 'grayscale(0.6)'; }
     armLongPress(b, n);
@@ -474,6 +482,8 @@ function localToggle(name) {
 // belongs to someone else -> blocked with a message.
 function toggleName(name) {
   if (nationCleared()) { showBlockDialog('ஜெபக்குறிப்புகள் இன்னும் போடல. போட்ட பிறகு ஜெபித்து Done போடுங்கள்.'); return; }
+  var touched = getTouched();
+  if (touched && normN(touched) !== normN(name)) { showBlockDialog('இந்த phone-ல் ' + dispName(touched) + ' பெயர் மட்டும் தான் touch பண்ண முடியும். வேறு பெயரை touch பண்ண முடியாது.'); return; }
   var mine = getMine();
   if (mine && normN(mine) === normN(name)) {
     if (done.indexOf(name) >= 0) { undoName(name); return; }
@@ -482,6 +492,8 @@ function toggleName(name) {
   }
   if (mine) { showBlockDialog('You already did ' + dispName(mine) + '. Tap it again to undo if it was a mistake.'); return; }
   if (done.indexOf(name) >= 0) { showBlockDialog(dispName(name) + ' ஏற்கனவே Nation Prayer Done பண்ணிட்டாங்க.'); return; }
+  setTouched(name);
+  render();
   showConfirmDialog(name);
 }
 
@@ -498,6 +510,7 @@ function markName(name) {
     render();
   }
   setMine(name);
+  setTouched(name);
 }
 
 // Undo this phone's own confirmed box: POST toggles it off (the name
@@ -621,6 +634,8 @@ function submitTypedName() {
   var canon = validList([raw]);
   var name = canon.length ? canon[0] : raw;
   if (canon.length) { showBlockDialog('உங்க பெயர் ஏற்கனவே box-ல் இருக்கு, அந்த box-ஐ touch பண்ணுங்கள்.'); input.value = ''; return; }
+  var touched = getTouched();
+  if (touched && normN(touched) !== normN(name)) { showBlockDialog('இந்த phone-ல் ' + dispName(touched) + ' பெயர் மட்டும் தான் touch பண்ண முடியும். வேறு பெயரை touch பண்ண முடியாது.'); return; }
   var mine = getMine();
   if (mine && normN(mine) === normN(name)) {
     if (done.indexOf(name) >= 0) { undoName(name); input.value = ''; return; }
@@ -637,7 +652,7 @@ function submitTypedName() {
 function markTypedName(name, input, err) {
   fetch(API, { method: 'POST', headers: { 'Content-Type': 'application/json' }, body: JSON.stringify({ name: name, type: TYPE, typed: true }) })
     .then(function(r){ if (!r.ok) throw new Error('http ' + r.status); return r.json(); })
-    .then(function(s){ applyServerState(s); setMine(name); input.value = ''; render(); document.querySelector('.donebox').scrollIntoView(); })
+    .then(function(s){ applyServerState(s); setMine(name); setTouched(name); input.value = ''; render(); document.querySelector('.donebox').scrollIntoView(); })
     .catch(function(){ err.hidden = false; });
 }
 document.getElementById('nameDoneBtn').onclick = submitTypedName;
