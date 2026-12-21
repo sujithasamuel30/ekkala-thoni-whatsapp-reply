@@ -256,6 +256,24 @@ function prayerDayStr(d) {
   const t = new Date((d || new Date()).getTime() + 5.5 * 3600000 - 4.5 * 3600000);
   return t.toISOString().slice(0, 10);
 }
+// India-time Done timestamp (Sujitha, 2026-12-21): every Done mark
+// records when it was tapped, shown in India time on the lists.
+// Stored as {normName: 'YYYY-MM-DD HH:MM'} IST; old marks have no
+// time and show none (never invented).
+function indiaTimeStr(d) {
+  const ist = new Date((d || new Date()).getTime() + 5.5 * 3600000);
+  return ist.toISOString().slice(0, 10) + ' ' + ist.toISOString().slice(11, 16);
+}
+function cleanTimes(t, list) {
+  const out = {};
+  if (t && typeof t === 'object') {
+    const keep = new Set((list || []).map(normName));
+    for (const k of Object.keys(t)) {
+      if (keep.has(k) && /^\d{4}-\d{2}-\d{2} \d{2}:\d{2}$/.test(String(t[k]))) out[k] = String(t[k]);
+    }
+  }
+  return out;
+}
 
 // ---- Monday–Friday "perfect" list (Sujitha, 2026-12-05) ----
 // A box on the Chain Prayer Done page shows the members who tapped
@@ -359,6 +377,8 @@ function publicState(state) {
     nationMonthly: computeNationMonthly(state.nationMonth, indiaDateStr()),
     prayer: state.prayer,
     nation: state.nation,
+    prayerTimes: state.prayerTimes || {},
+    nationTimes: state.nationTimes || {},
     names: state.names || [],
     nationNames: state.nationNames || [],
     perfect: perfect.list,
@@ -467,6 +487,8 @@ function loadPrayerDone() {
     if (oldList.length) history[stored.date] = oldList;
   }
   const state = { date: today, nationWeek: nw, prayer: cleanList(prayer), nation: cleanList(nation), names, nationNames, week, nationMonth, history };
+  state.prayerTimes = cleanTimes(stored && stored.date === today ? stored.prayerTimes : null, state.prayer);
+  state.nationTimes = cleanTimes(stored && stored.nationWeek === nw ? stored.nationTimes : null, state.nation);
   state.week[today] = state.prayer.slice(); // keep today in sync
   return state;
 }
@@ -510,7 +532,12 @@ function loadDailyDone() {
   const prayer = stored && stored.date === today ? (Array.isArray(stored.prayer) ? clean(stored.prayer) : reading.slice()) : [];
   const groups = stored && stored.date === today ? cleanGroups(stored.groups) : {};
   week[today] = { verse: verse.slice(), reading: reading.slice(), prayer: prayer.slice(), groups: { ...groups } };
-  return { date: today, verse, reading, prayer, groups, names, week };
+  const times = {
+    verse: cleanTimes(stored && stored.date === today && stored.times ? stored.times.verse : null, verse),
+    reading: cleanTimes(stored && stored.date === today && stored.times ? stored.times.reading : null, reading),
+    prayer: cleanTimes(stored && stored.date === today && stored.times ? stored.times.prayer : null, prayer),
+  };
+  return { date: today, verse, reading, prayer, groups, names, week, times };
 }
 function saveDailyDone(state) {
   try { fs.writeFileSync(DAILY_DONE_FILE, JSON.stringify(state, null, 2)); }
@@ -549,7 +576,7 @@ function publicDailyDone(state) {
     }
     perfectByGroup[g] = gb || [];
   }
-  return { date: state.date, verse: state.verse, reading: state.reading, prayer: state.prayer || [], groups: state.groups || {}, byGroup, perfectByGroup, names: state.names || [], perfectBoth: both || [], perfectFrom: monday, perfectThrough: through };
+  return { date: state.date, verse: state.verse, reading: state.reading, prayer: state.prayer || [], times: state.times || { verse: {}, reading: {}, prayer: {} }, groups: state.groups || {}, byGroup, perfectByGroup, names: state.names || [], perfectBoth: both || [], perfectFrom: monday, perfectThrough: through };
 }
 
 // ---- Voice prayer points (Sujitha, 2026-12-05) ----
@@ -1418,8 +1445,8 @@ const server = http.createServer((req, res) => {
         const type = payload.type === 'nation' ? 'nation' : 'prayer';
         let canonName = null;
         if (payload.clear === true) {
-          if (payload.type === 'prayer' || payload.type === 'nation') state[type] = [];
-          else state = { date: prayerDayStr(), nationWeek: nationWeekStr(), prayer: [], nation: [], names: state.names || [], nationNames: state.nationNames || [], week: state.week || {}, nationMonth: state.nationMonth, history: state.history || {} };
+          if (payload.type === 'prayer' || payload.type === 'nation') { state[type] = []; state[type + 'Times'] = {}; }
+          else state = { date: prayerDayStr(), nationWeek: nationWeekStr(), prayer: [], nation: [], prayerTimes: {}, nationTimes: {}, names: state.names || [], nationNames: state.nationNames || [], week: state.week || {}, nationMonth: state.nationMonth, history: state.history || {} };
         } else if (typeof payload.name === 'string') {
           const raw = cleanName(payload.name);
           if (!raw || raw.length > MAX_NAME_LEN) {
@@ -1473,6 +1500,8 @@ const server = http.createServer((req, res) => {
           // so; never toggle it off, never duplicate it.
           if ((payload.typed === true || payload.ensure === true) && i >= 0) {
             list[i] = name; // normalise any English form to Tamil
+            state[type + 'Times'] = state[type + 'Times'] || {};
+            if (typeof payload.time === 'string' && /^\d{4}-\d{2}-\d{2} \d{2}:\d{2}$/.test(payload.time)) state[type + 'Times'][normName(name)] = payload.time;
             state.week = state.week || {};
             state.week[state.date] = state.prayer.slice();
             if (state.nationMonth && state.nationWeek <= indiaDateStr()) {
@@ -1483,11 +1512,13 @@ const server = http.createServer((req, res) => {
             res.end(JSON.stringify({ ...publicState(state), alreadyDone: true, name }));
             return;
           }
-          if (i >= 0) list.splice(i, 1);
-          // Typed name (not a name-button tap): newest done goes to the
-          // TOP of the done list so the member sees their own line at once.
-          else if (payload.typed === true) list.unshift(name);
-          else list.push(name);
+          state[type + 'Times'] = state[type + 'Times'] || {};
+          if (i >= 0 && payload.ensure !== true) { list.splice(i, 1); delete state[type + 'Times'][normName(name)]; }
+          else if (i < 0) {
+            // Typed name: newest done goes to the TOP of the done list.
+            if (payload.typed === true) list.unshift(name); else list.push(name);
+            state[type + 'Times'][normName(name)] = (typeof payload.time === 'string' && /^\d{4}-\d{2}-\d{2} \d{2}:\d{2}$/.test(payload.time)) ? payload.time : indiaTimeStr();
+          }
         } else {
           res.writeHead(400, { 'Content-Type': 'application/json' });
           res.end(JSON.stringify({ error: 'name or clear required' }));
@@ -1570,6 +1601,8 @@ const server = http.createServer((req, res) => {
     st.names = st.names.filter(function (n) { return normName(n) !== k; });
     st.nationNames = st.nationNames.filter(function (n) { return normName(n) !== k; });
     st.prayer = st.prayer.filter(function (n) { return normName(n) !== k; });
+    if (st.prayerTimes) delete st.prayerTimes[k];
+    if (st.nationTimes) delete st.nationTimes[k];
     st.nation = st.nation.filter(function (n) { return normName(n) !== k; });
     if (st.nationMonth && typeof st.nationMonth.weeks === 'object') {
       Object.keys(st.nationMonth.weeks).forEach(function (w) {
@@ -1631,8 +1664,13 @@ const server = http.createServer((req, res) => {
         }
         const list = state[type];
         const i = list.findIndex((n) => normName(n) === normName(name));
-        if (i >= 0) { if (payload.ensure !== true) list.splice(i, 1); }
-        else list.push(name);
+        state.times = state.times || { verse: {}, reading: {}, prayer: {} };
+        state.times[type] = state.times[type] || {};
+        const givenTime = (typeof payload.time === 'string' && /^\d{4}-\d{2}-\d{2} \d{2}:\d{2}$/.test(payload.time)) ? payload.time : null;
+        if (i >= 0) {
+          if (payload.ensure !== true) { list.splice(i, 1); delete state.times[type][normName(name)]; }
+          else if (givenTime) state.times[type][normName(name)] = givenTime;
+        } else { list.push(name); state.times[type][normName(name)] = givenTime || indiaTimeStr(); }
         state.groups = state.groups || {};
         const stillIn = state.verse.concat(state.reading).concat(state.prayer || []).some((n) => normName(n) === normName(name));
         if (group && stillIn) state.groups[normName(name)] = group;
