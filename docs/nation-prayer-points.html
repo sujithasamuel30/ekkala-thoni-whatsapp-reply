@@ -97,6 +97,28 @@ a.monthlybox { display: block; cursor: pointer; text-decoration: none; color: in
 .confirmdialog .confirm-ok { color: #fff; background: #2e7d32; border: 2px solid #2e7d32; }
 .confirmdialog .confirm-cancel { color: #333; background: #fff; border: 2px solid #999; }
 </style></head><body>
+<script>
+/* Old sujithasamuel30 link disabled (Sujitha 2026-12-21): only the new
+   Ekkala Thoni link is active. On the old GitHub link, show the new
+   link and stop — no points / Done marking here. */
+if (location.hostname === 'sujithasamuel30.github.io') {
+  document.body.style.display = 'none';
+  var _fetch = window.fetch; window.fetch = function(u, o) { if (o && o.method && o.method !== 'GET') return Promise.reject(new Error('old link disabled')); return _fetch(u, o); };
+  document.addEventListener('DOMContentLoaded', function() {
+    document.body.innerHTML = '<div style="max-width:640px;margin:0 auto;padding:24px 16px;font-family:\'Noto Serif Tamil\',serif;text-align:center">'
+      + '<div style="background:#16224a;color:#fff;border:3px solid #d4af37;border-radius:18px;padding:26px 20px;line-height:1.7">'
+      + '<div style="font-size:30px;font-weight:900">🌍 Nation Prayer ஜெபக்குறிப்புகள்</div>'
+      + '<div style="font-size:22px;font-weight:900;margin-top:14px">இந்த பழைய LINK இனி வேலை செய்யாது.</div>'
+      + '<div style="font-size:20px;font-weight:700;margin-top:10px">புதிய Ekkala Thoni LINK-ஐ touch செய்து ஜெபிக்கவும்.</div>'
+      + '<a href="https://ekkala-thoni-whatsapp-reply.onrender.com/nation" style="display:block;margin-top:20px;background:#2e7d32;color:#fff;text-decoration:none;font-size:22px;font-weight:900;padding:18px 14px;border-radius:14px">👉 புதிய LINK-ஐ touch பண்ணுங்கள்</a>'
+      + '<div style="font-size:15px;margin-top:14px;word-break:break-all">https://ekkala-thoni-whatsapp-reply.onrender.com/nation</div>'
+      + '</div></div>';
+    document.body.style.display = 'block';
+  });
+  throw new Error('old nation link disabled');
+}
+</script>
+
 <div class="wrap">
 <div class="toprow"><button class="closebtn close-direct" id="closeBtn" onclick="location.href='https://ekkala-thoni-whatsapp-reply.onrender.com/links'">← Back</button></div>
 <header>
