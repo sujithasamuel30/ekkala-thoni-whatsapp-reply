@@ -10,7 +10,7 @@
 <link href="https://fonts.googleapis.com/css2?family=Noto+Serif+Tamil:wght@400;700;900&display=swap" rel="stylesheet">
 <style>
 * { box-sizing: border-box; }
-body { font-family: 'Noto Serif Tamil', serif; margin: 0; background: linear-gradient(180deg,#1a0533,#5b1049 45%,#a83232 75%,#e08a2e); color: #111; min-height: 100vh; }
+body { font-family: 'Noto Serif Tamil', serif; margin: 0; background: linear-gradient(180deg,#fff8e1,#fce4ec); color: #111; min-height: 100vh; }
 .wrap { max-width: 640px; margin: 0 auto; padding: 16px 12px 40px; }
 header { text-align: center; background: rgba(26,5,51,0.85); border: 2px solid #d4af37; color: #fff; border-radius: 14px; padding: 16px 10px 14px; }
 header .logo { width: 96px; height: 96px; border-radius: 50%; background: #fff; border: 3px solid #d4af37; display: block; margin: 0 auto 10px; }
@@ -98,7 +98,7 @@ a.monthlybox { display: block; cursor: pointer; text-decoration: none; color: in
 .confirmdialog .confirm-cancel { color: #333; background: #fff; border: 2px solid #999; }
 </style></head><body>
 <div class="wrap">
-<div class="toprow"><button class="closebtn close-direct" id="closeBtn">✕ Close</button></div>
+<div class="toprow"><button class="closebtn close-direct" id="closeBtn" onclick="location.href='https://ekkala-thoni-whatsapp-reply.onrender.com/links'">← Back</button></div>
 <header>
 <img class="logo" src="ekkala-thoni-logo.png" alt="Ekkala Thoni Ministries logo">
 <h1><span class="globe">🌍</span> தேசத்திற்கான ஜெப குறிப்புகள்</h1>
@@ -656,7 +656,7 @@ function goBack() {
 function reopenPage() {
   document.getElementById('closedOverlay').classList.remove('show');
 }
-document.getElementById('closeBtn').onclick = closePage;
+/* Back to main links page (Sujitha 2026-12-21); Close only on main page */
 document.getElementById('goBackBtn').onclick = goBack;
 document.getElementById('reopenBtn').onclick = reopenPage;
 </script>
