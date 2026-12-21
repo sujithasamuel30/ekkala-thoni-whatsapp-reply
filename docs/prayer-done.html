@@ -150,6 +150,7 @@ footer { text-align: center; color: #888; font-size: 14px; margin-top: 20px; fon
    deleted by pressing and holding its button. No text selection or
    callout while holding. */
 .namebtn { -webkit-user-select: none; user-select: none; -webkit-touch-callout: none; }
+.namebtn.locked-other { opacity: .45; filter: grayscale(1); }
 /* Delete-name dialog: long-press a typed name button -> confirm ->
    the name is removed from every page. Same clean card style as the
    other dialogs. */
@@ -326,6 +327,14 @@ function prayerDayStr() {
 function mineKey() { return 'prayer-done-mine-' + TYPE + '-' + prayerDayStr(); }
 function getMine() { try { return localStorage.getItem(mineKey()) || ''; } catch (e) { return ''; } }
 function setMine(name) { try { if (name) localStorage.setItem(mineKey(), name); else localStorage.removeItem(mineKey()); } catch (e) {} }
+// One name touch per phone per day (Sujitha, 2026-12-21): the FIRST
+// assigned name touched on this phone is this member's name for today.
+// Other names stay visible in grey shadow and touching one only shows
+// a dialog — it never opens that name or marks it Done. This lock is
+// separate from Done, so undoing Done does not free another name.
+function touchKey() { return 'prayer-done-touch-' + TYPE + '-' + prayerDayStr(); }
+function getTouched() { try { return localStorage.getItem(touchKey()) || getMine() || ''; } catch (e) { return getMine() || ''; } }
+function setTouched(name) { try { if (name) localStorage.setItem(touchKey(), name); } catch (e) {} }
 // Self-heal (on every render, once the list has loaded): if my
 // confirmed name is no longer in today's done list (4:30 AM reset, or
 // someone else toggled it off), forget it so this phone can tap again.
@@ -589,7 +598,8 @@ function render() {
   wrap.innerHTML = '';
   all.forEach(function(n){
     var b = document.createElement('button');
-    b.className = 'namebtn' + (done.indexOf(n) >= 0 ? ' done' : '');
+    var _touched = getTouched();
+    b.className = 'namebtn' + (done.indexOf(n) >= 0 ? ' done' : '') + (_touched && normN(_touched) !== normN(n) ? ' locked-other' : '');
     b.textContent = (done.indexOf(n) >= 0 ? '✓ ' : '') + dispName(n);
     armLongPress(b, n);
     b.onclick = function(){ if (Date.now() < suppressClickUntil) return; toggleName(n); };
@@ -634,6 +644,11 @@ function toggleName(name) {
     showBlockDialog('இன்னும் உங்களுக்கு ஜெபப் பெயர் கொடுக்கவில்லை. வருகிற திங்கட்கிழமை முதல் ஜெபிப்பதற்கான பெயர் விவரங்கள் கொடுக்கப்படும். அதுவரை காத்திருங்கள்.');
     return;
   }
+  var touched = getTouched();
+  if (touched && normN(touched) !== normN(name)) {
+    showBlockDialog('இந்த phone-ல் ' + dispName(touched) + ' பெயர் மட்டும் தான் touch பண்ண முடியும். வேறு பெயரை touch பண்ண முடியாது.');
+    return;
+  }
   var mine = getMine();
   if (mine && normN(mine) === normN(name)) {
     if (done.indexOf(name) >= 0) { undoName(name); return; }
@@ -642,6 +657,8 @@ function toggleName(name) {
   }
   if (mine) { showBlockDialog('You already did ' + dispName(mine) + '. Tap it again to undo if it was a mistake.'); return; }
   if (done.indexOf(name) >= 0) { showBlockDialog(dispName(name) + ' already did ' + DONE_SHORT + '.'); return; }
+  setTouched(name);
+  render();
   if (!showAssignment(name)) showConfirmDialog(name);
 }
 
@@ -661,6 +678,7 @@ function markName(name) {
     render();
   }
   setMine(name);
+  setTouched(name);
 }
 
 // Undo this phone's own confirmed box: POST toggles it off (the name
