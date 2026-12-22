@@ -701,6 +701,19 @@ function isRecentWorshipDup(text){
  const all=loadWorshipSongs().concat(WORSHIP_SEED_HISTORY);
  return all.some(s=>s.text&&normSongTitle(s.text)===normSongTitle(text)&&new Date(s.receivedAt||0)>=cut);
 }
+// Night Chain Prayer Done (Sujitha 2026-12-22): separate list for
+// people who prayed in the Tuesday 7.30 PM meeting but are not JV
+// members. Never mixes with JV Done/custom names. GET returns all
+// (backup); POST {name} adds today's India-date entry (dedupe);
+// POST {ensure:true, record} restores; POST {delete:true,date,name}.
+const NIGHT_CHAIN_FILE = path.join(__dirname, 'night-chain-done.json');
+function loadNightChain() {
+  try { const a = JSON.parse(fs.readFileSync(NIGHT_CHAIN_FILE, 'utf8')); return Array.isArray(a) ? a : []; } catch { return []; }
+}
+function saveNightChain(list) {
+  try { fs.writeFileSync(NIGHT_CHAIN_FILE, JSON.stringify(list, null, 2)); }
+  catch (e) { log({ event: 'night_chain_save_error', error: String(e).slice(0, 200) }); }
+}
 const DRY_RUN = true; // Auto-reply CANCELLED 2026-12-10 (Sujitha: "Adhu vendam cancel pannidalam") — forced on in code because this Render service was created manually, so the DRY_RUN env var in render.yaml never reaches it. To re-enable, restore: process.env.DRY_RUN === '1' || !PHONE_NUMBER_ID || !ACCESS_TOKEN
 // Reply delay: the auto-reply goes out this long AFTER the member messages,
 // not immediately (Sujitha, 2026-11-21 — "two hours"). Change with
@@ -2178,6 +2191,55 @@ const server = http.createServer((req, res) => {
         if (idx >= 0) list[idx] = record; else list.push(record);
         saveAttendance(list);
         log({ event: 'attendance', date: record.date, part: record.part, present: record.present.length });
+        res.writeHead(200, { 'Content-Type': 'application/json' });
+        res.end(JSON.stringify({ ok: true, record, records: list }));
+      });
+      return;
+    }
+    res.writeHead(405, { 'Content-Type': 'application/json' });
+    res.end(JSON.stringify({ error: 'method not allowed' }));
+    return;
+  }
+
+  if (url.pathname === '/api/night-chain-done') {
+    res.setHeader('Access-Control-Allow-Origin', '*');
+    res.setHeader('Access-Control-Allow-Methods', 'GET, POST, OPTIONS');
+    res.setHeader('Access-Control-Allow-Headers', 'Content-Type');
+    if (req.method === 'OPTIONS') { res.writeHead(204); res.end(); return; }
+    if (req.method === 'GET') {
+      res.writeHead(200, { 'Content-Type': 'application/json' });
+      res.end(JSON.stringify({ date: indiaDateStr(), records: loadNightChain() }));
+      return;
+    }
+    if (req.method === 'POST') {
+      let body = '';
+      req.on('data', (chunk) => { body += chunk; if (body.length > 50000) req.destroy(); });
+      req.on('end', () => {
+        let payload = {};
+        try { payload = JSON.parse(body || '{}'); } catch {}
+        const list = loadNightChain();
+        const norm = (n) => String(n || '').trim().toLowerCase().replace(/^sis\.?\s*/i, '');
+        if (payload.delete) {
+          const date = String(payload.date || ''), name = String(payload.name || '');
+          const next = list.filter((r) => !(r.date === date && norm(r.name) === norm(name)));
+          saveNightChain(next);
+          res.writeHead(200, { 'Content-Type': 'application/json' });
+          res.end(JSON.stringify({ ok: true, deleted: list.length - next.length, records: next }));
+          return;
+        }
+        const src = payload.ensure && payload.record ? payload.record : payload;
+        const name = cleanName(src.name || '').slice(0, 80);
+        const date = /^\d{4}-\d{2}-\d{2}$/.test(String(src.date || '')) ? String(src.date) : indiaDateStr();
+        if (!name) { res.writeHead(400, { 'Content-Type': 'application/json' }); res.end(JSON.stringify({ error: 'name required' })); return; }
+        const existing = list.find((r) => r.date === date && norm(r.name) === norm(name));
+        if (existing) {
+          res.writeHead(200, { 'Content-Type': 'application/json' });
+          res.end(JSON.stringify({ ok: true, already: true, record: existing, records: list }));
+          return;
+        }
+        const record = { date, name, time: typeof src.time === 'string' && src.time ? src.time.slice(0, 40) : indiaDateStr() + ' ' + indiaTimeStr() };
+        list.push(record); saveNightChain(list);
+        log({ event: 'night_chain_done', date, name });
         res.writeHead(200, { 'Content-Type': 'application/json' });
         res.end(JSON.stringify({ ok: true, record, records: list }));
       });
