@@ -306,9 +306,12 @@ function dispName(n){
   // All names in Tamil in the boxes (Sujitha, 2026-12-16): display-only,
   // stored/API value unchanged so Done matching keeps working.
   var bare = String(n).replace(/^sis\.\s*/i, '');
+  // Typed/custom + night names show exactly as typed (Sujitha, 2026-12-22):
+  // English stays English, Tamil stays Tamil. Only fixed roster names
+  // keep their Tamil display (Rachel, Anita D).
+  var isFixed = NAMES.some(function(x){ return normN(x) === normN(n); });
   var TAMIL_DISPLAY = { 'rachel': 'ரேச்சல்', 'christy selva kumar': 'கிறிஸ்டி செல்வகுமார்', 'அனிதா d': 'அனிதா டி' };
-  var t = TAMIL_DISPLAY[bare.toLowerCase()];
-  if (!t && /[A-Za-z]/.test(bare) && window.__engToTamil) t = window.__engToTamil(bare);
+  var t = isFixed ? TAMIL_DISPLAY[bare.toLowerCase()] : null;
   return 'Sis. ' + (t || bare);
 }
 // Daily background colours (Sujitha, 2026-12-15)
@@ -1219,7 +1222,7 @@ function attach(input){
     if(b)b.addEventListener('click',function(){dailyCanon(input)},true);
   });
 }
-['myName','joinInput','nameInput'].forEach(function(id){attach(document.getElementById(id))});
+/* Typed names stay exactly as typed (Sujitha, 2026-12-22): no live English->Tamil conversion on Join/night inputs. */
 })();
 </script>
 </body></html>
