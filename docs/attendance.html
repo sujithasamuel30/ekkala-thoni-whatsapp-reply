@@ -195,10 +195,6 @@ function renderInside(){
   var html='<button class="back" onclick="back()">⬅️ Back</button>';
   html+='<h2 style="color:'+p.color+'">'+esc(p.tamil)+'</h2>';
   html+='<div class="date">'+DAYTA[parseIso(viewDate).getDay()]+' · '+disp(viewDate)+' · '+esc(p.time)+'</div>';
-  if(p.hostEdit){
-    html+='<div class="addbox"><label>Host பெயர் type பண்ணுங்கள்</label>'
-      +'<input id="hostName" value="'+esc(draft.host)+'" oninput="draft.host=this.value"></div>';
-  }
   if(draft.host){
     var cls='name hostbox'+(draft.hostPresent?' present':draft.hostAbsent?' absent':'');
     var tick=draft.hostPresent?'✅ Present':draft.hostAbsent?'❌ Absent':'👉 touch';
