@@ -8,24 +8,26 @@
 <link href="https://fonts.googleapis.com/css2?family=Noto+Serif+Tamil:wght@700;900&display=swap" rel="stylesheet">
 <style>
 *{box-sizing:border-box}
-body{margin:0;min-height:100vh;background:linear-gradient(160deg,#2b0a16,#4a1025);font-family:'Noto Serif Tamil',serif;display:flex;align-items:flex-start;justify-content:center;padding:22px 14px}
-.box{background:linear-gradient(180deg,#fffaf0,#fff3d6);border:3px solid #c9a227;outline:2px solid #7b1e3b;outline-offset:-9px;border-radius:22px;box-shadow:0 16px 45px rgba(0,0,0,.55);padding:30px 24px 26px;max-width:430px;width:100%}
-h1{margin:0 0 16px;text-align:center;font-size:27px;font-weight:900;color:#7b1e3b;line-height:1.4}
-p{margin:0 0 20px;text-align:center;font-size:19px;font-weight:700;line-height:1.75;color:#2b0a16}
-label{display:block;font-size:17px;font-weight:900;color:#7b1e3b;margin:0 0 8px}
-input{width:100%;font-family:inherit;font-size:20px;font-weight:700;padding:14px 16px;border:2.5px solid #c9a227;border-radius:12px;background:#fff;color:#111}
-button{width:100%;margin-top:14px;padding:16px;font-family:inherit;font-size:22px;font-weight:900;color:#fff;background:#2e7d32;border:2px solid #2e7d32;border-radius:12px;cursor:pointer}
+body{margin:0;min-height:100vh;background:linear-gradient(160deg,#2b0a16,#4a1025);font-family:'Noto Serif Tamil',serif;display:flex;align-items:flex-start;justify-content:center;padding:14px 10px}
+.box{background:linear-gradient(180deg,#fffaf0,#fff3d6);border:3px solid #c9a227;outline:2px solid #7b1e3b;outline-offset:-8px;border-radius:20px;box-shadow:0 16px 45px rgba(0,0,0,.55);padding:22px 20px 20px;max-width:430px;width:100%}
+h1{margin:0 0 10px;text-align:center;font-size:26px;font-weight:900;color:#7b1e3b;line-height:1.3}
+p{margin:0 auto 16px;max-width:350px;text-align:center;font-size:16px;font-weight:700;line-height:1.5;color:#2b0a16}
+p .time{color:#7b1e3b;font-weight:900;white-space:nowrap}
+p .done{color:#2e7d32;font-weight:900;white-space:nowrap}
+label{display:block;font-size:15.5px;font-weight:900;color:#7b1e3b;margin:0 0 6px}
+input{width:100%;font-family:inherit;font-size:19px;font-weight:700;padding:11px 14px;border:2.5px solid #c9a227;border-radius:12px;background:#fff;color:#111}
+button{width:100%;margin-top:12px;padding:14px;font-family:inherit;font-size:21px;font-weight:900;color:#fff;background:#2e7d32;border:2px solid #2e7d32;border-radius:12px;cursor:pointer}
 button:active{background:#256628}
-.note{margin-top:14px;text-align:center;font-size:17px;font-weight:700;line-height:1.6;color:#2e7d32}
+.note{margin-top:12px;text-align:center;font-size:16px;font-weight:700;line-height:1.5;color:#2e7d32}
 .note.err{color:#b71c1c}
-.list{margin-top:18px;font-size:19px;font-weight:700;line-height:1.9;color:#2b0a16}
-.list .head{text-align:center;color:#2e7d32;font-weight:900}
+.list{margin-top:14px;font-size:18px;font-weight:700;line-height:1.7;color:#2b0a16}
+.list .head{text-align:center;color:#2e7d32;font-weight:900;font-size:16.5px;white-space:nowrap}
 </style>
 </head>
 <body>
 <div class="box">
 <h1>இரவு சங்கிலி ஜெபம்</h1>
-<p>இன்று இரவு 7.30 மணி அளவில் நடந்த செவ்வாய்க்கிழமை ஜெபக் கூடுகையில் சங்கிலி ஜெபத்தில் ஜெபித்திருப்பீர்களானால், Chain Prayer Done என்று இங்கே போடுங்கள். God bless you.</p>
+<p>இன்று இரவு <span class="time">7.30 மணி</span> அளவில் நடந்த செவ்வாய்க்கிழமை ஜெபக் கூடுகையில் சங்கிலி ஜெபத்தில் ஜெபித்திருப்பீர்களானால், <span class="done">Chain Prayer Done</span> என்று இங்கே போடுங்கள். God bless you.</p>
 <label for="nameInput">Type your name / உங்கள் பெயர்</label>
 <input id="nameInput" type="text" placeholder="உங்கள் பெயர்" autocomplete="off">
 <button id="doneBtn" type="button">Chain Prayer Done</button>
