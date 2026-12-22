@@ -96,9 +96,9 @@ body { font-family: 'Noto Serif Tamil', serif; margin: 0; background: #fdf8ec; c
    successful Join. Same clean card style as the closed screen. */
 .joindialog { position: fixed; inset: 0; background: rgba(0,0,0,0.35); display: none; align-items: center; justify-content: center; padding: 20px; z-index: 60; }
 .joindialog.show { display: flex; }
-.joindialog .card { background: #fff; border-radius: 16px; padding: 26px 22px; max-width: 480px; text-align: center; box-shadow: 0 4px 24px rgba(0,0,0,0.18); }
-.joindialog p { font-size: 18px; line-height: 1.7; color: #333; margin: 0 0 18px; }
-.joindialog button { padding: 12px 34px; font-family: inherit; font-size: 18px; font-weight: 700; color: #fff; background: #2e7d32; border: 2px solid #2e7d32; border-radius: 999px; cursor: pointer; }
+.joindialog .card { font-family:'Noto Serif Tamil',serif; background: linear-gradient(180deg,#fffaf0,#fff3d6); border:3px solid #c9a227; outline:2px solid #7b1e3b; outline-offset:-9px; border-radius: 22px; padding: 30px 26px; max-width: 430px; width:100%; text-align: center; box-shadow: 0 16px 45px rgba(0,0,0,0.45); }
+.joindialog p { font-size: 19px; font-weight:700; line-height: 1.75; color: #2b0a16; margin: 0 0 20px; }
+.joindialog button { padding: 13px 44px; font-family: inherit; font-size: 19px; font-weight: 900; color: #fff; background: #7b1e3b; border: 2.5px solid #c9a227; border-radius: 14px; cursor: pointer; }
 
 /* Assignment dialog (merged page, Sujitha 2026-12-05): tapping your name
    shows today's assignment (family + kid) and the prayer point. Same
@@ -215,14 +215,6 @@ footer { text-align: center; color: #888; font-size: 14px; margin-top: 20px; fon
 <div class="joinnote" id="joinNote" hidden></div>
 </div>
 
-<div class="joinbox" id="nightBox" hidden style="font-family:'Noto Serif Tamil',serif;font-weight:900;background:#fff8e1;border:4px solid #7b1e2b;outline:3px solid #d4af37;outline-offset:-10px;border-radius:24px;box-shadow:0 14px 40px rgba(123,30,43,0.35);padding:28px 24px">
-<h2>இரவு சங்கிலி ஜெபம்</h2>
-<p style="font-size:19px;font-weight:700;line-height:1.7;text-align:center;margin:0 0 14px">இன்று இரவு 7.30 மணி அளவில் நடந்த செவ்வாய்க்கிழமை ஜெபக் கூடுகையில் சங்கிலி ஜெபத்தில் ஜெபித்திருப்பீர்களானால், Chain Prayer Done என்று இங்கே போடுங்கள். God bless you.</p>
-<div class="joinrow"><input id="nightInput" type="text" placeholder="உங்கள் பெயர்" autocomplete="off"></div>
-<button id="nightDoneBtn" type="button" style="width:100%;margin-top:12px;padding:16px;font-family:'Noto Serif Tamil',serif;font-size:22px;font-weight:900;color:#fff;background:#2e7d32;border:2px solid #2e7d32;border-radius:12px;cursor:pointer">Chain Prayer Done</button>
-<div class="joinnote info" id="nightNote" hidden></div>
-<div id="nightList" style="margin-top:14px;font-size:19px;font-weight:700;line-height:1.8"></div>
-</div>
 
 <div class="voicebox" id="voiceBox">
 <h2>புதிய ஜெப குறிப்புகளை தெரிவிக்க</h2>
@@ -257,7 +249,7 @@ footer { text-align: center; color: #888; font-size: 14px; margin-top: 20px; fon
 </div></div>
 
 <div class="joindialog" id="joinDialog"><div class="card">
-<p>இந்த குரூப்பில் இணைந்ததற்காக நன்றி. இனி வரும் நாட்களில் உங்களுக்கு ஜெபிக்க வேண்டிய ஜெப விவரங்கள் கொடுக்கப்படும். அதுவரைக்கும் காத்திருங்கள்.</p>
+<p>உங்களுக்கு பெயர் விவரங்கள் இனி வரும் நாட்களில் கொடுக்கப்படும். அதுவரை காத்திருங்கள்.</p>
 <button id="joinOkBtn" type="button">OK</button>
 </div></div>
 
@@ -661,7 +653,7 @@ function toggleName(name) {
   // ASSIGN entry exists), the normal assignment + Done flow applies.
   var _day = ASSIGN[indiaDateStr()];
   if (isCustomName(name) && !(_day && _day[normN(name)])) {
-    showBlockDialog('இன்னும் உங்களுக்கு ஜெபப் பெயர் கொடுக்கவில்லை. வருகிற திங்கட்கிழமை முதல் ஜெபிப்பதற்கான பெயர் விவரங்கள் கொடுக்கப்படும். அதுவரை காத்திருங்கள்.');
+    showJoinDialog();
     return;
   }
   var touched = getTouched();
@@ -859,7 +851,7 @@ function submitJoin() {
   }
   // New name not in list (Sujitha, 2026-12-22): confirm first.
   // OK = add to waiting/custom; Cancel = do not add.
-  showTextConfirmDialog('இது ஜெப வீரர்கள் <span style="white-space:nowrap">குரூப்புக்கான</span> Chain Prayer link. உங்கள் பெயருக்கு இதுவரை ஜெபிக்க பெயர் விவரங்கள் ஒதுக்கப்படவில்லை. நீங்கள் ஜெப வீரர்கள் <span style="white-space:nowrap">group-ல்</span> இணைந்து ஜெபிக்க விரும்புகிறீர்களா?', function(){ doJoin(name); }, 'Yes', 'No', function(){ showNightBox(name); });
+  showTextConfirmDialog('இது ஜெப வீரர்கள் <span style="white-space:nowrap">குரூப்புக்கான</span> Chain Prayer link. உங்கள் பெயருக்கு இதுவரை ஜெபிக்க பெயர் விவரங்கள் ஒதுக்கப்படவில்லை. நீங்கள் ஜெப வீரர்கள் <span style="white-space:nowrap">group-ல்</span> இணைந்து ஜெபிக்க விரும்புகிறீர்களா?', function(){ doJoin(name); }, 'Yes', 'No', function(){ location.href = 'https://sujithasamuel30.github.io/ekkala-thoni-whatsapp-reply/night-chain.html?name=' + encodeURIComponent(name); });
 }
 function doJoin(name) {
   var input = document.getElementById('joinInput');
@@ -883,41 +875,6 @@ function doJoin(name) {
 document.getElementById('joinBtn').onclick = submitJoin;
 document.getElementById('joinInput').addEventListener('keydown', function(e){ if (e.key === 'Enter') submitJoin(); });
 document.getElementById('joinOkBtn').onclick = hideJoinDialog;
-
-// Night Chain Prayer Done (Sujitha, 2026-12-22): No path — separate
-// list, never JV Done/custom. Name prefilled from Join box.
-var NIGHT_API = 'https://ekkala-thoni-whatsapp-reply.onrender.com/api/night-chain-done';
-function renderNightList(records) {
-  var today = indiaDateStr();
-  var todays = (records || []).filter(function(r){ return r.date === today; });
-  var el = document.getElementById('nightList');
-  el.innerHTML = todays.length
-    ? '<div style="text-align:center;color:#2e7d32">✓ இன்று இரவு Chain Prayer Done</div>' + todays.map(function(r, i){ return '<div>' + (i + 1) + '. ' + dispName(r.name) + '</div>'; }).join('')
-    : '';
-}
-function loadNightList() {
-  fetch(NIGHT_API).then(function(r){ return r.json(); }).then(function(d){ renderNightList(d.records); }).catch(function(){});
-}
-function showNightBox(name) {
-  var box = document.getElementById('nightBox');
-  box.hidden = false;
-  document.getElementById('nightInput').value = name || '';
-  box.scrollIntoView({ block: 'center' });
-  loadNightList();
-}
-document.getElementById('nightDoneBtn').onclick = function() {
-  var name = (document.getElementById('nightInput').value || '').trim();
-  var note = document.getElementById('nightNote');
-  if (!name) { note.textContent = 'உங்கள் பெயரை டைப் செய்யுங்கள்.'; note.className = 'joinnote err'; note.hidden = false; return; }
-  fetch(NIGHT_API, { method: 'POST', headers: { 'Content-Type': 'application/json' }, body: JSON.stringify({ name: name }) })
-    .then(function(r){ if (!r.ok) throw new Error('http ' + r.status); return r.json(); })
-    .then(function(d){
-      note.textContent = d.already ? 'உங்கள் பெயர் ஏற்கனவே இருக்கிறது. God bless you.' : 'Chain Prayer Done போட்டாச்சு. God bless you.';
-      note.className = 'joinnote info'; note.hidden = false;
-      renderNightList(d.records);
-    })
-    .catch(function(){ note.textContent = 'முயற்சிக்கவும் — இணையம் இல்லை'; note.className = 'joinnote err'; note.hidden = false; });
-};
 
 // Voice prayer points (Sujitha, 2026-12-05): members send a NEW
 // prayer point as a voice message. Tap "Voice பதிவு செய்ய" to start
