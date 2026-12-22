@@ -1,0 +1,73 @@
+<!DOCTYPE html>
+<html lang="ta">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>இரவு சங்கிலி ஜெபம்</title>
+<link rel="preconnect" href="https://fonts.googleapis.com">
+<link href="https://fonts.googleapis.com/css2?family=Noto+Serif+Tamil:wght@700;900&display=swap" rel="stylesheet">
+<style>
+*{box-sizing:border-box}
+body{margin:0;min-height:100vh;background:linear-gradient(160deg,#2b0a16,#4a1025);font-family:'Noto Serif Tamil',serif;display:flex;align-items:flex-start;justify-content:center;padding:22px 14px}
+.box{background:linear-gradient(180deg,#fffaf0,#fff3d6);border:3px solid #c9a227;outline:2px solid #7b1e3b;outline-offset:-9px;border-radius:22px;box-shadow:0 16px 45px rgba(0,0,0,.55);padding:30px 24px 26px;max-width:430px;width:100%}
+h1{margin:0 0 16px;text-align:center;font-size:27px;font-weight:900;color:#7b1e3b;line-height:1.4}
+p{margin:0 0 20px;text-align:center;font-size:19px;font-weight:700;line-height:1.75;color:#2b0a16}
+label{display:block;font-size:17px;font-weight:900;color:#7b1e3b;margin:0 0 8px}
+input{width:100%;font-family:inherit;font-size:20px;font-weight:700;padding:14px 16px;border:2.5px solid #c9a227;border-radius:12px;background:#fff;color:#111}
+button{width:100%;margin-top:14px;padding:16px;font-family:inherit;font-size:22px;font-weight:900;color:#fff;background:#2e7d32;border:2px solid #2e7d32;border-radius:12px;cursor:pointer}
+button:active{background:#256628}
+.note{margin-top:14px;text-align:center;font-size:17px;font-weight:700;line-height:1.6;color:#2e7d32}
+.note.err{color:#b71c1c}
+.list{margin-top:18px;font-size:19px;font-weight:700;line-height:1.9;color:#2b0a16}
+.list .head{text-align:center;color:#2e7d32;font-weight:900}
+</style>
+</head>
+<body>
+<div class="box">
+<h1>இரவு சங்கிலி ஜெபம்</h1>
+<p>இன்று இரவு 7.30 மணி அளவில் நடந்த செவ்வாய்க்கிழமை ஜெபக் கூடுகையில் சங்கிலி ஜெபத்தில் ஜெபித்திருப்பீர்களானால், Chain Prayer Done என்று இங்கே போடுங்கள். God bless you.</p>
+<label for="nameInput">Type your name / உங்கள் பெயர்</label>
+<input id="nameInput" type="text" placeholder="உங்கள் பெயர்" autocomplete="off">
+<button id="doneBtn" type="button">Chain Prayer Done</button>
+<div class="note" id="note" hidden></div>
+<div class="list" id="list"></div>
+</div>
+<script>
+var API = 'https://ekkala-thoni-whatsapp-reply.onrender.com/api/night-chain-done';
+function indiaDateStr() {
+  var now = new Date(Date.now() + (5.5 * 60 + new Date().getTimezoneOffset()) * 60000);
+  var m = now.getMonth() + 1, d = now.getDate();
+  return now.getFullYear() + '-' + (m < 10 ? '0' : '') + m + '-' + (d < 10 ? '0' : '') + d;
+}
+function esc(s) { return String(s).replace(/[&<>"']/g, function(c){ return {'&':'&amp;','<':'&lt;','>':'&gt;','"':'&quot;',"'":'&#39;'}[c]; }); }
+function render(records) {
+  var today = indiaDateStr();
+  var todays = (records || []).filter(function(r){ return r.date === today; });
+  document.getElementById('list').innerHTML = todays.length
+    ? '<div class="head">✓ இன்று இரவு Chain Prayer Done</div>' + todays.map(function(r, i){ return '<div>' + (i + 1) + '. ' + esc(r.name) + '</div>'; }).join('')
+    : '';
+}
+function load() {
+  fetch(API).then(function(r){ return r.json(); }).then(function(d){ render(d.records); }).catch(function(){});
+}
+// Name prefilled from JV page No path (?name=), exactly as typed.
+var pre = new URLSearchParams(location.search).get('name');
+if (pre) document.getElementById('nameInput').value = pre;
+document.getElementById('doneBtn').onclick = function() {
+  var name = (document.getElementById('nameInput').value || '').trim();
+  var note = document.getElementById('note');
+  if (!name) { note.textContent = 'உங்கள் பெயரை டைப் செய்யுங்கள்.'; note.className = 'note err'; note.hidden = false; return; }
+  fetch(API, { method: 'POST', headers: { 'Content-Type': 'application/json' }, body: JSON.stringify({ name: name }) })
+    .then(function(r){ if (!r.ok) throw new Error('http ' + r.status); return r.json(); })
+    .then(function(d){
+      note.textContent = d.already ? 'உங்கள் பெயர் ஏற்கனவே இருக்கிறது. God bless you.' : 'Chain Prayer Done போட்டாச்சு. God bless you.';
+      note.className = 'note'; note.hidden = false;
+      render(d.records);
+    })
+    .catch(function(){ note.textContent = 'முயற்சிக்கவும் — இணையம் இல்லை'; note.className = 'note err'; note.hidden = false; });
+};
+document.getElementById('nameInput').addEventListener('keydown', function(e){ if (e.key === 'Enter') document.getElementById('doneBtn').click(); });
+load();
+</script>
+</body>
+</html>
