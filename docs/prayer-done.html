@@ -640,7 +640,7 @@ function localToggle(name) {
 // goes straight to the Done confirm.
 // Touching another person's name (Sujitha, 2026-12-22): dialogue box, exact wording only.
 function otherNameDialog(touched) {
-  showBlockDialog('நீங்கள் ஏற்கனவே Chain Prayer செய்து முடித்துவிட்டீர்கள். God bless you.');
+  showBlockDialog((touched ? dispName(touched) + ', ' : '') + 'நீங்கள் ஏற்கனவே Chain Prayer செய்து முடித்துவிட்டீர்கள். God bless you.');
 }
 function toggleName(name) {
   // New joiner with no prayer names yet (Sujitha, 2026-12-16): a
