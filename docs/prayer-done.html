@@ -763,18 +763,24 @@ document.getElementById('deleteNoBtn').onclick = hideDeleteDialog;
 var confirmOnOk = null;
 function showConfirmDialog(name, onOk) {
   confirmOnOk = onOk || function(){ markName(name); };
+  document.getElementById('confirmOkBtn').textContent = 'OK';
+  document.getElementById('confirmCancelBtn').textContent = 'Cancel';
   document.getElementById('confirmText').textContent = DONE_LABEL + ' by ' + dispName(name);
   document.getElementById('confirmCancelBtn').style.display = '';
   document.getElementById('confirmDialog').classList.add('show');
 }
-function showTextConfirmDialog(text, onOk) {
+function showTextConfirmDialog(text, onOk, okLabel, cancelLabel) {
   confirmOnOk = onOk;
   document.getElementById('confirmText').textContent = text;
+  document.getElementById('confirmOkBtn').textContent = okLabel || 'OK';
+  document.getElementById('confirmCancelBtn').textContent = cancelLabel || 'Cancel';
   document.getElementById('confirmCancelBtn').style.display = '';
   document.getElementById('confirmDialog').classList.add('show');
 }
 function showBlockDialog(text) {
   confirmOnOk = null;
+  document.getElementById('confirmOkBtn').textContent = 'OK';
+  document.getElementById('confirmCancelBtn').textContent = 'Cancel';
   document.getElementById('confirmText').textContent = text;
   document.getElementById('confirmCancelBtn').style.display = 'none';
   document.getElementById('confirmDialog').classList.add('show');
@@ -834,7 +840,7 @@ function submitJoin() {
   }
   // New name not in list (Sujitha, 2026-12-22): confirm first.
   // OK = add to waiting/custom; Cancel = do not add.
-  showTextConfirmDialog('இது ஜெப வீரர்கள் குழுவுக்கான சங்கிலி ஜெப link. உங்க பெயர் இந்த list-ல் இல்லை. நீங்கள் ஜெப வீரர்கள் குழுவில் இணைந்து ஜெபிக்க விரும்புகிறீர்களா?', function(){ doJoin(name); });
+  showTextConfirmDialog('இது ஜெப வீரர்கள் group-க்கான Chain Prayer link. உங்கள் பெயருக்கு இதுவரை ஜெபிக்க பெயர் விவரங்கள் ஒதுக்கப்படவில்லை. நீங்கள் ஜெப வீரர்கள் group-ல் இணைந்து ஜெபிக்க விரும்புகிறீர்களா?', function(){ doJoin(name); }, 'Yes', 'No');
 }
 function doJoin(name) {
   var input = document.getElementById('joinInput');
