@@ -433,7 +433,7 @@ function localToggle(name) {
 // belongs to someone else -> blocked with a message.
 // Touching another person's name (Sujitha, 2026-12-22): dialogue box, exact wording only.
 function otherNameDialog(touched) {
-  showBlockDialog('நீங்கள் ஏற்கனவே Nation Prayer செய்து முடித்துவிட்டீர்கள். God bless you.');
+  showBlockDialog((touched ? dispName(touched) + ', ' : '') + 'நீங்கள் ஏற்கனவே Nation Prayer செய்து முடித்துவிட்டீர்கள். God bless you.');
 }
 function toggleName(name) {
   if (nationCleared()) { showBlockDialog('ஜெபக்குறிப்புகள் இன்னும் போடல. போட்ட பிறகு ஜெபித்து Done போடுங்கள்.'); return; }
