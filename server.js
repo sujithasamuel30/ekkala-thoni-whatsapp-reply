@@ -646,6 +646,38 @@ function saveVedhaTopics(list) {
   catch (e) { log({ event: 'vedha_topics_save_error', error: String(e).slice(0, 200) }); }
 }
 
+// Ministry Attendance (Sujitha 2026-12-22): host marks Present/Absent
+// per India date + part for the weekly-one-ministry prize counting.
+// GET /api/attendance returns every record (backup); POST upserts one
+// {date, part, host, hostPresent, hostAbsent, replacementHost,
+// present[], added[]}; POST {ensure:true, record} restores only if
+// missing; POST {delete:true, date, part} removes one record.
+const ATTENDANCE_FILE = path.join(__dirname, 'attendance.json');
+function loadAttendance() {
+  try { const a = JSON.parse(fs.readFileSync(ATTENDANCE_FILE, 'utf8')); return Array.isArray(a) ? a : []; } catch { return []; }
+}
+function saveAttendance(list) {
+  try { fs.writeFileSync(ATTENDANCE_FILE, JSON.stringify(list, null, 2)); }
+  catch (e) { log({ event: 'attendance_save_error', error: String(e).slice(0, 200) }); }
+}
+function cleanAttendanceRecord(p) {
+  const date = String(p.date || '').trim();
+  const part = String(p.part || '').trim().slice(0, 60);
+  if (!/^\d{4}-\d{2}-\d{2}$/.test(date) || !/^[a-z0-9-]+$/.test(part)) return null;
+  const names = (a) => (Array.isArray(a) ? a : []).map((n) => cleanName(n).slice(0, 80)).filter(Boolean).slice(0, 100);
+  return {
+    date, part,
+    partTamil: cleanName(p.partTamil || '').slice(0, 120),
+    host: cleanName(p.host || '').slice(0, 80),
+    hostPresent: !!p.hostPresent,
+    hostAbsent: !!p.hostAbsent,
+    replacementHost: cleanName(p.replacementHost || '').slice(0, 80),
+    present: names(p.present),
+    added: names(p.added),
+    sentAt: typeof p.sentAt === 'string' && p.sentAt ? p.sentAt.slice(0, 40) : new Date().toISOString(),
+  };
+}
+
 // Repeat block (Sujitha, 2026-12-15): a song sung/submitted within the
 // last 2 months cannot be chosen again by anyone, same sister included.
 const WORSHIP_REPEAT_MSG='ஏற்கனவே இந்தப் பாடல் பாடியாச்சு';
@@ -1389,12 +1421,13 @@ const server = http.createServer((req, res) => {
   // Page content still lives on GitHub Pages (daily updates push
   // there); this route fetches and re-serves it, rewriting inner
   // GitHub links back to this host. Old GitHub links keep working.
-  if (req.method === 'GET' && (/^\/[A-Za-z0-9_-]+\.(html|png|jpg|jpeg|gif|webp|svg)$/.test(url.pathname) || url.pathname === '/daily' || url.pathname === '/worship' || url.pathname === '/nation' || url.pathname === '/nation-done' || url.pathname === '/links')) {
+  if (req.method === 'GET' && (/^\/[A-Za-z0-9_-]+\.(html|png|jpg|jpeg|gif|webp|svg)$/.test(url.pathname) || url.pathname === '/daily' || url.pathname === '/worship' || url.pathname === '/nation' || url.pathname === '/nation-done' || url.pathname === '/links' || url.pathname === '/attendance')) {
     const page = url.pathname === '/daily' ? 'daily-verse.html'
       : url.pathname === '/worship' ? 'worship-songs-v4.html'
       : url.pathname === '/nation' ? 'nation-points-ekkala.html'
       : url.pathname === '/nation-done' ? 'nation-done-ekkala.html'
       : url.pathname === '/links' ? 'links.html'
+      : url.pathname === '/attendance' ? 'attendance.html'
       : url.pathname.slice(1);
     fetch('https://sujithasamuel30.github.io/ekkala-thoni-whatsapp-reply/' + page)
       .then(async (r) => {
@@ -2097,6 +2130,56 @@ const server = http.createServer((req, res) => {
         log({ event: 'vedha_topic', name, week, day });
         res.writeHead(200, { 'Content-Type': 'application/json' });
         res.end(JSON.stringify({ ok: true, selection, selections: list }));
+      });
+      return;
+    }
+    res.writeHead(405, { 'Content-Type': 'application/json' });
+    res.end(JSON.stringify({ error: 'method not allowed' }));
+    return;
+  }
+
+  if (url.pathname === '/api/attendance') {
+    res.setHeader('Access-Control-Allow-Origin', '*');
+    res.setHeader('Access-Control-Allow-Methods', 'GET, POST, OPTIONS');
+    res.setHeader('Access-Control-Allow-Headers', 'Content-Type');
+    if (req.method === 'OPTIONS') { res.writeHead(204); res.end(); return; }
+    if (req.method === 'GET') {
+      res.writeHead(200, { 'Content-Type': 'application/json' });
+      res.end(JSON.stringify({ records: loadAttendance() }));
+      return;
+    }
+    if (req.method === 'POST') {
+      let body = '';
+      req.on('data', (chunk) => { body += chunk; if (body.length > 50000) req.destroy(); });
+      req.on('end', () => {
+        let payload = {};
+        try { payload = JSON.parse(body || '{}'); } catch {}
+        const list = loadAttendance();
+        if (payload.delete) {
+          const date = String(payload.date || ''), part = String(payload.part || '');
+          const next = list.filter((r) => !(r.date === date && r.part === part));
+          saveAttendance(next);
+          res.writeHead(200, { 'Content-Type': 'application/json' });
+          res.end(JSON.stringify({ ok: true, deleted: list.length - next.length, records: next }));
+          return;
+        }
+        const record = cleanAttendanceRecord(payload.ensure && payload.record ? payload.record : payload);
+        if (!record) {
+          res.writeHead(400, { 'Content-Type': 'application/json' });
+          res.end(JSON.stringify({ error: 'date and part required' }));
+          return;
+        }
+        const idx = list.findIndex((r) => r.date === record.date && r.part === record.part);
+        if (payload.ensure && idx >= 0) {
+          res.writeHead(200, { 'Content-Type': 'application/json' });
+          res.end(JSON.stringify({ ok: true, already: true, record: list[idx], records: list }));
+          return;
+        }
+        if (idx >= 0) list[idx] = record; else list.push(record);
+        saveAttendance(list);
+        log({ event: 'attendance', date: record.date, part: record.part, present: record.present.length });
+        res.writeHead(200, { 'Content-Type': 'application/json' });
+        res.end(JSON.stringify({ ok: true, record, records: list }));
       });
       return;
     }
