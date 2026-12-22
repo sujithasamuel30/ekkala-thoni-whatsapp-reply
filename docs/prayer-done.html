@@ -150,7 +150,6 @@ footer { text-align: center; color: #888; font-size: 14px; margin-top: 20px; fon
    deleted by pressing and holding its button. No text selection or
    callout while holding. */
 .namebtn { -webkit-user-select: none; user-select: none; -webkit-touch-callout: none; }
-.namebtn.locked-other { opacity: .45; filter: grayscale(1); }
 /* Delete-name dialog: long-press a typed name button -> confirm ->
    the name is removed from every page. Same clean card style as the
    other dialogs. */
@@ -333,7 +332,7 @@ function getMine() { try { return localStorage.getItem(mineKey()) || ''; } catch
 function setMine(name) { try { if (name) localStorage.setItem(mineKey(), name); else localStorage.removeItem(mineKey()); } catch (e) {} }
 // One name touch per phone per day (Sujitha, 2026-12-21): the FIRST
 // assigned name touched on this phone is this member's name for today.
-// Other names stay visible in grey shadow and touching one only shows
+// All names stay fully visible/clear (2026-12-22); touching another name only shows
 // a dialog — it never opens that name or marks it Done. This lock is
 // separate from Done, so undoing Done does not free another name.
 function touchKey() { return 'prayer-done-touch-' + TYPE + '-' + prayerDayStr(); }
@@ -604,7 +603,7 @@ function render() {
   all.forEach(function(n){
     var b = document.createElement('button');
     var _touched = getTouched();
-    b.className = 'namebtn' + (done.indexOf(n) >= 0 ? ' done' : '') + (_touched && normN(_touched) !== normN(n) ? ' locked-other' : '');
+    b.className = 'namebtn' + (done.indexOf(n) >= 0 ? ' done' : ''); // all names stay fully visible (2026-12-22); lock blocks touch only
     b.textContent = (done.indexOf(n) >= 0 ? '✓ ' : '') + dispName(n);
     armLongPress(b, n);
     b.onclick = function(){ if (Date.now() < suppressClickUntil) return; toggleName(n); };
@@ -639,6 +638,10 @@ function localToggle(name) {
 // you have one confirmed, or a green box that belongs to someone
 // else -> blocked with a message. A name with no assignment today
 // goes straight to the Done confirm.
+// Touching another person's name (Sujitha, 2026-12-22): dialogue box, exact wording only.
+function otherNameDialog(touched) {
+  showBlockDialog('நீங்கள் ஏற்கனவே Chain Prayer செய்து முடித்துவிட்டீர்கள். God bless you.');
+}
 function toggleName(name) {
   // New joiner with no prayer names yet (Sujitha, 2026-12-16): a
   // custom (typed/join) name with no assignment today only gets the
@@ -651,7 +654,7 @@ function toggleName(name) {
   }
   var touched = getTouched();
   if (touched && normN(touched) !== normN(name)) {
-    showBlockDialog('இந்த phone-ல் ' + dispName(touched) + ' பெயர் மட்டும் தான் touch பண்ண முடியும். வேறு பெயரை touch பண்ண முடியாது.');
+    otherNameDialog(touched);
     return;
   }
   var mine = getMine();
