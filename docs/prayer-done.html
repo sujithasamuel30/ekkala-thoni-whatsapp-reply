@@ -168,12 +168,12 @@ footer { text-align: center; color: #888; font-size: 14px; margin-top: 20px; fon
    Same clean card style as the delete dialog. */
 .confirmdialog { position: fixed; inset: 0; background: rgba(0,0,0,0.35); display: none; align-items: center; justify-content: center; padding: 20px; z-index: 60; }
 .confirmdialog.show { display: flex; }
-.confirmdialog .card { background: #fff; border-radius: 16px; padding: 26px 22px; max-width: 480px; width: 100%; text-align: center; box-shadow: 0 4px 24px rgba(0,0,0,0.18); }
-.confirmdialog p { font-family: 'Noto Serif Tamil', serif; font-size: 20px; font-weight: 900; line-height: 1.7; margin: 4px 0 18px; word-break: break-word; }
+.confirmdialog .card { background: #fff8e1; border: 4px solid #7b1e2b; outline: 3px solid #d4af37; outline-offset: -10px; border-radius: 24px; padding: 34px 30px; max-width: 480px; width: 100%; text-align: center; box-shadow: 0 14px 40px rgba(123,30,43,0.35); box-sizing: border-box; }
+.confirmdialog p { font-family: 'Noto Serif Tamil', serif; font-size: 21px; font-weight: 900; line-height: 1.75; margin: 6px 4px 22px; color: #4a1020; word-break: break-word; }
 .confirmdialog .delbtns { display: flex; gap: 10px; justify-content: center; flex-wrap: wrap; }
-.confirmdialog .delbtns button { padding: 12px 34px; font-family: 'Noto Serif Tamil', serif; font-size: 18px; font-weight: 900; border-radius: 999px; cursor: pointer; }
-.confirmdialog .confirm-ok { color: #fff; background: #2e7d32; border: 2px solid #2e7d32; }
-.confirmdialog .confirm-cancel { color: #333; background: #fff; border: 2px solid #999; }
+.confirmdialog .delbtns button { flex: 1; min-height: 60px; padding: 14px 20px; font-family: 'Noto Serif Tamil', serif; font-size: 20px; font-weight: 900; border-radius: 999px; cursor: pointer; }
+.confirmdialog .confirm-ok { color: #fff; background: #7b1e2b; border: 3px solid #7b1e2b; box-shadow: 0 6px 16px rgba(123,30,43,0.35); }
+.confirmdialog .confirm-cancel { color: #7b1e2b; background: #fff; border: 3px solid #7b1e2b; }
 </style></head><body>
 <div class="hero">
 <button class="closebtn close-direct" id="closeDirectBtn" onclick="location.href='https://ekkala-thoni-whatsapp-reply.onrender.com/links'">← Back</button>
@@ -215,11 +215,11 @@ footer { text-align: center; color: #888; font-size: 14px; margin-top: 20px; fon
 <div class="joinnote" id="joinNote" hidden></div>
 </div>
 
-<div class="joinbox" id="nightBox" hidden style="font-family:'Noto Serif Tamil',serif;font-weight:900">
+<div class="joinbox" id="nightBox" hidden style="font-family:'Noto Serif Tamil',serif;font-weight:900;background:#fff8e1;border:4px solid #7b1e2b;outline:3px solid #d4af37;outline-offset:-10px;border-radius:24px;box-shadow:0 14px 40px rgba(123,30,43,0.35);padding:28px 24px">
 <h2>இரவு சங்கிலி ஜெபம்</h2>
 <p style="font-size:19px;font-weight:700;line-height:1.7;text-align:center;margin:0 0 14px">இன்று இரவு 7.30 மணி அளவில் நடந்த செவ்வாய்க்கிழமை ஜெபக் கூடுகையில் சங்கிலி ஜெபத்தில் ஜெபித்திருப்பீர்களானால், Chain Prayer Done என்று இங்கே போடுங்கள். God bless you.</p>
 <div class="joinrow"><input id="nightInput" type="text" placeholder="உங்கள் பெயர்" autocomplete="off"></div>
-<button id="nightDoneBtn" type="button" style="width:100%;margin-top:12px;padding:16px;font-family:'Noto Serif Tamil',serif;font-size:22px;font-weight:900;color:#fff;background:#2e7d32;border:2px solid #2e7d32;border-radius:12px;cursor:pointer">✅ Chain Prayer Done</button>
+<button id="nightDoneBtn" type="button" style="width:100%;margin-top:12px;padding:16px;font-family:'Noto Serif Tamil',serif;font-size:22px;font-weight:900;color:#fff;background:#2e7d32;border:2px solid #2e7d32;border-radius:12px;cursor:pointer">Chain Prayer Done</button>
 <div class="joinnote info" id="nightNote" hidden></div>
 <div id="nightList" style="margin-top:14px;font-size:19px;font-weight:700;line-height:1.8"></div>
 </div>
