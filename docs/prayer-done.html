@@ -281,7 +281,7 @@ footer { text-align: center; color: #888; font-size: 14px; margin-top: 20px; fon
 </div></div>
 <div class="confirmdialog" id="confirmDialog"><div class="card">
 <p id="confirmText"></p>
-<div class="delbtns"><button id="confirmOkBtn" type="button" class="confirm-ok">OK</button><button id="confirmCancelBtn" type="button" class="confirm-cancel">Cancel</button></div>
+<div class="delbtns"><button id="confirmCancelBtn" type="button" class="confirm-cancel">Cancel</button><button id="confirmOkBtn" type="button" class="confirm-ok">OK</button></div>
 </div></div>
 
 
@@ -767,6 +767,12 @@ function showConfirmDialog(name, onOk) {
   document.getElementById('confirmCancelBtn').style.display = '';
   document.getElementById('confirmDialog').classList.add('show');
 }
+function showTextConfirmDialog(text, onOk) {
+  confirmOnOk = onOk;
+  document.getElementById('confirmText').textContent = text;
+  document.getElementById('confirmCancelBtn').style.display = '';
+  document.getElementById('confirmDialog').classList.add('show');
+}
 function showBlockDialog(text) {
   confirmOnOk = null;
   document.getElementById('confirmText').textContent = text;
@@ -826,6 +832,13 @@ function submitJoin() {
     input.value = '';
     return;
   }
+  // New name not in list (Sujitha, 2026-12-22): confirm first.
+  // OK = add to waiting/custom; Cancel = do not add.
+  showTextConfirmDialog('இது ஜெப வீரர்கள் குழுவுக்கான சங்கிலி ஜெப link. உங்க பெயர் இந்த list-ல் இல்லை. நீங்கள் ஜெப வீரர்கள் குழுவில் இணைந்து ஜெபிக்க விரும்புகிறீர்களா?', function(){ doJoin(name); });
+}
+function doJoin(name) {
+  var input = document.getElementById('joinInput');
+  var note = document.getElementById('joinNote');
   fetch(API, { method: 'POST', headers: { 'Content-Type': 'application/json' }, body: JSON.stringify({ name: name, type: TYPE, join: true }) })
     .then(function(r){ if (!r.ok) throw new Error('http ' + r.status); return r.json(); })
     .then(function(s){
