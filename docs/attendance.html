@@ -145,7 +145,8 @@ function render(){
     html+='<div class="part" style="border-color:'+p.color+'" onclick="openP(\''+p.id+'\')">'
       +'<span class="pill'+(rec?' sent':'')+'">'+(rec?'✅ Send ஆச்சு':count+' பேர்')+'</span>'
       +'<b>'+esc(p.tamil)+'</b>'
-      +'<div class="host">'+esc(p.time)+(host?' · Host: '+esc(host):'')+'</div></div>';
+      +'<div class="host">'+esc(p.time)+(host?' · Host: '+esc(host):'')
+      +(rec&&rec.hostAbsent&&rec.replacementHost?' · பதிலா Host: '+esc(rec.replacementHost):'')+'</div></div>';
   });
   if(msg)html+='<div class="msg">'+esc(msg)+'</div>';
   app.innerHTML=html;
@@ -179,6 +180,11 @@ function toggleName(i){
   if(draft.present[k])delete draft.present[k];else draft.present[k]=n;
   renderInside();
 }
+function confirmRep(){
+  var inp=document.getElementById('repHost');var v=inp.value.trim();if(!v)return;
+  if(!/^(sis|bro)\./i.test(v))v='Sis. '+v;
+  draft.replacementHost=v;msg='✅ பதிலா Host add ஆச்சு: '+v;renderInside();
+}
 function addName(){
   var inp=document.getElementById('addName');var v=inp.value.trim();if(!v)return;
   if(!/^(sis|bro)\./i.test(v))v='Sis. '+v;
@@ -201,7 +207,12 @@ function renderInside(){
   }
   if(draft.hostAbsent){
     html+='<div class="addbox"><label>பதிலா Host பண்றவங்க பெயர் type பண்ணுங்கள்</label>'
-      +'<input id="repHost" value="'+esc(draft.replacementHost)+'" oninput="draft.replacementHost=this.value"></div>';
+      +'<input id="repHost" value="'+esc(draft.replacementHost)+'" placeholder="பெயர்">'
+      +'<button class="addbtn" onclick="confirmRep()">➕ Add பண்ணுங்கள்</button></div>';
+    if(draft.replacementHost&&draft.replacementHost.trim()){
+      html+='<div class="name present">பதிலா Host: '+esc(draft.replacementHost)
+        +'<span class="tick">✅ Add ஆச்சு</span></div>';
+    }
   }
   html+='<div class="hint">வந்தவங்களை touch பண்ணுங்கள் 👇</div>';
   draft.names.forEach(function(b,i){
@@ -220,6 +231,12 @@ function renderInside(){
   app.innerHTML=html;
 }
 function sendAtt(){
+  var repInp=document.getElementById('repHost');
+  if(repInp&&repInp.value.trim()){
+    var rv=repInp.value.trim();
+    if(!/^(sis|bro)\./i.test(rv))rv='Sis. '+rv;
+    draft.replacementHost=rv;
+  }
   var present=Object.keys(draft.present).map(function(k){return draft.present[k];});
   var payload={date:viewDate,part:openPart.id,partTamil:openPart.tamil,
     host:draft.host||'',hostPresent:draft.hostPresent,hostAbsent:draft.hostAbsent,
