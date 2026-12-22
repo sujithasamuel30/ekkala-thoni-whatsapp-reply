@@ -2237,7 +2237,7 @@ const server = http.createServer((req, res) => {
           res.end(JSON.stringify({ ok: true, already: true, record: existing, records: list }));
           return;
         }
-        const record = { date, name, time: typeof src.time === 'string' && src.time ? src.time.slice(0, 40) : indiaDateStr() + ' ' + indiaTimeStr() };
+        const record = { date, name, time: typeof src.time === 'string' && src.time ? src.time.slice(0, 40) : indiaTimeStr() };
         list.push(record); saveNightChain(list);
         log({ event: 'night_chain_done', date, name });
         res.writeHead(200, { 'Content-Type': 'application/json' });
