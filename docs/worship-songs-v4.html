@@ -228,6 +228,7 @@ function backToList(id){
  setTimeout(()=>{if(card&&card.isConnected)card.scrollIntoView({behavior:'smooth',block:'center'});else list.scrollIntoView({behavior:'smooth',block:'start'});},60);
 }
 function clearSong(id){
+ if(window.__lastCard&&window.__lastCard[id]){backToList(id);return;}
  window.__autoTok=window.__autoTok||{};window.__autoTok[id]=(window.__autoTok[id]||0)+1;
  document.getElementById(id).value='';document.getElementById(id==='t1'?'choose1':'choose2').innerHTML=id==='t1'?'🎵 <b>1. ஆராதனை பாடல்</b><br><span style="font-weight:700;font-size:16px;opacity:.8;white-space:nowrap">👉 touch பண்ணுங்கள்</span>':'🎵 <b>2. அபிஷேக பாடல்</b><br><span style="font-weight:700;font-size:16px;opacity:.8;white-space:nowrap">👉 touch பண்ணுங்கள்</span>';document.getElementById(id==='t1'?'n1':'n2').innerHTML='';
  document.getElementById(id==='t1'?'p1':'p2').innerHTML='';document.getElementById(id==='t1'?'choose1':'choose2').style.display='block';document.getElementById(id==='t1'?'send1':'send2').parentElement.style.display='flex';
