@@ -161,6 +161,7 @@ if (location.hostname === 'sujithasamuel30.github.io') {
 </div>
 
 <div class="langrow" id="langRow"><button class="langbtn audiobtn" id="tamilAudioBtn" type="button">🔊 Tamil Audio</button><button class="langbtn englishbtn" id="englishBtn" type="button">English</button></div>
+<button class="langbtn" id="tamilRestartBtn" type="button" style="width:100%;margin-top:10px;background:#fff;color:#7b1fa2;font-size:19px;padding:12px 8px;">🔁 முதல் point-ல இருந்து கேட்க</button>
 <div class="sectitle" id="pointsTitle">🙏 இந்த வார ஜெப குறிப்புகள்</div>
 <div class="pointsbox" id="pointsBox">
 <div class="point"><span class="num">1.</span> <span class="place">உக்ரைன்</span> போரில் பல ரஷ்ய இராணுவ வீரர்கள் உயிரிழந்ததாக அறிக்கைகள் தெரிவிக்கின்றன. இந்தப் போர் முடிவுக்கு வந்து, மேலும் உயிரிழப்புகள் ஏற்படாதிருக்க ஜெபிப்போம்.</div>
@@ -174,6 +175,7 @@ if (location.hostname === 'sujithasamuel30.github.io') {
 
 <div id="englishSection" hidden>
 <div class="langrow"><button class="langbtn audiobtn" id="englishAudioBtn" type="button">🔊 English Audio</button><button class="langbtn englishbtn" id="tamilBtn" type="button">⬅ Tamil</button></div>
+<button class="langbtn" id="englishRestartBtn" type="button" style="width:100%;margin-top:10px;background:#fff;color:#7b1fa2;font-size:19px;padding:12px 8px;">🔁 Listen from first point</button>
 <div class="sectitle">🙏 This Week Prayer Points</div>
 <div class="pointsbox" id="englishBox">
 <div class="point"><span class="num">1.</span> <span class="place">Ukraine</span> — Reports say many Russian soldiers have died in the war. Let us pray that this war will end and no more lives will be lost.</div>
@@ -704,7 +706,7 @@ function applyPointsVisibility() {
   if (h) h.hidden = true;
   var b = document.getElementById('doneOptBtn');
   if (b) b.style.display = 'none'; // .doneopt sets display:block, which overrides the hidden attribute
-  var lr = document.getElementById('langRow'); if (lr) lr.hidden = true;
+  var lr = document.getElementById('langRow'); if (lr) lr.hidden = true; var rb=document.getElementById('tamilRestartBtn'); if(rb)rb.hidden=true;
   var es = document.getElementById('englishSection'); if (es) es.hidden = true;
   var ds = document.getElementById('doneSection');
   if (ds) ds.hidden = false; // names visible, Done blocked until points posted (2026-12-21)
@@ -731,7 +733,7 @@ document.getElementById('doneOptBtn').onclick = function(){
   if (pb) pb.hidden = true;
   var dh = document.querySelector('.donehint');
   if (dh) dh.hidden = true;
-  var lr2 = document.getElementById('langRow'); if (lr2) lr2.hidden = true;
+  var lr2 = document.getElementById('langRow'); if (lr2) lr2.hidden = true; var rb2=document.getElementById('tamilRestartBtn'); if(rb2)rb2.hidden=true;
   var es2 = document.getElementById('englishSection'); if (es2) es2.hidden = true;
   if (window.speechSynthesis) speechSynthesis.cancel();
   refreshFromServer();
@@ -896,29 +898,51 @@ function attach(input){
    shows the same points in English with its own audio. Touch again to stop. */
 (function(){
 var playingBtn=null;
+var savedIndex={}; var currentIndex={}; var keepAlive=null;
+function clearHighlight(){document.querySelectorAll('.point.reading').forEach(function(e){e.classList.remove('reading');});}
 function stopAudio(){
   if(window.speechSynthesis) speechSynthesis.cancel();
-  document.querySelectorAll('.point.reading').forEach(function(e){e.classList.remove('reading');});
-  if(playingBtn){playingBtn.classList.remove('playing');playingBtn.textContent=playingBtn.dataset.label;playingBtn=null;}
+  if(keepAlive){clearInterval(keepAlive);keepAlive=null;}
+  clearHighlight();
+  if(playingBtn){
+    var box=playingBtn.dataset.box;
+    if(box&&currentIndex[box]!=null)savedIndex[box]=currentIndex[box];
+    playingBtn.classList.remove('playing');
+    playingBtn.textContent=(box&&savedIndex[box]>0)?'▶ தொடரவும்':playingBtn.dataset.label;
+    playingBtn=null;
+  }
 }
-function playAudio(btn, boxId, lang){
+function playAudio(btn, boxId, lang, fromIndex){
   if(playingBtn===btn){stopAudio();return;}
   stopAudio();
   if(!window.speechSynthesis){alert('Audio indha phone-la varala.');return;}
   var pts=document.querySelectorAll('#'+boxId+' .point');
   if(!pts.length)return;
-  btn.dataset.label=btn.textContent;
+  if(!btn.dataset.label)btn.dataset.label=btn.textContent;
+  btn.dataset.box=boxId;
+  var start=(fromIndex!=null)?fromIndex:(savedIndex[boxId]||0);
+  if(start>=pts.length)start=0;
   playingBtn=btn;btn.classList.add('playing');btn.textContent='⏹ Stop';
   var voices=speechSynthesis.getVoices()||[];
   var voice=null;
   for(var i=0;i<voices.length;i++){if(voices[i].lang&&voices[i].lang.toLowerCase().indexOf(lang.slice(0,2))===0){voice=voices[i];break;}}
-  pts.forEach(function(pt,idx){
-    var u=new SpeechSynthesisUtterance(pt.textContent.trim());
-    u.lang=lang;u.rate=0.9;if(voice)u.voice=voice;
-    u.onstart=function(){document.querySelectorAll('.point.reading').forEach(function(e){e.classList.remove('reading');});pt.classList.add('reading');pt.scrollIntoView({block:'center',behavior:'smooth'});};
-    if(idx===pts.length-1)u.onend=function(){stopAudio();};
-    speechSynthesis.speak(u);
-  });
+  for(var idx=start;idx<pts.length;idx++){
+    (function(pt,idx){
+      var u=new SpeechSynthesisUtterance(pt.textContent.trim());
+      u.lang=lang;u.rate=0.9;if(voice)u.voice=voice;
+      u.onstart=function(){currentIndex[boxId]=idx;clearHighlight();pt.classList.add('reading');pt.scrollIntoView({block:'center',behavior:'smooth'});};
+      u.onend=function(){
+        if(idx===pts.length-1){savedIndex[boxId]=0;currentIndex[boxId]=0;
+          if(keepAlive){clearInterval(keepAlive);keepAlive=null;}
+          clearHighlight();
+          if(playingBtn===btn){btn.classList.remove('playing');btn.textContent=btn.dataset.label;playingBtn=null;}
+        } else { savedIndex[boxId]=idx+1; }
+      };
+      speechSynthesis.speak(u);
+    })(pts[idx],idx);
+  }
+  /* Chrome stops long speech after ~15s; nudge it to keep going */
+  keepAlive=setInterval(function(){if(window.speechSynthesis&&speechSynthesis.speaking){speechSynthesis.pause();speechSynthesis.resume();}},10000);
 }
 var ta=document.getElementById('tamilAudioBtn');
 var ea=document.getElementById('englishAudioBtn');
@@ -929,6 +953,7 @@ if(eb)eb.onclick=function(){stopAudio();
   document.getElementById('langRow').hidden=true;
   document.getElementById('pointsTitle').hidden=true;
   document.getElementById('pointsBox').hidden=true;
+  document.getElementById('tamilRestartBtn').hidden=true;
   document.getElementById('englishSection').hidden=false;
   document.getElementById('englishSection').scrollIntoView();
 };
@@ -938,8 +963,21 @@ if(tb)tb.onclick=function(){stopAudio();
   document.getElementById('langRow').hidden=false;
   document.getElementById('pointsTitle').hidden=false;
   document.getElementById('pointsBox').hidden=false;
+  document.getElementById('tamilRestartBtn').hidden=false;
   document.getElementById('langRow').scrollIntoView();
 };
+
+var tr=document.getElementById('tamilRestartBtn');
+if(tr)tr.onclick=function(){savedIndex['pointsBox']=0;if(ta)playAudio(ta,'pointsBox','ta-IN',0);};
+var er=document.getElementById('englishRestartBtn');
+if(er)er.onclick=function(){savedIndex['englishBox']=0;if(ea)playAudio(ea,'englishBox','en-US',0);};
+/* Touch any point to hear from that point (Sujitha, 2026-12-23) */
+[['pointsBox','ta-IN',ta],['englishBox','en-US',ea]].forEach(function(cfg){
+  document.querySelectorAll('#'+cfg[0]+' .point').forEach(function(pt,idx){
+    pt.style.cursor='pointer';
+    pt.onclick=function(){if(cfg[2])playAudio(cfg[2],cfg[0],cfg[1],idx);};
+  });
+});
 if(window.speechSynthesis)speechSynthesis.getVoices();
 })();
 </script>
