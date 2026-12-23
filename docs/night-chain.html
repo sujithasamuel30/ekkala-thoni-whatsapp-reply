@@ -24,6 +24,11 @@ input:disabled{background:#f1ead8;color:#555}
 .note.err{color:#b71c1c}
 .list{margin-top:14px;font-size:18px;font-weight:700;line-height:1.7;color:#2b0a16}
 .list .head{text-align:center;color:#2e7d32;font-weight:900;font-size:16.5px;white-space:nowrap}
+.overlay{position:fixed;inset:0;background:rgba(20,5,12,.62);display:flex;align-items:center;justify-content:center;padding:20px;z-index:9999}
+.overlay[hidden]{display:none}
+.dialog{background:linear-gradient(180deg,#fffaf0,#eaf7ec);border:3px solid #2e7d32;outline:2px solid #c9a227;outline-offset:-8px;border-radius:22px;box-shadow:0 18px 50px rgba(0,0,0,.55);max-width:380px;width:100%;padding:30px 24px 24px;text-align:center}
+.dialog .msg{font-size:25px;font-weight:900;line-height:1.55;color:#1b5e20}
+.dialog button{margin-top:22px;font-size:20px;padding:13px}
 </style>
 </head>
 <body>
@@ -36,6 +41,12 @@ input:disabled{background:#f1ead8;color:#555}
 <button id="doneBtn" type="button">Chain Prayer Done</button>
 <div class="note" id="note" hidden></div>
 <div class="list" id="list"></div>
+</div>
+<div class="overlay" id="doneOverlay" hidden>
+  <div class="dialog" role="dialog" aria-modal="true">
+    <div class="msg" id="doneDialogMsg"></div>
+    <button type="button" id="doneDialogOk">OK</button>
+  </div>
 </div>
 <script>
 var API = 'https://ekkala-thoni-whatsapp-reply.onrender.com/api/night-chain-done';
@@ -96,6 +107,13 @@ var pre = new URLSearchParams(location.search).get('name');
 if (pre) document.getElementById('nameInput').value = pre;
 var existingLock = readLock();
 if (existingLock) applyLock(existingLock, true);
+function showDoneDialog(msg) {
+  document.getElementById('doneDialogMsg').textContent = msg;
+  document.getElementById('doneOverlay').hidden = false;
+}
+document.getElementById('doneDialogOk').onclick = function() {
+  document.getElementById('doneOverlay').hidden = true;
+};
 var submitting = false;
 document.getElementById('doneBtn').onclick = function() {
   if (submitting || lockedName) return;
@@ -113,6 +131,7 @@ document.getElementById('doneBtn').onclick = function() {
       render(d.records);
       try { localStorage.setItem(LOCK_KEY, JSON.stringify({ date: indiaDateStr(), name: name })); } catch (e) {}
       applyLock(name, false);
+      showDoneDialog(note.textContent);
     })
     .catch(function(){ note.textContent = 'முயற்சிக்கவும் — இணையம் இல்லை'; note.className = 'note err'; note.hidden = false; })
     .then(function(){ submitting = false; if (!lockedName) btn.disabled = false; });
