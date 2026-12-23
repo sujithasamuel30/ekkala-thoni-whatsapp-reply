@@ -1440,7 +1440,7 @@ const server = http.createServer((req, res) => {
   // Page content still lives on GitHub Pages (daily updates push
   // there); this route fetches and re-serves it, rewriting inner
   // GitHub links back to this host. Old GitHub links keep working.
-  if (req.method === 'GET' && (/^\/[A-Za-z0-9_-]+\.(html|png|jpg|jpeg|gif|webp|svg)$/.test(url.pathname) || url.pathname === '/daily' || url.pathname === '/worship' || url.pathname === '/nation' || url.pathname === '/nation-done' || url.pathname === '/links' || url.pathname === '/attendance' || url.pathname === '/night-chain')) {
+  if (req.method === 'GET' && (/^\/[A-Za-z0-9_-]+\.(html|png|jpg|jpeg|gif|webp|svg)$/.test(url.pathname) || url.pathname === '/daily' || url.pathname === '/worship' || url.pathname === '/nation' || url.pathname === '/nation-done' || url.pathname === '/links' || url.pathname === '/attendance' || url.pathname === '/night-chain' || url.pathname === '/main' || url.pathname === '/zoom')) {
     const page = url.pathname === '/daily' ? 'daily-verse.html'
       : url.pathname === '/worship' ? 'worship-songs-v4.html'
       : url.pathname === '/nation' ? 'nation-points-ekkala.html'
@@ -1448,6 +1448,8 @@ const server = http.createServer((req, res) => {
       : url.pathname === '/links' ? 'links.html'
       : url.pathname === '/attendance' ? 'attendance.html'
       : url.pathname === '/night-chain' ? 'night-chain.html'
+      : url.pathname === '/main' ? 'main.html'
+      : url.pathname === '/zoom' ? 'zoom-prayer-schedule.html'
       : url.pathname.slice(1);
     fetch('https://sujithasamuel30.github.io/ekkala-thoni-whatsapp-reply/' + page)
       .then(async (r) => {
