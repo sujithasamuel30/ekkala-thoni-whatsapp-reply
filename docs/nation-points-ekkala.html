@@ -926,23 +926,28 @@ function playAudio(btn, boxId, lang, fromIndex){
   var voices=speechSynthesis.getVoices()||[];
   var voice=null;
   for(var i=0;i<voices.length;i++){if(voices[i].lang&&voices[i].lang.toLowerCase().indexOf(lang.slice(0,2))===0){voice=voices[i];break;}}
+  /* Speak sentence by sentence: one long utterance stops midway on
+     some phones (Sujitha, 2026-12-23). */
   for(var idx=start;idx<pts.length;idx++){
     (function(pt,idx){
-      var u=new SpeechSynthesisUtterance(pt.textContent.trim());
-      u.lang=lang;u.rate=0.9;if(voice)u.voice=voice;
-      u.onstart=function(){currentIndex[boxId]=idx;clearHighlight();pt.classList.add('reading');pt.scrollIntoView({block:'center',behavior:'smooth'});};
-      u.onend=function(){
-        if(idx===pts.length-1){savedIndex[boxId]=0;currentIndex[boxId]=0;
-          if(keepAlive){clearInterval(keepAlive);keepAlive=null;}
-          clearHighlight();
-          if(playingBtn===btn){btn.classList.remove('playing');btn.textContent=btn.dataset.label;playingBtn=null;}
-        } else { savedIndex[boxId]=idx+1; }
-      };
-      speechSynthesis.speak(u);
+      var text=pt.textContent.trim().replace(/\s+/g,' ');
+      var parts=text.match(/[^.;!?]+[.;!?]?/g)||[text];
+      parts=parts.map(function(x){return x.trim();}).filter(function(x){return x.length>1;});
+      if(!parts.length)parts=[text];
+      parts.forEach(function(part,pi){
+        var u=new SpeechSynthesisUtterance(part);
+        u.lang=lang;u.rate=0.9;if(voice)u.voice=voice;
+        if(pi===0)u.onstart=function(){currentIndex[boxId]=idx;clearHighlight();pt.classList.add('reading');pt.scrollIntoView({block:'center',behavior:'smooth'});};
+        if(pi===parts.length-1)u.onend=function(){
+          if(idx===pts.length-1){savedIndex[boxId]=0;currentIndex[boxId]=0;
+            clearHighlight();
+            if(playingBtn===btn){btn.classList.remove('playing');btn.textContent=btn.dataset.label;playingBtn=null;}
+          } else { savedIndex[boxId]=idx+1; }
+        };
+        speechSynthesis.speak(u);
+      });
     })(pts[idx],idx);
   }
-  /* Chrome stops long speech after ~15s; nudge it to keep going */
-  keepAlive=setInterval(function(){if(window.speechSynthesis&&speechSynthesis.speaking){speechSynthesis.pause();speechSynthesis.resume();}},10000);
 }
 var ta=document.getElementById('tamilAudioBtn');
 var ea=document.getElementById('englishAudioBtn');
