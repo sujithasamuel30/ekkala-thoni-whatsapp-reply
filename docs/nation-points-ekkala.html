@@ -101,6 +101,13 @@ a.monthlybox { display: block; cursor: pointer; text-decoration: none; color: in
 .confirmdialog .delbtns button { padding: 12px 34px; font-family: inherit; font-size: 18px; font-weight: 700; border-radius: 999px; cursor: pointer; }
 .confirmdialog .confirm-ok { color: #fff; background: #2e7d32; border: 2px solid #2e7d32; }
 .confirmdialog .confirm-cancel { color: #333; background: #fff; border: 2px solid #999; }
+
+.langrow { display:flex; gap:10px; margin-top:16px; }
+.langbtn { flex:1; padding:16px 8px; font-family:inherit; font-size:21px; font-weight:900; border-radius:14px; cursor:pointer; border:3px solid #d4af37; }
+.audiobtn { background:#7b1fa2; color:#fff; }
+.englishbtn { background:#1565c0; color:#fff; }
+.langbtn.playing { background:#d40000; }
+.point.reading { background:#fff3c4; border-radius:10px; padding:6px 8px; }
 </style></head><body>
 <script>
 /* Old sujithasamuel30 link disabled (Sujitha 2026-12-21): only the new
@@ -153,6 +160,7 @@ if (location.hostname === 'sujithasamuel30.github.io') {
 
 </div>
 
+<div class="langrow" id="langRow"><button class="langbtn audiobtn" id="tamilAudioBtn" type="button">🔊 Tamil Audio</button><button class="langbtn englishbtn" id="englishBtn" type="button">English</button></div>
 <div class="sectitle" id="pointsTitle">🙏 இந்த வார ஜெப குறிப்புகள்</div>
 <div class="pointsbox" id="pointsBox">
 <div class="point"><span class="num">1.</span> <span class="place">உக்ரைன்</span> போரில் பல ரஷ்ய இராணுவ வீரர்கள் உயிரிழந்ததாக அறிக்கைகள் தெரிவிக்கின்றன. இந்தப் போர் முடிவுக்கு வந்து, மேலும் உயிரிழப்புகள் ஏற்படாதிருக்க ஜெபிப்போம்.</div>
@@ -162,6 +170,20 @@ if (location.hostname === 'sujithasamuel30.github.io') {
 <div class="point"><span class="num">5.</span> <span class="place">தெலங்கானாவில்</span> குழந்தைத் திருமணம் தீவிர பிரச்சினையாக உள்ளது. சிறுமிகளின் பாதுகாப்பு, கல்வி, ஆரோக்கியம், எதிர்காலம் பாதுகாக்கப்படவும், கட்டாயத் திருமணம் ஒழியவும் ஜெபிப்போம்.</div>
 <div class="point"><span class="num">6.</span> <span class="place">சத்தீஸ்கரில்</span> வெப்பநிலை குறைந்து வருகிறது. தெருக்களில் தங்கியிருக்கும் வீடற்ற மக்களுக்குப் பாதுகாப்பான தங்குமிடமும், குளிரிலிருந்து பாதுகாப்பும், அத்தியாவசியத் தேவைகளும் கிடைக்க ஜெபிப்போம்.</div>
 <div class="point"><span class="num">7.</span> <span class="place">தமிழ்நாட்டில்</span> கடலூரில் ஏற்கனவே பறவைக் காய்ச்சல் பரவியதைத் தொடர்ந்து, தற்போது கோயம்புத்தூரிலும் பறவைக் காய்ச்சல் பதிவாகியுள்ளது. நோய் பரவல் கட்டுப்படுத்தப்படவும், பொதுமக்களின் சுகாதாரம் பாதுகாக்கப்படவும் ஜெபிப்போம்.</div>
+</div>
+
+<div id="englishSection" hidden>
+<div class="langrow"><button class="langbtn audiobtn" id="englishAudioBtn" type="button">🔊 English Audio</button><button class="langbtn englishbtn" id="tamilBtn" type="button">⬅ Tamil</button></div>
+<div class="sectitle">🙏 This Week Prayer Points</div>
+<div class="pointsbox" id="englishBox">
+<div class="point"><span class="num">1.</span> <span class="place">Ukraine</span> — Reports say many Russian soldiers have died in the war. Let us pray that this war will end and no more lives will be lost.</div>
+<div class="point"><span class="num">2.</span> <span class="place">Balkh, Afghanistan</span> — Reports say women’s names are banned in official government documents. Let us pray that women’s dignity, rights and freedom will be protected.</div>
+<div class="point"><span class="num">3.</span> <span class="place">Mumbai</span> — Drugs and gold were seized at the airport. Let us pray that drugs and illegal smuggling will end completely.</div>
+<div class="point"><span class="num">4.</span> <span class="place">Haryana</span> — Universities are in big debt; teacher posts are empty and salary is delayed. Let us pray that finances will improve and teachers will get salary on time.</div>
+<div class="point"><span class="num">5.</span> <span class="place">Telangana</span> — Child marriage is a serious problem. Let us pray for girls’ safety, education, health and future, and that forced marriage will end.</div>
+<div class="point"><span class="num">6.</span> <span class="place">Chhattisgarh</span> — The temperature is falling. Let us pray that homeless people on the streets will get safe shelter, protection from the cold, and their basic needs.</div>
+<div class="point"><span class="num">7.</span> <span class="place">Tamil Nadu</span> — After bird flu spread in Cuddalore, it is now reported in Coimbatore also. Let us pray that the disease will be controlled and public health will be protected.</div>
+</div>
 </div>
 
 <div class="donehint">நீங்கள் தேசத்திற்கான ஜெபக் குறிப்புகளுக்கு ஜெபித்த பிறகு, Nation Prayer Done என்று போட கீழே உள்ள பச்சை கலர் button-ஐ அழுத்தவும்.</div>
@@ -682,6 +704,8 @@ function applyPointsVisibility() {
   if (h) h.hidden = true;
   var b = document.getElementById('doneOptBtn');
   if (b) b.style.display = 'none'; // .doneopt sets display:block, which overrides the hidden attribute
+  var lr = document.getElementById('langRow'); if (lr) lr.hidden = true;
+  var es = document.getElementById('englishSection'); if (es) es.hidden = true;
   var ds = document.getElementById('doneSection');
   if (ds) ds.hidden = false; // names visible, Done blocked until points posted (2026-12-21)
 }
@@ -707,6 +731,9 @@ document.getElementById('doneOptBtn').onclick = function(){
   if (pb) pb.hidden = true;
   var dh = document.querySelector('.donehint');
   if (dh) dh.hidden = true;
+  var lr2 = document.getElementById('langRow'); if (lr2) lr2.hidden = true;
+  var es2 = document.getElementById('englishSection'); if (es2) es2.hidden = true;
+  if (window.speechSynthesis) speechSynthesis.cancel();
   refreshFromServer();
   document.getElementById('doneSection').scrollIntoView();
 };
@@ -860,6 +887,60 @@ function attach(input){
   });
 }
 /* Typed names stay exactly as typed (Sujitha, 2026-12-22): no live English->Tamil conversion on name/search inputs. */
+})();
+</script>
+
+<script>
+/* Tamil audio + English page (Sujitha, 2026-12-23): touch Audio to hear
+   the 7 points read aloud (for those who cannot read); English button
+   shows the same points in English with its own audio. Touch again to stop. */
+(function(){
+var playingBtn=null;
+function stopAudio(){
+  if(window.speechSynthesis) speechSynthesis.cancel();
+  document.querySelectorAll('.point.reading').forEach(function(e){e.classList.remove('reading');});
+  if(playingBtn){playingBtn.classList.remove('playing');playingBtn.textContent=playingBtn.dataset.label;playingBtn=null;}
+}
+function playAudio(btn, boxId, lang){
+  if(playingBtn===btn){stopAudio();return;}
+  stopAudio();
+  if(!window.speechSynthesis){alert('Audio indha phone-la varala.');return;}
+  var pts=document.querySelectorAll('#'+boxId+' .point');
+  if(!pts.length)return;
+  btn.dataset.label=btn.textContent;
+  playingBtn=btn;btn.classList.add('playing');btn.textContent='⏹ Stop';
+  var voices=speechSynthesis.getVoices()||[];
+  var voice=null;
+  for(var i=0;i<voices.length;i++){if(voices[i].lang&&voices[i].lang.toLowerCase().indexOf(lang.slice(0,2))===0){voice=voices[i];break;}}
+  pts.forEach(function(pt,idx){
+    var u=new SpeechSynthesisUtterance(pt.textContent.trim());
+    u.lang=lang;u.rate=0.9;if(voice)u.voice=voice;
+    u.onstart=function(){document.querySelectorAll('.point.reading').forEach(function(e){e.classList.remove('reading');});pt.classList.add('reading');pt.scrollIntoView({block:'center',behavior:'smooth'});};
+    if(idx===pts.length-1)u.onend=function(){stopAudio();};
+    speechSynthesis.speak(u);
+  });
+}
+var ta=document.getElementById('tamilAudioBtn');
+var ea=document.getElementById('englishAudioBtn');
+if(ta)ta.onclick=function(){playAudio(ta,'pointsBox','ta-IN');};
+if(ea)ea.onclick=function(){playAudio(ea,'englishBox','en-US');};
+var eb=document.getElementById('englishBtn');
+if(eb)eb.onclick=function(){stopAudio();
+  document.getElementById('langRow').hidden=true;
+  document.getElementById('pointsTitle').hidden=true;
+  document.getElementById('pointsBox').hidden=true;
+  document.getElementById('englishSection').hidden=false;
+  document.getElementById('englishSection').scrollIntoView();
+};
+var tb=document.getElementById('tamilBtn');
+if(tb)tb.onclick=function(){stopAudio();
+  document.getElementById('englishSection').hidden=true;
+  document.getElementById('langRow').hidden=false;
+  document.getElementById('pointsTitle').hidden=false;
+  document.getElementById('pointsBox').hidden=false;
+  document.getElementById('langRow').scrollIntoView();
+};
+if(window.speechSynthesis)speechSynthesis.getVoices();
 })();
 </script>
 </body></html>
