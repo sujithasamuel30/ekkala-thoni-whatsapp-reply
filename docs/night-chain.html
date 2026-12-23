@@ -19,6 +19,7 @@ input{width:100%;font-family:inherit;font-size:19px;font-weight:700;padding:11px
 button{width:100%;margin-top:12px;padding:14px;font-family:inherit;font-size:21px;font-weight:900;color:#fff;background:#2e7d32;border:2px solid #2e7d32;border-radius:12px;cursor:pointer}
 button:active{background:#256628}
 button:disabled{opacity:.65}
+input:disabled{background:#f1ead8;color:#555}
 .note{margin-top:12px;text-align:center;font-size:16px;font-weight:700;line-height:1.5;color:#2e7d32}
 .note.err{color:#b71c1c}
 .list{margin-top:14px;font-size:18px;font-weight:700;line-height:1.7;color:#2b0a16}
@@ -51,15 +52,53 @@ function render(records) {
     ? '<div class="head">✓ இன்று இரவு Chain Prayer Done</div>' + todays.map(function(r, i){ return '<div>' + (i + 1) + '. ' + esc(r.name) + '</div>'; }).join('')
     : '';
 }
+// One phone, one person, one Done for this India date.
+var LOCK_KEY = 'nightChainDoneLock';
+var lockedName = '';
+function readLock() {
+  try {
+    var lock = JSON.parse(localStorage.getItem(LOCK_KEY) || 'null');
+    if (lock && lock.date === indiaDateStr() && lock.name) return lock.name;
+  } catch (e) {}
+  return '';
+}
+function applyLock(name, showAlready) {
+  lockedName = name;
+  var input = document.getElementById('nameInput');
+  var btn = document.getElementById('doneBtn');
+  var note = document.getElementById('note');
+  input.value = name;
+  input.disabled = true;
+  btn.disabled = true;
+  if (showAlready) {
+    note.textContent = name + ', நீங்கள் ஏற்கனவே Chain Prayer செய்து முடித்துவிட்டீர்கள். God bless you.';
+    note.className = 'note'; note.hidden = false;
+  }
+}
+function clearLock() {
+  lockedName = '';
+  try { localStorage.removeItem(LOCK_KEY); } catch (e) {}
+  document.getElementById('nameInput').disabled = false;
+  document.getElementById('doneBtn').disabled = false;
+}
 function load() {
-  fetch(API).then(function(r){ return r.json(); }).then(function(d){ render(d.records); }).catch(function(){});
+  fetch(API).then(function(r){ return r.json(); }).then(function(d){
+    render(d.records);
+    if (lockedName) {
+      var today = indiaDateStr();
+      var stillThere = (d.records || []).some(function(r){ return r.date === today && String(r.name).trim().toLowerCase() === lockedName.trim().toLowerCase(); });
+      if (!stillThere) clearLock();
+    }
+  }).catch(function(){});
 }
 // Name prefilled from JV page No path (?name=), exactly as typed.
 var pre = new URLSearchParams(location.search).get('name');
 if (pre) document.getElementById('nameInput').value = pre;
+var existingLock = readLock();
+if (existingLock) applyLock(existingLock, true);
 var submitting = false;
 document.getElementById('doneBtn').onclick = function() {
-  if (submitting) return;
+  if (submitting || lockedName) return;
   var name = (document.getElementById('nameInput').value || '').trim();
   var note = document.getElementById('note');
   var btn = document.getElementById('doneBtn');
@@ -72,9 +111,11 @@ document.getElementById('doneBtn').onclick = function() {
       note.textContent = d.already ? 'உங்கள் பெயர் ஏற்கனவே இருக்கிறது. God bless you.' : 'Chain Prayer Done போட்டாச்சு. God bless you.';
       note.className = 'note'; note.hidden = false;
       render(d.records);
+      try { localStorage.setItem(LOCK_KEY, JSON.stringify({ date: indiaDateStr(), name: name })); } catch (e) {}
+      applyLock(name, false);
     })
     .catch(function(){ note.textContent = 'முயற்சிக்கவும் — இணையம் இல்லை'; note.className = 'note err'; note.hidden = false; })
-    .then(function(){ submitting = false; btn.disabled = false; });
+    .then(function(){ submitting = false; if (!lockedName) btn.disabled = false; });
 };
 document.getElementById('nameInput').addEventListener('keydown', function(e){ if (e.key === 'Enter') document.getElementById('doneBtn').click(); });
 load();
