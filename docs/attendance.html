@@ -208,14 +208,8 @@ function renderInside(){
       +'<span class="tick">'+tick+'</span></div>';
   }
   if(draft.hostAbsent){
-    if(draft.replAdded&&draft.replacementHost&&draft.replacementHost.trim()){
-      html+='<div class="name present">பதிலா Host: '+esc(draft.replacementHost)
-        +'<span class="tick">✅ Add ஆச்சு</span></div>';
-    }else{
-      html+='<div class="addbox"><label>பதிலா Host பண்றவங்க பெயர் type பண்ணுங்கள்</label>'
-        +'<input id="repHost" value="'+esc(draft.replacementHost)+'" placeholder="பெயர்">'
-        +'<button class="addbtn" onclick="confirmRep()">➕ Add பண்ணுங்கள்</button></div>';
-    }
+    html+='<div class="addbox"><label>பதிலா Host பண்றவங்க பெயர் type பண்ணுங்கள்</label>'
+      +'<input id="repHost" value="'+esc(draft.replacementHost)+'" placeholder="பெயர்"></div>';
   }
   html+='<div class="hint">வந்தவங்களை touch பண்ணுங்கள் 👇</div>';
   draft.names.forEach(function(b,i){
@@ -228,8 +222,8 @@ function renderInside(){
     html+='<div class="name present">'+esc(n)+'<span class="tick">✅ Present</span></div>';
   });
   html+='<div class="addbox"><label>➕ வராதவங்களுக்கு பதிலா வந்தவங்க பெயர் type பண்ணுங்கள்</label>'
-    +'<input id="addName" placeholder="பெயர்"><button class="addbtn" onclick="addName()">➕ Add பண்ணுங்கள்</button></div>';
-  html+='<button class="send" onclick="sendAtt()">✅ Attendance Send பண்ணுங்கள்</button>';
+    +'<input id="addName" placeholder="பெயர்"></div>';
+  html+='<button class="send" onclick="sendAtt()">✅ Send</button>';
   if(msg)html+='<div class="msg">'+esc(msg)+'</div>';
   app.innerHTML=html;
 }
@@ -239,6 +233,13 @@ function sendAtt(){
     var rv=repInp.value.trim();
     if(!/^(sis|bro)\./i.test(rv))rv='Sis. '+rv;
     draft.replacementHost=rv;
+  }
+  var addInp=document.getElementById('addName');
+  if(addInp&&addInp.value.trim()){
+    var av=addInp.value.trim();
+    if(!/^(sis|bro)\./i.test(av))av='Sis. '+av;
+    if(draft.added.indexOf(av)<0)draft.added.push(av);
+    draft.present[norm(av)]=av;
   }
   var present=Object.keys(draft.present).map(function(k){return draft.present[k];});
   var payload={date:viewDate,part:openPart.id,partTamil:openPart.tamil,
