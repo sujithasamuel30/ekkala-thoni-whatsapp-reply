@@ -271,8 +271,8 @@ function markVerseDone(){return fetch(API,{method:'POST',headers:{'Content-Type'
 var vRec=null,vChunks=[],vBlob=null,vState='idle';
 function vStatus(t,c){el('voiceStatus').classList.remove('recording');el('voiceStatus').textContent=t;el('voiceStatus').style.color=c||'#222'}
 var recTimer=null,recStart=0;function recTick(){var sec=Math.floor((Date.now()-recStart)/1000);var m=Math.floor(sec/60),ss=('0'+(sec%60)).slice(-2);var t=el('recTime');if(t)t.textContent=m+':'+ss}function startRecUI(){window.__recording=true;el('voiceRecBtn').classList.add('recordingActive');var vs=el('voiceStatus');vs.classList.add('recording');vs.style.color='#b91c1c';vs.innerHTML='<span class="recDot"></span>Recording… <span id="recTime">0:00</span><span class="wave"><span></span><span></span><span></span><span></span><span></span><span></span><span></span><span></span><span></span><span></span><span></span><span></span></span>';recStart=Date.now();clearInterval(recTimer);recTimer=setInterval(recTick,250);recTick()}function stopRecUI(){window.__recording=false;clearInterval(recTimer);recTimer=null;el('voiceRecBtn').classList.remove('recordingActive');el('voiceStatus').classList.remove('recording')}
-el('voiceRecBtn').onclick=function(){if(alreadyAll()){alreadyPop();return}
- if(vState==='recording'){if(vRec&&vRec.state!=='inactive')vRec.stop();return}
+el('voiceRecBtn').onclick=function(){vStatus('Voice Record touch aachu…','#14532d');if(alreadyAll()){alreadyPop();return}
+ if(vState==='recording'){if(vRec&&vRec.state!=='inactive'){vRec.stop()}else{vState='idle';stopRecUI()}return}
  if(needGroup())return;if(needName())return;
  if(!window.MediaRecorder||!navigator.mediaDevices){vStatus('இந்த phone-ல் voice record வேலை செய்யாது.','#b91c1c');return}
  vStatus('Microphone அனுமதி கேட்கிறது…');
