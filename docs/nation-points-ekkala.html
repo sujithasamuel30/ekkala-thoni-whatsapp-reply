@@ -897,58 +897,45 @@ function attach(input){
    the 7 points read aloud (for those who cannot read); English button
    shows the same points in English with its own audio. Touch again to stop. */
 (function(){
-var playingBtn=null;
-var savedIndex={}; var currentIndex={}; var keepAlive=null;
+var playingBtn=null,currentAudio=null;
+var savedIndex={}; var currentIndex={};
+var AUDIO_BASE='https://sujithasamuel30.github.io/ekkala-thoni-whatsapp-reply/nation-audio/';
 function clearHighlight(){document.querySelectorAll('.point.reading').forEach(function(e){e.classList.remove('reading');});}
 function stopAudio(){
-  if(window.speechSynthesis) speechSynthesis.cancel();
-  if(keepAlive){clearInterval(keepAlive);keepAlive=null;}
+  if(currentAudio){currentAudio.pause();currentAudio=null;}
   clearHighlight();
   if(playingBtn){
     var box=playingBtn.dataset.box;
     if(box&&currentIndex[box]!=null)savedIndex[box]=currentIndex[box];
     playingBtn.classList.remove('playing');
-    playingBtn.textContent=(box&&savedIndex[box]>0)?'▶ தொடரவும்':playingBtn.dataset.label;
+    playingBtn.textContent=(box&&savedIndex[box]>0)?(box==='englishBox'?'\u25B6 Continue':'\u25B6 \u0BA4\u0BCA\u0B9F\u0BB0\u0BB5\u0BC1\u0BAE\u0BCD'):playingBtn.dataset.label;
     playingBtn=null;
   }
 }
 function playAudio(btn, boxId, lang, fromIndex){
   if(playingBtn===btn&&fromIndex==null){stopAudio();return;}
   stopAudio();
-  if(!window.speechSynthesis){alert('Audio indha phone-la varala.');return;}
   var pts=document.querySelectorAll('#'+boxId+' .point');
   if(!pts.length)return;
   if(!btn.dataset.label)btn.dataset.label=btn.textContent;
   btn.dataset.box=boxId;
   var start=(fromIndex!=null)?fromIndex:(savedIndex[boxId]||0);
   if(start>=pts.length)start=0;
-  playingBtn=btn;btn.classList.add('playing');btn.textContent='⏹ Stop';
-  var voices=speechSynthesis.getVoices()||[];
-  var voice=null;
-  var langVoices=voices.filter(function(v){return v.lang&&v.lang.toLowerCase().indexOf(lang.slice(0,2))===0;});
-  voice=langVoices.filter(function(v){return /female|woman|zira|samantha|veena|priya|kavya|ananya/i.test(v.name);})[0]||langVoices[0]||null;
-  /* Speak sentence by sentence: one long utterance stops midway on
-     some phones (Sujitha, 2026-12-23). */
-  for(var idx=start;idx<pts.length;idx++){
-    (function(pt,idx){
-      var text=pt.textContent.trim().replace(/\s+/g,' ');
-      var parts=text.match(/[^.;!?]+[.;!?]?/g)||[text];
-      parts=parts.map(function(x){return x.trim();}).filter(function(x){return x.length>1;});
-      if(!parts.length)parts=[text];
-      parts.forEach(function(part,pi){
-        var u=new SpeechSynthesisUtterance(part);
-        u.lang=lang;u.rate=0.78;u.pitch=1.05;if(voice)u.voice=voice;
-        if(pi===0)u.onstart=function(){currentIndex[boxId]=idx;clearHighlight();pt.classList.add('reading');pt.scrollIntoView({block:'center',behavior:'smooth'});};
-        if(pi===parts.length-1)u.onend=function(){
-          if(idx===pts.length-1){savedIndex[boxId]=0;currentIndex[boxId]=0;
-            clearHighlight();
-            if(playingBtn===btn){btn.classList.remove('playing');btn.textContent=btn.dataset.label;playingBtn=null;}
-          } else { savedIndex[boxId]=idx+1; }
-        };
-        speechSynthesis.speak(u);
-      });
-    })(pts[idx],idx);
+  playingBtn=btn;btn.classList.add('playing');btn.textContent='\u23F9 Stop';
+  var kind=boxId==='englishBox'?'english':'tamil';
+  function playAt(idx){
+    if(playingBtn!==btn)return;
+    if(idx>=pts.length){savedIndex[boxId]=0;currentIndex[boxId]=0;
+      btn.classList.remove('playing');btn.textContent=btn.dataset.label;playingBtn=null;clearHighlight();return;}
+    currentIndex[boxId]=idx;savedIndex[boxId]=idx;
+    clearHighlight();pts[idx].classList.add('reading');
+    pts[idx].scrollIntoView({block:'center',behavior:'smooth'});
+    currentAudio=new Audio(AUDIO_BASE+kind+'-'+(idx+1)+'.mp3?v=20261223');
+    currentAudio.onended=function(){savedIndex[boxId]=idx+1;playAt(idx+1);};
+    currentAudio.onerror=function(){savedIndex[boxId]=idx+1;playAt(idx+1);};
+    currentAudio.play();
   }
+  playAt(start);
 }
 var ta=document.getElementById('tamilAudioBtn');
 var ea=document.getElementById('englishAudioBtn');
