@@ -255,6 +255,26 @@ footer { text-align: center; color: #888; font-size: 14px; margin-top: 20px; fon
 
 <div class="assigndialog" id="assignDialog"><div class="card">
 <h2>உங்களுக்கு கொடுக்கப்பட்ட ஜெப விவரங்கள்</h2>
+<div style="display:flex;gap:8px;justify-content:center;margin:8px 0">
+<button type="button" id="jvTamilAudioBtn" style="flex:1;padding:12px;border-radius:12px;border:3px solid #7c2d12;background:#fff7ed;font-size:18px;font-weight:900">🔊 Tamil Audio</button>
+<button type="button" id="jvEnglishBtn" style="flex:1;padding:12px;border-radius:12px;border:3px solid #1e3a8a;background:#eff6ff;font-size:18px;font-weight:900">English</button>
+<button type="button" id="jvEnglishAudioBtn" hidden style="flex:1;padding:12px;border-radius:12px;border:3px solid #1e3a8a;background:#dbeafe;font-size:18px;font-weight:900">🔊 English Audio</button>
+</div>
+<div id="jvEnglishPoints" hidden style="text-align:left;font-size:18px;line-height:1.6;background:#eff6ff;border:3px solid #1e3a8a;border-radius:14px;padding:12px;margin:8px 0">
+<b>Family prayer points</b><ol>
+<li>Husband, wife and children do memory verse, Bible reading and prayer, post in the group, and join at least one ministry.</li>
+<li>The Lord bless the work of their hands.</li>
+<li>The Lord guide and bless this family.</li>
+<li>The Lord strengthen husband and wife relationship.</li>
+<li>Those waiting for a child and for marriage.</li>
+<li>Birthday and wedding day today.</li></ol>
+<b>Child prayer points</b><ol>
+<li>Child does memory verse, Bible reading and prayer, posts in the group, and joins Saturday Sunday Class.</li>
+<li>Holy Spirit help to study easily.</li>
+<li>The Lord guide and bless this child.</li>
+<li>Obedience to parents.</li>
+<li>Children having birthday today.</li></ol>
+</div>
 <div class="assignsec assignsec-family"><div class="assignbar assignbar-family">எக்காள தொனி குடும்பம்</div><div class="assignname assignname-family" id="assignFamily"></div><ol class="pointlist pointlist-family" id="assignFamilyPoints" hidden>
 <li>இந்த குடும்பத்தில் கணவன், மனைவி மற்றும் பிள்ளைகள் - மனப்பாட வசனம், வேத வாசிப்பு, ஜெபம் செய்து குரூப்பில் போடவும், மற்றும் குறைந்தபட்சம் ஒரு ஊழியங்களில் இணைந்து செயல்படவும் ஜெபிப்போம்.</li>
 <li>கையிட்டு செய்கிற தொழில்களை கர்த்தர் ஆசீர்வதிக்க ஜெபிப்போம்.</li>
@@ -1180,6 +1200,31 @@ function attach(input){
   });
 }
 /* Typed names stay exactly as typed (Sujitha, 2026-12-22): no live English->Tamil conversion on Join/night inputs. */
+})();
+</script>
+
+<script>
+(function(){
+var cur=null,curBtn=null;
+function play(btn,file){
+  if(curBtn===btn){cur.pause();cur=null;curBtn=null;btn.textContent=btn.dataset.label;return;}
+  if(cur){cur.pause();if(curBtn)curBtn.textContent=curBtn.dataset.label;}
+  if(!btn.dataset.label)btn.dataset.label=btn.textContent;
+  cur=new Audio('https://sujithasamuel30.github.io/ekkala-thoni-whatsapp-reply/jv-audio/'+file);
+  curBtn=btn;btn.textContent='⏹ Stop';
+  cur.onended=function(){btn.textContent=btn.dataset.label;cur=null;curBtn=null;};
+  cur.play();
+}
+var ta=document.getElementById('jvTamilAudioBtn');
+var ea=document.getElementById('jvEnglishAudioBtn');
+var eb=document.getElementById('jvEnglishBtn');
+if(ta)ta.onclick=function(){play(ta,'tamil.mp3?v=20261223');};
+if(ea)ea.onclick=function(){play(ea,'english.mp3?v=20261223');};
+if(eb)eb.onclick=function(){
+  var box=document.getElementById('jvEnglishPoints');
+  var show=box.hidden;box.hidden=!show;ea.hidden=!show;
+  eb.textContent=show?'⬅ Tamil':'English';
+};
 })();
 </script>
 </body></html>
