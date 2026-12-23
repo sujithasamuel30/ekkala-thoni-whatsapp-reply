@@ -31,7 +31,7 @@
   .addbox{border:3px dashed #d97706;border-radius:16px;padding:14px;margin:14px 0;background:#fffbeb}
   .addbox label{display:block;font-size:18px;font-weight:bold;color:#92400e;margin-bottom:9px;line-height:1.45;text-align:center}
   .addbox input{width:100%;font-size:20px;padding:12px;border:2px solid #d97706;border-radius:12px;text-align:left}
-  .addbtn{width:100%;margin-top:10px;background:#d97706;color:#fff;border:0;border-radius:12px;padding:13px;font-size:20px;font-weight:bold;cursor:pointer;min-height:56px}
+  .addbtn{width:100%;margin-top:10px;background:#d97706;color:#fff;border:0;border-radius:12px;padding:8px;font-size:34px;line-height:1.2;font-weight:bold;cursor:pointer;min-height:60px}
   .send{width:100%;background:#16a34a;color:#fff;border:0;border-radius:16px;padding:16px 8px;font-size:21px;font-weight:bold;cursor:pointer;margin-top:10px;min-height:64px;white-space:nowrap;text-align:center}
   .msg{text-align:center;font-size:19px;font-weight:bold;color:#166534;margin:12px 0;line-height:1.5}
   .hint{text-align:center;font-size:18px;font-weight:bold;color:#1d4ed8;margin:14px 0 8px;line-height:1.5}
@@ -231,7 +231,7 @@ function renderInside(){
     }else{
       html+='<div class="addbox"><label>பதிலா Host பண்றவங்க பெயர் type பண்ணுங்கள்</label>'
         +'<input id="repHost" value="'+esc(draft.replacementHost)+'" placeholder="பெயர்">'
-        +'<button class="addbtn" onclick="confirmRep()">➕</button></div>';
+        +'<button class="addbtn" onclick="confirmRep()">+</button></div>';
     }
   }
   html+='<div class="hint">வந்தவங்களை touch பண்ணுங்கள் 👇</div>';
@@ -245,7 +245,7 @@ function renderInside(){
     html+='<div class="name present">'+esc(n)+'<span class="tick">✅ Present</span></div>';
   });
   html+='<div class="addbox"><label>➕ வராதவங்களுக்கு பதிலா வந்தவங்க பெயர் type பண்ணுங்கள்</label>'
-    +'<input id="addName" placeholder="பெயர்"><button class="addbtn" onclick="addName()">➕</button></div>';
+    +'<input id="addName" placeholder="பெயர்"><button class="addbtn" onclick="addName()">+</button></div>';
   html+='<button class="send" onclick="sendAtt()">✅ Send</button>';
   if(msg)html+='<div class="msg">'+esc(msg)+'</div>';
   app.innerHTML=html;
