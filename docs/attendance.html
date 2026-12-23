@@ -105,7 +105,7 @@ var DAYTA=['ஞாயிற்றுக்கிழமை','திங்கட�
 var app=document.getElementById('app');
 var saved={};       /* date|part -> attendance record */
 var booked={};      /* date|part -> [{name,slot}] */
-var viewDate=null, openPart=null, draft=null, msg='', viewMode='days';
+var viewDate=null, openPart=null, draft=null, msg='', viewMode='days', resultView=null;
 
 function indiaNow(){return new Date(new Date().toLocaleString('en-US',{timeZone:'Asia/Kolkata'}));}
 function iso(d){return d.getFullYear()+'-'+String(d.getMonth()+1).padStart(2,'0')+'-'+String(d.getDate()).padStart(2,'0');}
@@ -127,6 +127,7 @@ function weekDates(){
   var out=[];for(var i=0;i<7;i++){var d=new Date(mon);d.setDate(mon.getDate()+i);out.push(iso(d));}return out;
 }
 function render(){
+  if(resultView){renderResult();return;}
   if(openPart){renderInside();return;}
   var d=parseIso(viewDate);
   var html='<h1>எக்காள தொனி ஊழியங்கள்<br>Attendance</h1>';
@@ -156,6 +157,21 @@ function render(){
   if(msg)html+='<div class="msg">'+esc(msg)+'</div>';
   app.innerHTML=html;
 }
+function renderResult(){
+  var r=resultView;
+  var html='<button class="back" onclick="backResult()">⬅ Back</button>';
+  html+='<h2 style="color:'+r.color+';background:'+r.color+'14;border:3px solid '+r.color+';border-radius:18px;padding:12px 10px">'+esc(r.title)+'</h2>';
+  html+='<div class="date">'+esc(r.dateLine)+'</div>';
+  html+='<div class="msg">✅ Send</div>';
+  html+='<div class="hint" style="color:#16a34a">✅ Present</div>';
+  if(r.present.length)r.present.forEach(function(n){html+='<div class="name present">'+esc(n)+'</div>';});
+  else html+='<div class="hint">—</div>';
+  html+='<div class="hint" style="color:#b91c1c">❌ Absent</div>';
+  if(r.absent.length)r.absent.forEach(function(n){html+='<div class="name" style="border-color:#b91c1c">'+esc(n)+'</div>';});
+  else html+='<div class="hint">—</div>';
+  app.innerHTML=html;window.scrollTo(0,0);
+}
+function backResult(){resultView=null;render();}
 function setDate(w){viewDate=w;viewMode='day';msg='';render();window.scrollTo(0,0);}
 function backDays(){viewMode='days';msg='';render();window.scrollTo(0,0);}
 function openP(id){
@@ -254,7 +270,18 @@ function sendAtt(){
   fetch(API,{method:'POST',headers:{'Content-Type':'application/json'},body:JSON.stringify(payload)})
     .then(function(r){return r.json();})
     .then(function(j){
-      if(j&&j.ok){saved[viewDate+'|'+openPart.id]=j.record;msg='✅ Attendance save ஆச்சு';openPart=null;draft=null;render();}
+      if(j&&j.ok){
+        saved[viewDate+'|'+openPart.id]=j.record;
+        var pres=[],abs=[];
+        if(draft.host){if(draft.hostPresent)pres.push('Host: '+draft.host);else if(draft.hostAbsent)abs.push('Host: '+draft.host);}
+        if(draft.hostAbsent&&draft.replacementHost)pres.push('பதிலா Host: '+draft.replacementHost);
+        draft.names.forEach(function(b){if(draft.present[norm(b.name)])pres.push(b.name);else abs.push(b.name);});
+        draft.added.forEach(function(n){if(pres.indexOf(n)<0)pres.push(n);});
+        resultView={title:openPart.tamil,color:openPart.color,
+          dateLine:DAYTA[parseIso(viewDate).getDay()]+' · '+disp(viewDate)+' · '+openPart.time,
+          present:pres,absent:abs};
+        msg='';openPart=null;draft=null;render();
+      }
       else{msg='Save ஆகல, திரும்ப Send பண்ணுங்கள்';renderInside();}
     })
     .catch(function(){msg='Save ஆகல, திரும்ப Send பண்ணுங்கள்';renderInside();});
