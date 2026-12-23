@@ -260,6 +260,10 @@ footer { text-align: center; color: #888; font-size: 14px; margin-top: 20px; fon
 <button type="button" id="jvEnglishBtn" style="flex:1;padding:12px;border-radius:12px;border:3px solid #1e3a8a;background:#eff6ff;color:#1e3a8a;font-size:18px;font-weight:900">English</button>
 <button type="button" id="jvEnglishAudioBtn" hidden style="flex:1;padding:12px;border-radius:12px;border:3px solid #1e3a8a;background:#dbeafe;color:#1e3a8a;font-size:18px;font-weight:900">🔊 English Audio</button>
 </div>
+<div style="display:flex;gap:8px;justify-content:center;margin:8px 0">
+<button type="button" id="jvTamilRestartBtn" style="flex:1;padding:10px;border-radius:12px;border:3px solid #7c2d12;background:#ffedd5;color:#7c2d12;font-size:17px;font-weight:900">🔁 முதல் point-ல இருந்து கேட்க</button>
+<button type="button" id="jvEnglishRestartBtn" hidden style="flex:1;padding:10px;border-radius:12px;border:3px solid #1e3a8a;background:#dbeafe;color:#1e3a8a;font-size:17px;font-weight:900">🔁 Listen from first point</button>
+</div>
 <div id="jvEnglishPoints" hidden style="text-align:left;font-size:18px;line-height:1.6;background:#eff6ff;border:3px solid #1e3a8a;border-radius:14px;padding:12px;margin:8px 0">
 <b>Family prayer points</b><ol>
 <li>Husband, wife and children do memory verse, Bible reading and prayer, post in the group, and join at least one ministry.</li>
@@ -1205,25 +1209,47 @@ function attach(input){
 
 <script>
 (function(){
-var cur=null,curBtn=null;
-function play(btn,file){
-  if(curBtn===btn){cur.pause();cur=null;curBtn=null;btn.textContent=btn.dataset.label;return;}
-  if(cur){cur.pause();if(curBtn)curBtn.textContent=curBtn.dataset.label;}
-  if(!btn.dataset.label)btn.dataset.label=btn.textContent;
-  cur=new Audio('https://sujithasamuel30.github.io/ekkala-thoni-whatsapp-reply/jv-audio/'+file);
-  curBtn=btn;btn.textContent='⏹ Stop';
-  cur.onended=function(){btn.textContent=btn.dataset.label;cur=null;curBtn=null;};
-  cur.play();
+var cur=null,curBtn=null,saved={tamil:0,english:0},current={tamil:0,english:0};
+var files=[];for(var i=1;i<=6;i++)files.push('family-'+i);for(var j=1;j<=5;j++)files.push('kid-'+j);
+function lis(){return document.querySelectorAll('#assignFamilyPoints li, #assignKidPoints li');}
+function highlight(idx){lis().forEach(function(li,k){li.style.background=k===idx?'#fef08a':'';li.style.borderRadius='10px';});}
+function stop(save){
+  if(cur){cur.pause();cur=null;}
+  if(curBtn){var lang=curBtn.dataset.lang;if(save)saved[lang]=current[lang];
+    curBtn.textContent=saved[lang]>0?(lang==='english'?'\u25B6 Continue':'\u25B6 \u0BA4\u0BCA\u0B9F\u0BB0\u0BB5\u0BC1\u0BAE\u0BCD'):curBtn.dataset.label;curBtn=null;}
+  highlight(-1);
 }
-var ta=document.getElementById('jvTamilAudioBtn');
-var ea=document.getElementById('jvEnglishAudioBtn');
-var eb=document.getElementById('jvEnglishBtn');
-if(ta)ta.onclick=function(){play(ta,'tamil.mp3?v=20261223');};
-if(ea)ea.onclick=function(){play(ea,'english.mp3?v=20261223');};
+function play(btn,lang,from){
+  if(curBtn===btn&&from==null){stop(true);return;}
+  stop(true);
+  if(!btn.dataset.label)btn.dataset.label=btn.textContent;
+  btn.dataset.lang=lang;curBtn=btn;btn.textContent='\u23F9 Stop';
+  var idx=(from!=null)?from:(saved[lang]||0);if(idx>=files.length)idx=0;
+  (function at(k){
+    if(curBtn!==btn)return;
+    if(k>=files.length){saved[lang]=0;current[lang]=0;stop(false);btn.textContent=btn.dataset.label;return;}
+    current[lang]=k;saved[lang]=k;highlight(k);
+    var li=lis()[k];if(li)li.scrollIntoView({block:'center',behavior:'smooth'});
+    cur=new Audio('https://sujithasamuel30.github.io/ekkala-thoni-whatsapp-reply/jv-audio/'+lang+'-'+files[k]+'.mp3?v=20261223');
+    cur.onended=function(){saved[lang]=k+1;at(k+1);};
+    cur.onerror=function(){saved[lang]=k+1;at(k+1);};
+    cur.play();
+  })(idx);
+}
+var ta=document.getElementById('jvTamilAudioBtn'),ea=document.getElementById('jvEnglishAudioBtn'),eb=document.getElementById('jvEnglishBtn');
+var tr=document.getElementById('jvTamilRestartBtn'),er=document.getElementById('jvEnglishRestartBtn');
+if(ta)ta.onclick=function(){play(ta,'tamil');};
+if(ea)ea.onclick=function(){play(ea,'english');};
+if(tr)tr.onclick=function(){saved.tamil=0;play(ta,'tamil',0);};
+if(er)er.onclick=function(){saved.english=0;play(ea,'english',0);};
+lis().forEach(function(li,k){li.style.cursor='pointer';li.onclick=function(){
+  var eng=!document.getElementById('jvEnglishPoints').hidden;
+  play(eng?ea:ta,eng?'english':'tamil',k);};});
 if(eb)eb.onclick=function(){
-  var box=document.getElementById('jvEnglishPoints');
-  var show=box.hidden;box.hidden=!show;ea.hidden=!show;
-  eb.textContent=show?'⬅ Tamil':'English';
+  stop(true);
+  var box=document.getElementById('jvEnglishPoints');var show=box.hidden;
+  box.hidden=!show;ea.hidden=!show;er.hidden=!show;
+  eb.textContent=show?'\u2B05 Tamil':'English';
 };
 })();
 </script>
