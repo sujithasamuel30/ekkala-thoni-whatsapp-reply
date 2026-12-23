@@ -84,6 +84,7 @@ function applyLock(name, showAlready) {
   if (showAlready) {
     note.textContent = name + ', நீங்கள் ஏற்கனவே Chain Prayer செய்து முடித்துவிட்டீர்கள். God bless you.';
     note.className = 'note'; note.hidden = false;
+    showDoneDialog(note.textContent);
   }
 }
 function clearLock() {
@@ -91,6 +92,8 @@ function clearLock() {
   try { localStorage.removeItem(LOCK_KEY); } catch (e) {}
   document.getElementById('nameInput').disabled = false;
   document.getElementById('doneBtn').disabled = false;
+  document.getElementById('doneOverlay').hidden = true;
+  document.getElementById('note').hidden = true;
 }
 function load() {
   fetch(API).then(function(r){ return r.json(); }).then(function(d){
