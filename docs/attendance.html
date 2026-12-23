@@ -166,7 +166,7 @@ function openP(id){
     host:rec?rec.host:hostOf(viewDate,openPart),
     hostPresent:rec?!!rec.hostPresent:false,
     hostAbsent:rec?!!rec.hostAbsent:false,
-    replacementHost:rec?(rec.replacementHost||''):'',
+    replacementHost:rec?(rec.replacementHost||''):'',replAdded:!!(rec&&rec.replacementHost),
     present:{},added:rec?(rec.added||[]).slice():[]
   };
   (rec?rec.present||[]:[]).forEach(function(n){draft.present[norm(n)]=n;});
@@ -178,7 +178,7 @@ function back(){openPart=null;draft=null;render();}
 function toggleHost(){
   if(!draft.hostPresent&&!draft.hostAbsent){draft.hostPresent=true;}
   else if(draft.hostPresent){draft.hostPresent=false;draft.hostAbsent=true;}
-  else{draft.hostAbsent=false;}
+  else{draft.hostAbsent=false;draft.replAdded=false;}
   renderInside();
 }
 function toggleName(i){
@@ -189,7 +189,7 @@ function toggleName(i){
 function confirmRep(){
   var inp=document.getElementById('repHost');var v=inp.value.trim();if(!v)return;
   if(!/^(sis|bro)\./i.test(v))v='Sis. '+v;
-  draft.replacementHost=v;msg='✅ பதிலா Host add ஆச்சு: '+v;renderInside();
+  draft.replacementHost=v;draft.replAdded=true;msg='';renderInside();
 }
 function addName(){
   var inp=document.getElementById('addName');var v=inp.value.trim();if(!v)return;
@@ -208,12 +208,13 @@ function renderInside(){
       +'<span class="tick">'+tick+'</span></div>';
   }
   if(draft.hostAbsent){
-    html+='<div class="addbox"><label>பதிலா Host பண்றவங்க பெயர் type பண்ணுங்கள்</label>'
-      +'<input id="repHost" value="'+esc(draft.replacementHost)+'" placeholder="பெயர்">'
-      +'<button class="addbtn" onclick="confirmRep()">➕ Add பண்ணுங்கள்</button></div>';
-    if(draft.replacementHost&&draft.replacementHost.trim()){
+    if(draft.replAdded&&draft.replacementHost&&draft.replacementHost.trim()){
       html+='<div class="name present">பதிலா Host: '+esc(draft.replacementHost)
         +'<span class="tick">✅ Add ஆச்சு</span></div>';
+    }else{
+      html+='<div class="addbox"><label>பதிலா Host பண்றவங்க பெயர் type பண்ணுங்கள்</label>'
+        +'<input id="repHost" value="'+esc(draft.replacementHost)+'" placeholder="பெயர்">'
+        +'<button class="addbtn" onclick="confirmRep()">➕ Add பண்ணுங்கள்</button></div>';
     }
   }
   html+='<div class="hint">வந்தவங்களை touch பண்ணுங்கள் 👇</div>';
