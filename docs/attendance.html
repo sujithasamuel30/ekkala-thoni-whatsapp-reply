@@ -105,7 +105,7 @@ var DAYTA=['ஞாயிற்றுக்கிழமை','திங்கட�
 var app=document.getElementById('app');
 var saved={};       /* date|part -> attendance record */
 var booked={};      /* date|part -> [{name,slot}] */
-var viewDate=null, openPart=null, draft=null, msg='';
+var viewDate=null, openPart=null, draft=null, msg='', viewMode='days';
 
 function indiaNow(){return new Date(new Date().toLocaleString('en-US',{timeZone:'Asia/Kolkata'}));}
 function iso(d){return d.getFullYear()+'-'+String(d.getMonth()+1).padStart(2,'0')+'-'+String(d.getDate()).padStart(2,'0');}
@@ -130,11 +130,17 @@ function render(){
   if(openPart){renderInside();return;}
   var d=parseIso(viewDate);
   var html='<h1>எக்காள தொனி ஊழியங்கள்<br>Attendance</h1>';
+  if(viewMode==='days'){
+    html+='<div class="hint">👉 நாளை touch பண்ணுங்கள்</div>';
+    html+='<div class="days">'+weekDates().map(function(w){
+      var wd=parseIso(w);
+      return '<button class="day'+(w===viewDate?' on':'')+'" onclick="setDate(\''+w+'\')">'+DAYTA[wd.getDay()]+'</button>';
+    }).join('')+'</div>';
+    if(msg)html+='<div class="msg">'+esc(msg)+'</div>';
+    app.innerHTML=html;return;
+  }
+  html+='<button class="back" onclick="backDays()">⬅ Back</button>';
   html+='<div class="date">'+DAYTA[d.getDay()]+' · '+disp(viewDate)+'</div>';
-  html+='<div class="days">'+weekDates().map(function(w){
-    var wd=parseIso(w);
-    return '<button class="day'+(w===viewDate?' on':'')+'" onclick="setDate(\''+w+'\')">'+DAYTA[wd.getDay()]+'</button>';
-  }).join('')+'</div>';
   var todays=PARTS.filter(function(p){return p.days.indexOf(d.getDay())>=0;});
   if(!todays.length)html+='<div class="hint">இந்த நாளில் ஊழியம் இல்லை</div>';
   todays.forEach(function(p){
@@ -150,7 +156,8 @@ function render(){
   if(msg)html+='<div class="msg">'+esc(msg)+'</div>';
   app.innerHTML=html;
 }
-function setDate(w){viewDate=w;msg='';render();}
+function setDate(w){viewDate=w;viewMode='day';msg='';render();window.scrollTo(0,0);}
+function backDays(){viewMode='days';msg='';render();window.scrollTo(0,0);}
 function openP(id){
   openPart=partById(id);msg='';
   var rec=saved[viewDate+'|'+id];
