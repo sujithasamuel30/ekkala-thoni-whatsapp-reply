@@ -162,13 +162,17 @@ function renderResult(){
   var html='<button class="back" onclick="backResult()">⬅ Back</button>';
   html+='<h2 style="color:'+r.color+';background:'+r.color+'14;border:3px solid '+r.color+';border-radius:18px;padding:12px 10px">'+esc(r.title)+'</h2>';
   html+='<div class="date">'+esc(r.dateLine)+'</div>';
-  html+='<div class="msg">✅ Send</div>';
-  html+='<div class="hint" style="color:#16a34a">✅ Present</div>';
+  html+='<div style="text-align:center;margin:10px 0 16px"><span style="display:inline-block;background:#16a34a;color:#fff;font-size:20px;font-weight:bold;border-radius:999px;padding:8px 26px">✅ Send</span></div>';
+  html+='<div style="background:linear-gradient(180deg,#f0fdf4,#dcfce7);border:3px solid #16a34a;border-radius:18px;padding:14px 16px;margin:14px 0">';
+  html+='<div style="text-align:center;margin-bottom:10px"><span style="display:inline-block;background:#16a34a;color:#fff;font-size:22px;font-weight:bold;border-radius:999px;padding:7px 30px">✅ Present</span></div>';
   if(r.present.length)r.present.forEach(function(n,i){html+='<div style="font-size:21px;font-weight:bold;color:#166534;line-height:1.7;padding:2px 6px">'+(i+1)+'. '+esc(n)+'</div>';});
   else html+='<div class="hint">—</div>';
-  html+='<div class="hint" style="color:#b91c1c">❌ Absent</div>';
+  html+='</div>';
+  html+='<div style="background:linear-gradient(180deg,#fef2f2,#fee2e2);border:3px solid #b91c1c;border-radius:18px;padding:14px 16px;margin:14px 0">';
+  html+='<div style="text-align:center;margin-bottom:10px"><span style="display:inline-block;background:#b91c1c;color:#fff;font-size:22px;font-weight:bold;border-radius:999px;padding:7px 30px">❌ Absent</span></div>';
   if(r.absent.length)r.absent.forEach(function(n,i){html+='<div style="font-size:21px;font-weight:bold;color:#b91c1c;line-height:1.7;padding:2px 6px">'+(i+1)+'. '+esc(n)+'</div>';});
   else html+='<div class="hint">—</div>';
+  html+='</div>';
   html+='<button class="send" style="background:#d97706;margin-top:18px" onclick="changeResult()">✏️ Change</button>';
   app.innerHTML=html;window.scrollTo(0,0);
 }
