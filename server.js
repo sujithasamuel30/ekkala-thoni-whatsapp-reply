@@ -455,7 +455,7 @@ function loadPrayerDone() {
     // Tue 22 Dec 2026 saved list (same repair, 2026-12-22):
     // attendance roster push restarted Render and wiped it, so
     // previous/perfect showed Monday. Exact pre-push snapshot list.
-    if (today >= '2026-12-22' && (!week['2026-12-22'] || !week['2026-12-22'].length)) {
+    if (today >= '2026-12-22' && (!week['2026-12-22'] || week['2026-12-22'].indexOf('Sis. Rachel') < 0)) {
       week['2026-12-22'] = ['Sis. Rachel', 'Sis. அணி', 'Sis. ஜாய்தாசன்', 'Sis. சாந்தி சுரேஷ்', 'Sis. ஸ்ரீலதா', 'Sis. சுஜிதா', 'Sis. ஜூலி நெல்சன்', 'Sis. ஜேனட் செல்வின்', 'Sis. ரூபி', 'Sis. ஹில்சியா', 'Sis. ஸ்டெல்லா எஸ்தர்', 'Sis. வசந்தா', 'Sis. அனிதா D', 'Sis. சுபா'];
     }
   }
