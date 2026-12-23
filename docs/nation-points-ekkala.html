@@ -913,7 +913,7 @@ function stopAudio(){
   }
 }
 function playAudio(btn, boxId, lang, fromIndex){
-  if(playingBtn===btn){stopAudio();return;}
+  if(playingBtn===btn&&fromIndex==null){stopAudio();return;}
   stopAudio();
   if(!window.speechSynthesis){alert('Audio indha phone-la varala.');return;}
   var pts=document.querySelectorAll('#'+boxId+' .point');
