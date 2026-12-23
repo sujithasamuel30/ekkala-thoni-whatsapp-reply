@@ -424,4 +424,36 @@ function attach(input){
 /* Typed new-person name stays exactly as typed (Sujitha, 2026-12-22): no live English->Tamil conversion. */
 })();
 </script>
+
+<script>
+/* Daily audio (Sujitha, 2026-12-23): spoken Tamil + Indian English for
+   verse / reading / prayer. Files: daily-audio/YYYY-MM-DD-<part>-<lang>.mp3
+   Generate new files each day with the WEEK update. */
+(function(){
+var cur=null,curBtn=null;
+function indiaKey(){var ist=new Date(Date.now()+19800000);ist.setMinutes(ist.getMinutes()-270);return ist.getFullYear()+'-'+('0'+(ist.getMonth()+1)).slice(-2)+'-'+('0'+ist.getDate()).slice(-2);}
+function play(btn,part,lang){
+  if(curBtn===btn){cur.pause();cur=null;curBtn=null;btn.textContent=btn.dataset.label;return;}
+  if(cur){cur.pause();if(curBtn)curBtn.textContent=curBtn.dataset.label;}
+  if(!btn.dataset.label)btn.dataset.label=btn.textContent;
+  cur=new Audio('https://sujithasamuel30.github.io/ekkala-thoni-whatsapp-reply/daily-audio/'+indiaKey()+'-'+part+'-'+lang+'.mp3');
+  curBtn=btn;btn.textContent='⏹ Stop';
+  cur.onended=function(){btn.textContent=btn.dataset.label;cur=null;curBtn=null;};
+  cur.onerror=function(){btn.textContent=btn.dataset.label;cur=null;curBtn=null;};
+  cur.play();
+}
+[['verseTa','verse'],['readingTa','reading'],['prayerTa','prayer']].forEach(function(pair){
+  var el=document.getElementById(pair[0]);if(!el)return;
+  var row=document.createElement('div');
+  row.style.cssText='display:flex;gap:8px;justify-content:center;margin:10px 0';
+  [['🔊 Tamil Audio','tamil'],['🔊 English Audio','english']].forEach(function(b){
+    var btn=document.createElement('button');btn.type='button';btn.textContent=b[0];
+    btn.style.cssText='flex:1;max-width:260px;padding:12px;border-radius:12px;border:3px solid #7c2d12;background:#fff7ed;font-size:18px;font-weight:900';
+    btn.onclick=function(){play(btn,pair[1],b[1]);};
+    row.appendChild(btn);
+  });
+  el.parentNode.insertBefore(row,el.nextSibling);
+});
+})();
+</script>
 </body></html>
