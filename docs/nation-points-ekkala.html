@@ -925,7 +925,8 @@ function playAudio(btn, boxId, lang, fromIndex){
   playingBtn=btn;btn.classList.add('playing');btn.textContent='⏹ Stop';
   var voices=speechSynthesis.getVoices()||[];
   var voice=null;
-  for(var i=0;i<voices.length;i++){if(voices[i].lang&&voices[i].lang.toLowerCase().indexOf(lang.slice(0,2))===0){voice=voices[i];break;}}
+  var langVoices=voices.filter(function(v){return v.lang&&v.lang.toLowerCase().indexOf(lang.slice(0,2))===0;});
+  voice=langVoices.filter(function(v){return /female|woman|zira|samantha|veena|priya|kavya|ananya/i.test(v.name);})[0]||langVoices[0]||null;
   /* Speak sentence by sentence: one long utterance stops midway on
      some phones (Sujitha, 2026-12-23). */
   for(var idx=start;idx<pts.length;idx++){
@@ -936,7 +937,7 @@ function playAudio(btn, boxId, lang, fromIndex){
       if(!parts.length)parts=[text];
       parts.forEach(function(part,pi){
         var u=new SpeechSynthesisUtterance(part);
-        u.lang=lang;u.rate=0.9;if(voice)u.voice=voice;
+        u.lang=lang;u.rate=0.78;u.pitch=1.05;if(voice)u.voice=voice;
         if(pi===0)u.onstart=function(){currentIndex[boxId]=idx;clearHighlight();pt.classList.add('reading');pt.scrollIntoView({block:'center',behavior:'smooth'});};
         if(pi===parts.length-1)u.onend=function(){
           if(idx===pts.length-1){savedIndex[boxId]=0;currentIndex[boxId]=0;
