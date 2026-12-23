@@ -164,13 +164,15 @@ function renderResult(){
   html+='<div class="date">'+esc(r.dateLine)+'</div>';
   html+='<div class="msg">✅ Send</div>';
   html+='<div class="hint" style="color:#16a34a">✅ Present</div>';
-  if(r.present.length)r.present.forEach(function(n){html+='<div class="name present">'+esc(n)+'</div>';});
+  if(r.present.length)r.present.forEach(function(n,i){html+='<div style="font-size:21px;font-weight:bold;color:#166534;line-height:1.7;padding:2px 6px">'+(i+1)+'. '+esc(n)+'</div>';});
   else html+='<div class="hint">—</div>';
   html+='<div class="hint" style="color:#b91c1c">❌ Absent</div>';
-  if(r.absent.length)r.absent.forEach(function(n){html+='<div class="name" style="border-color:#b91c1c">'+esc(n)+'</div>';});
+  if(r.absent.length)r.absent.forEach(function(n,i){html+='<div style="font-size:21px;font-weight:bold;color:#b91c1c;line-height:1.7;padding:2px 6px">'+(i+1)+'. '+esc(n)+'</div>';});
   else html+='<div class="hint">—</div>';
+  html+='<button class="send" style="background:#d97706;margin-top:18px" onclick="changeResult()">✏️ Change</button>';
   app.innerHTML=html;window.scrollTo(0,0);
 }
+function changeResult(){var id=resultView.partId;resultView=null;openP(id);}
 function backResult(){resultView=null;render();}
 function setDate(w){viewDate=w;viewMode='day';msg='';render();window.scrollTo(0,0);}
 function backDays(){viewMode='days';msg='';render();window.scrollTo(0,0);}
@@ -277,7 +279,7 @@ function sendAtt(){
         if(draft.hostAbsent&&draft.replacementHost)pres.push('பதிலா Host: '+draft.replacementHost);
         draft.names.forEach(function(b){if(draft.present[norm(b.name)])pres.push(b.name);else abs.push(b.name);});
         draft.added.forEach(function(n){if(pres.indexOf(n)<0)pres.push(n);});
-        resultView={title:openPart.tamil,color:openPart.color,
+        resultView={partId:openPart.id,title:openPart.tamil,color:openPart.color,
           dateLine:DAYTA[parseIso(viewDate).getDay()]+' · '+disp(viewDate)+' · '+openPart.time,
           present:pres,absent:abs};
         msg='';openPart=null;draft=null;render();
