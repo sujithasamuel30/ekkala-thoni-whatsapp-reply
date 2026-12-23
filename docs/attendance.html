@@ -208,8 +208,13 @@ function renderInside(){
       +'<span class="tick">'+tick+'</span></div>';
   }
   if(draft.hostAbsent){
-    html+='<div class="addbox"><label>பதிலா Host பண்றவங்க பெயர் type பண்ணுங்கள்</label>'
-      +'<input id="repHost" value="'+esc(draft.replacementHost)+'" placeholder="பெயர்"></div>';
+    if(draft.replAdded&&draft.replacementHost&&draft.replacementHost.trim()){
+      html+='<div class="name present">பதிலா Host: '+esc(draft.replacementHost)+'</div>';
+    }else{
+      html+='<div class="addbox"><label>பதிலா Host பண்றவங்க பெயர் type பண்ணுங்கள்</label>'
+        +'<input id="repHost" value="'+esc(draft.replacementHost)+'" placeholder="பெயர்">'
+        +'<button class="addbtn" onclick="confirmRep()">➕</button></div>';
+    }
   }
   html+='<div class="hint">வந்தவங்களை touch பண்ணுங்கள் 👇</div>';
   draft.names.forEach(function(b,i){
@@ -222,7 +227,7 @@ function renderInside(){
     html+='<div class="name present">'+esc(n)+'<span class="tick">✅ Present</span></div>';
   });
   html+='<div class="addbox"><label>➕ வராதவங்களுக்கு பதிலா வந்தவங்க பெயர் type பண்ணுங்கள்</label>'
-    +'<input id="addName" placeholder="பெயர்"></div>';
+    +'<input id="addName" placeholder="பெயர்"><button class="addbtn" onclick="addName()">➕</button></div>';
   html+='<button class="send" onclick="sendAtt()">✅ Send</button>';
   if(msg)html+='<div class="msg">'+esc(msg)+'</div>';
   app.innerHTML=html;
