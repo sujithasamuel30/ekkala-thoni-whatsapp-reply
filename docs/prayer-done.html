@@ -953,7 +953,7 @@ function startVoiceRecording() {
   setVoiceStatus('Microphone அனுமதி கேட்கிறது…', '');
   navigator.mediaDevices.getUserMedia({ audio: true }).then(function(stream) {
     var mime = '';
-    var tryMimes = ['audio/webm;codecs=opus', 'audio/webm', 'audio/ogg;codecs=opus', 'audio/ogg', ''];
+    var tryMimes = ['audio/mp4', 'audio/aac', 'audio/webm;codecs=opus', 'audio/webm', 'audio/ogg;codecs=opus', 'audio/ogg', ''];
     for (var i = 0; i < tryMimes.length; i++) {
       try { if (!tryMimes[i] || MediaRecorder.isTypeSupported(tryMimes[i])) { mime = tryMimes[i]; break; } } catch (e) {}
     }
