@@ -282,7 +282,7 @@ function toggleAttVoice(which){
   }
   navigator.mediaDevices.getUserMedia({audio:true}).then(function(stream){
     attRecStream=stream;attRecChunks=[];attRecWhich=which;
-    attRec=new MediaRecorder(stream);
+    var _am=['audio/mp4','audio/aac','audio/webm;codecs=opus','audio/webm'].filter(function(m){try{return MediaRecorder.isTypeSupported(m)}catch(e){return false}})[0];attRec=_am?new MediaRecorder(stream,{mimeType:_am}):new MediaRecorder(stream);
     attRec.ondataavailable=function(e){if(e.data&&e.data.size)attRecChunks.push(e.data);};
     attRec.onstop=function(){
       clearInterval(attRecTimer);attRecTimer=null;
