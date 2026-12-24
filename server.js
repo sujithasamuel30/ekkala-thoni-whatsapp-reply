@@ -1440,7 +1440,7 @@ const server = http.createServer((req, res) => {
   // Page content still lives on GitHub Pages (daily updates push
   // there); this route fetches and re-serves it, rewriting inner
   // GitHub links back to this host. Old GitHub links keep working.
-  if (req.method === 'GET' && (/^\/[A-Za-z0-9_-]+\.(html|png|jpg|jpeg|gif|webp|svg)$/.test(url.pathname) || url.pathname === '/daily' || url.pathname === '/worship' || url.pathname === '/nation' || url.pathname === '/nation-done' || url.pathname === '/links' || url.pathname === '/attendance' || url.pathname === '/night-chain' || url.pathname === '/main' || url.pathname === '/zoom')) {
+  if (req.method === 'GET' && (/^\/(daily-audio|nation-audio|jv-audio)\/[A-Za-z0-9_-]+\.mp3$/.test(url.pathname) || /^\/[A-Za-z0-9_-]+\.(html|png|jpg|jpeg|gif|webp|svg)$/.test(url.pathname) || url.pathname === '/daily' || url.pathname === '/worship' || url.pathname === '/nation' || url.pathname === '/nation-done' || url.pathname === '/links' || url.pathname === '/attendance' || url.pathname === '/night-chain' || url.pathname === '/main' || url.pathname === '/zoom')) {
     const page = url.pathname === '/daily' ? 'daily-verse.html'
       : url.pathname === '/worship' ? 'worship-songs-v4.html'
       : url.pathname === '/nation' ? 'nation-points-ekkala.html'
