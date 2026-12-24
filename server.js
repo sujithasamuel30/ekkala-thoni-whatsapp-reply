@@ -462,8 +462,8 @@ function loadPrayerDone() {
     // Thursday pushes restarted Render and wiped Wednesday, so the
     // Mon-Thu perfect list dropped 11 -> 0 and previous showed Tue.
     // Exact lists from the daily backups (Wed perfect was 11).
-    if (today >= '2026-12-23' && (!week['2026-12-23'] || !week['2026-12-23'].length)) {
-      week['2026-12-23'] = cleanList(['Sis. அணி', 'Sis. ஜேனட் செல்வின்', 'Sis. வசந்தா', 'Sis. ஜூலி நெல்சன்', 'Sis. சாந்தி சுரேஷ்', 'Sis. ஸ்டெல்லா எஸ்தர்', 'Sis. Rachel', 'Sis. ஜாய்தாசன்', 'Sis. ரூபி', 'Sis. அனிதா D', 'Sis. ஸ்ரீலதா', 'Sis. சுஜிதா']);
+    if (today >= '2026-12-23' && (!week['2026-12-23'] || week['2026-12-23'].indexOf('Sis. Rachel') < 0)) {
+      week['2026-12-23'] = ['Sis. அணி', 'Sis. ஜேனட் செல்வின்', 'Sis. வசந்தா', 'Sis. ஜூலி நெல்சன்', 'Sis. சாந்தி சுரேஷ்', 'Sis. ஸ்டெல்லா எஸ்தர்', 'Sis. Rachel', 'Sis. ஜாய்தாசன்', 'Sis. ரூபி', 'Sis. அனிதா D', 'Sis. ஸ்ரீலதா', 'Sis. சுஜிதா'];
     }
     if (today >= '2026-12-25' && (!week['2026-12-24'] || !week['2026-12-24'].length)) {
       week['2026-12-24'] = ['Sis. ஸ்டெல்லா எஸ்தர்', 'Sis. ஜாய்தாசன்', 'Sis. வசந்தா', 'Sis. சாந்தி சுரேஷ்', 'Sis. ஜேனட் செல்வின்', 'Sis. சுஜிதா', 'Sis. அனிதா D', 'Sis. Rachel', 'Sis. ஹில்சியா', 'Sis. ஸ்ரீலதா', 'Sis. ரோஸ்மேரி பிரான்சிஸ்'];
