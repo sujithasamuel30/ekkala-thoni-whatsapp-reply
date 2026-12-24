@@ -431,7 +431,7 @@ function attach(input){
    Files: daily-audio/YYYY-MM-DD-<part>-<lang>.mp3, generate daily. */
 (function(){
 var cur=null,curBtn=null,savedPos={},curKey=null;
-function indiaKey(){var ist=new Date(Date.now()+19800000);ist.setMinutes(ist.getMinutes()-270);return ist.getFullYear()+'-'+('0'+(ist.getMonth()+1)).slice(-2)+'-'+('0'+ist.getDate()).slice(-2);}
+function indiaKey(){var ist=new Date(Date.now()+3600000);return ist.getUTCFullYear()+'-'+('0'+(ist.getUTCMonth()+1)).slice(-2)+'-'+('0'+ist.getUTCDate()).slice(-2);}
 function stop(save){
   if(cur){if(save&&curKey)savedPos[curKey]=cur.currentTime;cur.pause();cur=null;}
   if(curBtn){curBtn.textContent=(curKey&&savedPos[curKey]>1)?(curKey.indexOf('english')>=0?'\u25B6 Continue':'\u25B6 \u0BA4\u0BCA\u0B9F\u0BB0\u0BB5\u0BC1\u0BAE\u0BCD'):curBtn.dataset.label;curBtn=null;}
