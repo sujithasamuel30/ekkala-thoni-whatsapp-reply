@@ -1785,6 +1785,28 @@ const server = http.createServer((req, res) => {
       if (!entry) { res.writeHead(404, { 'Content-Type': 'text/plain' }); res.end('not found'); return; }
       const file = path.join(VOICE_POINTS_DIR, entry.file);
       if (!fs.existsSync(file)) { res.writeHead(404, { 'Content-Type': 'text/plain' }); res.end('audio missing'); return; }
+      // ?format=mp3 — WhatsApp rejects .webm voice shares ("1 item
+      // couldn't be sent", 2026-12-24), so Forward fetches an MP3
+      // converted with ffmpeg (in the Render image). Cached beside
+      // the original; original is served unchanged without format.
+      if (url.searchParams.get('format') === 'mp3' && entry.ext !== 'mp3') {
+        const mp3 = path.join(VOICE_POINTS_DIR, entry.id + '.mp3');
+        const sendMp3 = () => {
+          res.writeHead(200, { 'Content-Type': 'audio/mpeg', 'Content-Length': fs.statSync(mp3).size, 'Content-Disposition': 'attachment; filename="voice.mp3"' });
+          fs.createReadStream(mp3).pipe(res);
+        };
+        if (fs.existsSync(mp3) && fs.statSync(mp3).size > 0) { sendMp3(); return; }
+        execFile('ffmpeg', ['-y', '-i', file, '-vn', '-ac', '1', '-codec:a', 'libmp3lame', '-b:a', '64k', mp3],
+          { timeout: 60000 }, (err) => {
+            if (err || !fs.existsSync(mp3) || !fs.statSync(mp3).size) {
+              log({ event: 'voice_mp3_convert_error', id, error: String(err && err.message || err).slice(0, 200) });
+              if (!res.headersSent) { res.writeHead(500, { 'Content-Type': 'text/plain' }); res.end('convert failed'); }
+              return;
+            }
+            sendMp3();
+          });
+        return;
+      }
       res.writeHead(200, { 'Content-Type': voiceMime(entry.ext), 'Content-Length': fs.statSync(file).size });
       fs.createReadStream(file).pipe(res);
       return;
