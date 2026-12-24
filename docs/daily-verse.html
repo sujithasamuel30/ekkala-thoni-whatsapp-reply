@@ -122,8 +122,10 @@ img,audio,input{max-width:100%}
 /* Daily neat 3-template 2026-12-24 */
 .daily{padding:0!important;overflow:hidden}
 .daily .titlebar{margin:0!important;border-radius:0!important}
-.audioTop{display:flex;gap:6px;justify-content:center;flex-wrap:wrap;padding:8px 10px 2px}
-.audioTop button{flex:1;min-width:118px;padding:8px 6px!important;border-radius:999px!important;border:2px solid #7c2d12!important;background:#fff7ed!important;color:#7c2d12!important;font-size:15px!important;font-weight:900;font-family:inherit;cursor:pointer}
+.audioTop{display:flex;align-items:center;justify-content:center;gap:4px;flex-wrap:wrap;width:100%;margin:0;padding:7px 8px 8px;background:linear-gradient(90deg,var(--wkHead),var(--wkHead2),var(--wkHead));border-top:1px solid rgba(255,255,255,.35);box-shadow:inset 0 -3px 6px rgba(0,0,0,.25)}
+.audioTop button{flex:0 1 auto;min-width:0;padding:2px 4px!important;border:none!important;border-radius:0!important;background:transparent!important;color:#fff!important;font-size:16px!important;font-weight:900;font-family:inherit;cursor:pointer;text-shadow:0 1px 3px rgba(0,0,0,.6);white-space:nowrap}
+.audioTop .audioRestart{font-size:12px!important;opacity:.92;padding:2px 2px!important}
+.audioTop .audioTouch{flex:0 0 100%;text-align:center;color:#fde68a;font-size:13px;font-weight:900;line-height:1.2;text-shadow:0 1px 3px rgba(0,0,0,.6)}
 .shareBtn{width:auto!important;margin:8px auto 12px!important;padding:9px 18px!important;font-size:17px!important;border-radius:999px!important}
 #voiceBox{margin:0!important;border:none!important;border-top:2px dashed rgba(255,215,0,.7)!important;border-radius:0!important;box-shadow:none!important;padding:10px 12px 12px!important;background:linear-gradient(160deg,#052e16,#14532d)!important}
 #voiceToggleBtn{display:block;width:100%;padding:11px;border-radius:999px;border:3px solid #bbf7d0;background:linear-gradient(180deg,#16a34a,#166534);color:#fff;font-size:19px;font-weight:900;font-family:inherit;cursor:pointer}
@@ -522,7 +524,7 @@ function play(btn,part,lang,fromStart){
   var row=document.createElement('div');
   row.className='audioTop';
   var btns={};
-  [['🔊 Tamil Audio','tamil'],['🔊 English Audio','english']].forEach(function(b){
+  [['🔊 Tamil Audio ▶','tamil'],['English Audio ▶','english']].forEach(function(b){
     var btn=document.createElement('button');btn.type='button';btn.textContent=b[0];btns[b[1]]=btn;
     btn.style.cssText='';
     btn.onclick=function(){play(btn,pair[1],b[1],false);};
@@ -530,10 +532,11 @@ function play(btn,part,lang,fromStart){
   });
   [['🔁 முதலில் இருந்து','tamil'],['🔁 From first','english']].forEach(function(b){
     var btn=document.createElement('button');btn.type='button';btn.textContent=b[0];
-    btn.style.cssText='background:#ffedd5!important';
+    btn.className='audioRestart';
     btn.onclick=function(){savedPos[pair[1]+'-'+b[1]]=0;play(btns[b[1]],pair[1],b[1],true);};
     row.appendChild(btn);
   });
+  var hint=document.createElement('div');hint.className='audioTouch';hint.textContent='👉 touch';row.appendChild(hint);
   var tb=el.closest('.daily').querySelector('.titlebar');tb.parentNode.insertBefore(row,tb.nextSibling);
   el.style.cursor='pointer';
   el.onclick=function(){play(btns.tamil,pair[1],'tamil',true);};
