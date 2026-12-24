@@ -446,8 +446,8 @@ function play(btn,part,lang,fromStart){
   cur=new Audio('https://sujithasamuel30.github.io/ekkala-thoni-whatsapp-reply/daily-audio/'+indiaKey()+'-'+key+'.mp3');
   cur.onloadedmetadata=function(){if(!fromStart&&savedPos[key])cur.currentTime=savedPos[key];};
   cur.onended=function(){savedPos[key]=0;stop(false);btn.textContent=btn.dataset.label;};
-  cur.onerror=function(){stop(false);btn.textContent=btn.dataset.label;};
-  cur.play();
+  cur.onerror=function(){btn.textContent='\u26A0 \u0BAE\u0BC0\u0BA3\u0BCD\u0B9F\u0BC1\u0BAE\u0BCD touch';curBtn=null;curKey=null;cur=null;};
+  var pr=cur.play();if(pr&&pr.catch)pr.catch(function(){btn.textContent='\u26A0 \u0BAE\u0BC0\u0BA3\u0BCD\u0B9F\u0BC1\u0BAE\u0BCD touch';curBtn=null;curKey=null;});
 }
 [['verseTa','verse'],['readingTa','reading'],['prayerTa','prayer']].forEach(function(pair){
   var el=document.getElementById(pair[0]);if(!el)return;
