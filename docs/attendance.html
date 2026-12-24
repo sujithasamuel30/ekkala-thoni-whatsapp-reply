@@ -33,6 +33,9 @@
   .addbox input{width:100%;font-size:20px;padding:12px;border:2px solid #d97706;border-radius:12px;text-align:left}
   .addbtn{width:100%;margin-top:10px;background:#d97706;color:#fff;border:0;border-radius:12px;padding:8px;font-size:34px;line-height:1.2;font-weight:bold;cursor:pointer;min-height:60px}
   .send{width:100%;background:#16a34a;color:#fff;border:0;border-radius:16px;padding:16px 8px;font-size:21px;font-weight:bold;cursor:pointer;margin-top:10px;min-height:64px;white-space:nowrap;text-align:center}
+  .voicebtn{width:100%;margin-top:10px;background:linear-gradient(180deg,#16a34a,#166534);color:#fff;border:3px solid #14532d;border-radius:12px;padding:14px 8px;font-size:24px;line-height:1.3;font-weight:bold;cursor:pointer;min-height:64px}
+  .voicebtn.rec{background:linear-gradient(180deg,#dc2626,#b91c1c);border-color:#7f1d1d}
+  .voicestatus{text-align:center;font-size:19px;font-weight:bold;color:#166534;margin-top:10px;line-height:1.5;min-height:28px}
   .msg{text-align:center;font-size:19px;font-weight:bold;color:#166534;margin:12px 0;line-height:1.5}
   .hint{text-align:center;font-size:18px;font-weight:bold;color:#1d4ed8;margin:14px 0 8px;line-height:1.5}
 </style>
@@ -112,6 +115,7 @@ var app=document.getElementById('app');
 var saved={};       /* date|part -> attendance record */
 var booked={};      /* date|part -> [{name,slot}] */
 var viewDate=null, openPart=null, draft=null, msg='', viewMode='days', resultView=null;
+var attVoiceMsg={rep:'',add:''}, attRec=null, attRecWhich='', attRecChunks=[], attRecStream=null;
 
 function indiaNow(){return new Date(new Date().toLocaleString('en-US',{timeZone:'Asia/Kolkata'}));}
 function iso(d){return d.getFullYear()+'-'+String(d.getMonth()+1).padStart(2,'0')+'-'+String(d.getDate()).padStart(2,'0');}
@@ -224,6 +228,48 @@ function addName(){
   if(!/^(sis|bro)\./i.test(v))v='Sis. '+v;
   draft.added.push(v);draft.present[norm(v)]=v;renderInside();
 }
+function voiceBtnHtml(which){
+  return '<button class="voicebtn" id="voiceBtn-'+which+'" onclick="toggleAttVoice(\''+which+'\')">🎤 Voice</button>'
+    +'<div class="voicestatus" id="voiceStatus-'+which+'">'+esc(attVoiceMsg[which]||'')+'</div>';
+}
+function setVoiceStatus(which,t){attVoiceMsg[which]=t;var el=document.getElementById('voiceStatus-'+which);if(el)el.textContent=t;}
+function toggleAttVoice(which){
+  if(attRec&&attRec.state==='recording'){
+    if(attRecWhich===which){attRec.stop();}
+    return;
+  }
+  setVoiceStatus(which,'Voice Record touch aachu…');
+  if(!navigator.mediaDevices||!navigator.mediaDevices.getUserMedia||typeof MediaRecorder==='undefined'){
+    setVoiceStatus(which,'Voice record indha phone-la work aagala');return;
+  }
+  navigator.mediaDevices.getUserMedia({audio:true}).then(function(stream){
+    attRecStream=stream;attRecChunks=[];attRecWhich=which;
+    attRec=new MediaRecorder(stream);
+    attRec.ondataavailable=function(e){if(e.data&&e.data.size)attRecChunks.push(e.data);};
+    attRec.onstop=function(){
+      var type=attRec.mimeType||'audio/webm';
+      var blob=new Blob(attRecChunks,{type:type});
+      if(attRecStream)attRecStream.getTracks().forEach(function(t){t.stop();});
+      attRecStream=null;
+      var btn=document.getElementById('voiceBtn-'+which);
+      if(btn){btn.textContent='🎤 Voice';btn.classList.remove('rec');}
+      var name=openPart.tamil+' '+disp(viewDate)+(which==='rep'?' பதிலா Host':' பதிலா வந்தவர்');
+      setVoiceStatus(which,'Voice anuppuren…');
+      fetch('https://ekkala-thoni-whatsapp-reply.onrender.com/api/voice-prayer-points?kind=attendance&name='+encodeURIComponent(name)+'&group=attendance',
+        {method:'POST',headers:{'Content-Type':type},body:blob})
+        .then(function(r){return r.json();})
+        .then(function(j){setVoiceStatus(which,(j&&j.ok)?'Voice anuppiyachu ✅':'Voice anuppa mudiyala, thirumba try pannunga');})
+        .catch(function(){setVoiceStatus(which,'Voice anuppa mudiyala, thirumba try pannunga');});
+      attRec=null;attRecWhich='';
+    };
+    attRec.start();
+    var btn=document.getElementById('voiceBtn-'+which);
+    if(btn){btn.textContent='⏹ Stop';btn.classList.add('rec');}
+    setVoiceStatus(which,'🔴 Recording… name sollitu Stop touch pannunga');
+  }).catch(function(){
+    setVoiceStatus(which,'Microphone permission kudunga');
+  });
+}
 function renderInside(){
   var p=openPart;
   var html='<button class="back" onclick="back()">⬅️ Back</button>';
@@ -241,7 +287,7 @@ function renderInside(){
     }else{
       html+='<div class="addbox"><label>பதிலா Host பண்றவங்க பெயர் type பண்ணுங்கள்</label>'
         +'<input id="repHost" value="'+esc(draft.replacementHost)+'" placeholder="பெயர்">'
-        +'<button class="addbtn" onclick="confirmRep()">+</button></div>';
+        +'<button class="addbtn" onclick="confirmRep()">+</button>'+voiceBtnHtml('rep')+'</div>';
     }
   }
   html+='<div class="hint">வந்தவங்களை touch பண்ணுங்கள் 👇</div>';
@@ -255,7 +301,7 @@ function renderInside(){
     html+='<div class="name present">'+esc(n)+'<span class="tick">✅ Present</span></div>';
   });
   html+='<div class="addbox"><label>➕ வராதவங்களுக்கு பதிலா வந்தவங்க பெயர் type பண்ணுங்கள்</label>'
-    +'<input id="addName" placeholder="பெயர்"><button class="addbtn" onclick="addName()">+</button></div>';
+    +'<input id="addName" placeholder="பெயர்"><button class="addbtn" onclick="addName()">+</button>'+voiceBtnHtml('add')+'</div>';
   html+='<button class="send" onclick="sendAtt()">✅ Send</button>';
   if(msg)html+='<div class="msg">'+esc(msg)+'</div>';
   app.innerHTML=html;
