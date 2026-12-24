@@ -35,6 +35,12 @@
   .send{width:100%;background:#16a34a;color:#fff;border:0;border-radius:16px;padding:16px 8px;font-size:21px;font-weight:bold;cursor:pointer;margin-top:10px;min-height:64px;white-space:nowrap;text-align:center}
   .voicebtn{width:100%;margin-top:10px;background:linear-gradient(180deg,#16a34a,#166534);color:#fff;border:3px solid #14532d;border-radius:12px;padding:14px 8px;font-size:24px;line-height:1.3;font-weight:bold;cursor:pointer;min-height:64px}
   .voicebtn.rec{background:linear-gradient(180deg,#dc2626,#b91c1c);border-color:#7f1d1d}
+  .voicestatus.recording{color:#b91c1c;font-size:24px}
+  .recdot{display:inline-block;width:18px;height:18px;border-radius:50%;background:#e11d48;vertical-align:middle;margin-right:8px;animation:recBlink .7s steps(1) infinite}
+  @keyframes recBlink{0%,55%{opacity:1}56%,100%{opacity:.25}}
+  .voicepreview audio{width:100%;margin-top:10px}
+  .voicesend{width:100%;margin-top:10px;background:#7a5c00;color:#fff;border:0;border-radius:12px;padding:14px 8px;font-size:22px;font-weight:bold;cursor:pointer;min-height:60px}
+  .voicedel{width:100%;margin-top:10px;background:#b91c1c;color:#fff;border:0;border-radius:12px;padding:14px 8px;font-size:22px;font-weight:bold;cursor:pointer;min-height:60px}
   .voicestatus{text-align:center;font-size:19px;font-weight:bold;color:#166534;margin-top:10px;line-height:1.5;min-height:28px}
   .msg{text-align:center;font-size:19px;font-weight:bold;color:#166534;margin:12px 0;line-height:1.5}
   .hint{text-align:center;font-size:18px;font-weight:bold;color:#1d4ed8;margin:14px 0 8px;line-height:1.5}
@@ -116,6 +122,7 @@ var saved={};       /* date|part -> attendance record */
 var booked={};      /* date|part -> [{name,slot}] */
 var viewDate=null, openPart=null, draft=null, msg='', viewMode='days', resultView=null;
 var attVoiceMsg={rep:'',add:''}, attRec=null, attRecWhich='', attRecChunks=[], attRecStream=null;
+var attVoicePending={rep:null,add:null}, attRecTimer=null, attRecStart=0;
 
 function indiaNow(){return new Date(new Date().toLocaleString('en-US',{timeZone:'Asia/Kolkata'}));}
 function iso(d){return d.getFullYear()+'-'+String(d.getMonth()+1).padStart(2,'0')+'-'+String(d.getDate()).padStart(2,'0');}
@@ -229,10 +236,40 @@ function addName(){
   draft.added.push(v);draft.present[norm(v)]=v;renderInside();
 }
 function voiceBtnHtml(which){
-  return '<button class="voicebtn" id="voiceBtn-'+which+'" onclick="toggleAttVoice(\''+which+'\')">🎤 Voice</button>'
+  var pend=attVoicePending[which];
+  var html='<button class="voicebtn" id="voiceBtn-'+which+'" onclick="toggleAttVoice(\''+which+'\')">🎤 Voice</button>'
     +'<div class="voicestatus" id="voiceStatus-'+which+'">'+esc(attVoiceMsg[which]||'')+'</div>';
+  if(pend){
+    html+='<div class="voicepreview"><audio controls src="'+pend.url+'"></audio>'
+      +'<button class="voicesend" onclick="sendAttVoice(\''+which+'\')">📤 Voice Send</button>'
+      +'<button class="voicedel" onclick="deleteAttVoice(\''+which+'\')">🗑 Delete</button></div>';
+  }
+  return html;
 }
-function setVoiceStatus(which,t){attVoiceMsg[which]=t;var el=document.getElementById('voiceStatus-'+which);if(el)el.textContent=t;}
+function setVoiceStatus(which,t,recording){
+  attVoiceMsg[which]=t;
+  var el=document.getElementById('voiceStatus-'+which);
+  if(el){el.innerHTML=recording?('<span class="recdot"></span>'+esc(t)):esc(t);el.classList.toggle('recording',!!recording);}
+}
+function deleteAttVoice(which){
+  if(attVoicePending[which]){try{URL.revokeObjectURL(attVoicePending[which].url);}catch(e){}}
+  attVoicePending[which]=null;
+  attVoiceMsg[which]='Delete panniyachu. Thirumba 🎤 Voice touch panni record pannunga';
+  renderInside();
+}
+function sendAttVoice(which){
+  var pend=attVoicePending[which];if(!pend)return;
+  var name=openPart.tamil+' '+disp(viewDate)+(which==='rep'?' பதிலா Host':' பதிலா வந்தவர்');
+  setVoiceStatus(which,'Voice anuppuren…');
+  fetch('https://ekkala-thoni-whatsapp-reply.onrender.com/api/voice-prayer-points?kind=attendance&name='+encodeURIComponent(name)+'&group=attendance',
+    {method:'POST',headers:{'Content-Type':pend.type},body:pend.blob})
+    .then(function(r){return r.json();})
+    .then(function(j){
+      if(j&&j.ok){attVoicePending[which]=null;attVoiceMsg[which]='Voice anuppiyachu ✅';renderInside();}
+      else setVoiceStatus(which,'Voice anuppa mudiyala, thirumba Voice Send touch pannunga');
+    })
+    .catch(function(){setVoiceStatus(which,'Voice anuppa mudiyala, thirumba Voice Send touch pannunga');});
+}
 function toggleAttVoice(which){
   if(attRec&&attRec.state==='recording'){
     if(attRecWhich===which){attRec.stop();}
@@ -247,25 +284,26 @@ function toggleAttVoice(which){
     attRec=new MediaRecorder(stream);
     attRec.ondataavailable=function(e){if(e.data&&e.data.size)attRecChunks.push(e.data);};
     attRec.onstop=function(){
+      clearInterval(attRecTimer);attRecTimer=null;
       var type=attRec.mimeType||'audio/webm';
       var blob=new Blob(attRecChunks,{type:type});
       if(attRecStream)attRecStream.getTracks().forEach(function(t){t.stop();});
-      attRecStream=null;
-      var btn=document.getElementById('voiceBtn-'+which);
-      if(btn){btn.textContent='🎤 Voice';btn.classList.remove('rec');}
-      var name=openPart.tamil+' '+disp(viewDate)+(which==='rep'?' பதிலா Host':' பதிலா வந்தவர்');
-      setVoiceStatus(which,'Voice anuppuren…');
-      fetch('https://ekkala-thoni-whatsapp-reply.onrender.com/api/voice-prayer-points?kind=attendance&name='+encodeURIComponent(name)+'&group=attendance',
-        {method:'POST',headers:{'Content-Type':type},body:blob})
-        .then(function(r){return r.json();})
-        .then(function(j){setVoiceStatus(which,(j&&j.ok)?'Voice anuppiyachu ✅':'Voice anuppa mudiyala, thirumba try pannunga');})
-        .catch(function(){setVoiceStatus(which,'Voice anuppa mudiyala, thirumba try pannunga');});
-      attRec=null;attRecWhich='';
+      attRecStream=null;attRec=null;attRecWhich='';
+      if(attVoicePending[which]){try{URL.revokeObjectURL(attVoicePending[which].url);}catch(e){}}
+      attVoicePending[which]={blob:blob,type:type,url:URL.createObjectURL(blob)};
+      attVoiceMsg[which]='▶ Kettu paarunga. Correct-na Voice Send, illa-na Delete panni thirumba record pannunga';
+      renderInside();
     };
     attRec.start();
+    attRecStart=Date.now();
     var btn=document.getElementById('voiceBtn-'+which);
     if(btn){btn.textContent='⏹ Stop';btn.classList.add('rec');}
-    setVoiceStatus(which,'🔴 Recording… name sollitu Stop touch pannunga');
+    function tick(){
+      var sec=Math.floor((Date.now()-attRecStart)/1000);
+      var t=Math.floor(sec/60)+':'+('0'+(sec%60)).slice(-2);
+      setVoiceStatus(which,'🔴 Recording… '+t+'  name sollitu Stop touch pannunga',true);
+    }
+    tick();clearInterval(attRecTimer);attRecTimer=setInterval(tick,250);
   }).catch(function(){
     setVoiceStatus(which,'Microphone permission kudunga');
   });
