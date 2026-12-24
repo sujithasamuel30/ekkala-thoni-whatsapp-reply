@@ -122,10 +122,11 @@ img,audio,input{max-width:100%}
 /* Daily neat 3-template 2026-12-24 */
 .daily{padding:0!important;overflow:hidden}
 .daily .titlebar{margin:0!important;border-radius:0!important}
-.audioTop{display:flex;align-items:center;justify-content:center;gap:4px;flex-wrap:wrap;width:100%;margin:0;padding:7px 8px 8px;background:linear-gradient(90deg,var(--wkHead),var(--wkHead2),var(--wkHead));border-top:1px solid rgba(255,255,255,.35);box-shadow:inset 0 -3px 6px rgba(0,0,0,.25)}
+.audioTop{position:relative;display:flex;align-items:center;justify-content:center;gap:4px;flex-wrap:wrap;width:100%;margin:0;padding:7px 62px 8px 4px;box-sizing:border-box;background:linear-gradient(90deg,var(--wkHead),var(--wkHead2),var(--wkHead));border-top:1px solid rgba(255,255,255,.35);box-shadow:inset 0 -3px 6px rgba(0,0,0,.25)}
 .audioTop button{flex:0 1 auto;min-width:0;padding:2px 4px!important;border:none!important;border-radius:0!important;background:transparent!important;color:#fff!important;font-size:16px!important;font-weight:900;font-family:inherit;cursor:pointer;text-shadow:0 1px 3px rgba(0,0,0,.6);white-space:nowrap}
-.audioTop .audioRestart{font-size:12px!important;opacity:.92;padding:2px 2px!important}
-.audioTop .audioTouch{flex:0 0 100%;text-align:center;color:#fde68a;font-size:13px;font-weight:900;line-height:1.2;text-shadow:0 1px 3px rgba(0,0,0,.6)}
+.audioTop .audioRestart{font-size:15px!important;opacity:.95;padding:2px 2px!important}
+.audioTop .playArrow{font-size:27px;line-height:1;vertical-align:-6px}
+.audioTop .audioTouch{position:absolute;right:8px;top:50%;transform:translateY(-50%);text-align:center;color:#fde68a;font-size:15px;font-weight:900;line-height:1.15;text-shadow:0 1px 3px rgba(0,0,0,.6)}
 .shareBtn{width:auto!important;margin:8px auto 12px!important;padding:9px 18px!important;font-size:17px!important;border-radius:999px!important}
 #voiceBox{margin:0!important;border:none!important;border-top:2px dashed rgba(255,215,0,.7)!important;border-radius:0!important;box-shadow:none!important;padding:10px 12px 12px!important;background:linear-gradient(160deg,#052e16,#14532d)!important}
 #voiceToggleBtn{display:block;width:100%;padding:11px;border-radius:999px;border:3px solid #bbf7d0;background:linear-gradient(180deg,#16a34a,#166534);color:#fff;font-size:19px;font-weight:900;font-family:inherit;cursor:pointer}
@@ -511,18 +512,18 @@ var cur=null,curBtn=null,savedPos={},curKey=null;
 function indiaKey(){var ist=new Date(Date.now()+3600000);return ist.getUTCFullYear()+'-'+('0'+(ist.getUTCMonth()+1)).slice(-2)+'-'+('0'+ist.getUTCDate()).slice(-2);}
 function stop(save){
   if(cur){if(save&&curKey)savedPos[curKey]=cur.currentTime;cur.pause();cur=null;}
-  if(curBtn){curBtn.textContent=(curKey&&savedPos[curKey]>1)?(curKey.indexOf('english')>=0?'\u25B6 Continue':'\u25B6 \u0BA4\u0BCA\u0B9F\u0BB0\u0BB5\u0BC1\u0BAE\u0BCD'):curBtn.dataset.label;curBtn=null;}
+  if(curBtn){curBtn.innerHTML=(curKey&&savedPos[curKey]>1)?(curKey.indexOf('english')>=0?'<span class="playArrow">\u25B6</span> Continue':'<span class="playArrow">\u25B6</span> \u0BA4\u0BCA\u0B9F\u0BB0\u0BB5\u0BC1\u0BAE\u0BCD'):curBtn.dataset.label;curBtn=null;}
   curKey=null;
 }
 function play(btn,part,lang,fromStart){
   var key=part+'-'+lang;
   if(curBtn===btn&&!fromStart){stop(true);return;}
   stop(true);
-  if(!btn.dataset.label)btn.dataset.label=btn.textContent;
+  if(!btn.dataset.label)btn.dataset.label=btn.innerHTML;
   curBtn=btn;curKey=key;btn.textContent='\u23F9 Stop';
   cur=new Audio('https://sujithasamuel30.github.io/ekkala-thoni-whatsapp-reply/daily-audio/'+indiaKey()+'-'+key+'.mp3?v=2');
   cur.onloadedmetadata=function(){if(!fromStart&&savedPos[key])cur.currentTime=savedPos[key];};
-  cur.onended=function(){savedPos[key]=0;stop(false);btn.textContent=btn.dataset.label;};
+  cur.onended=function(){savedPos[key]=0;stop(false);btn.innerHTML=btn.dataset.label;};
   cur.onerror=function(){btn.textContent='\u26A0 \u0BAE\u0BC0\u0BA3\u0BCD\u0B9F\u0BC1\u0BAE\u0BCD touch';curBtn=null;curKey=null;cur=null;};
   var pr=cur.play();if(pr&&pr.catch)pr.catch(function(){btn.textContent='\u26A0 \u0BAE\u0BC0\u0BA3\u0BCD\u0B9F\u0BC1\u0BAE\u0BCD touch';curBtn=null;curKey=null;});
 }
@@ -531,8 +532,8 @@ function play(btn,part,lang,fromStart){
   var row=document.createElement('div');
   row.className='audioTop';
   var btns={};
-  [['🔊 Tamil Audio ▶','tamil'],['English Audio ▶','english']].forEach(function(b){
-    var btn=document.createElement('button');btn.type='button';btn.textContent=b[0];btns[b[1]]=btn;
+  [['🔊 Tamil Audio <span class="playArrow">▶</span>','tamil'],['English Audio <span class="playArrow">▶</span>','english']].forEach(function(b){
+    var btn=document.createElement('button');btn.type='button';btn.innerHTML=b[0];btns[b[1]]=btn;
     btn.style.cssText='';
     btn.onclick=function(){play(btn,pair[1],b[1],false);};
     row.appendChild(btn);
@@ -543,7 +544,7 @@ function play(btn,part,lang,fromStart){
     btn.onclick=function(){savedPos[pair[1]+'-'+b[1]]=0;play(btns[b[1]],pair[1],b[1],true);};
     row.appendChild(btn);
   });
-  var hint=document.createElement('div');hint.className='audioTouch';hint.textContent='👉 touch';row.appendChild(hint);
+  var hint=document.createElement('div');hint.className='audioTouch';hint.innerHTML='👆<br>touch';row.appendChild(hint);
   var tb=el.closest('.daily').querySelector('.titlebar');tb.parentNode.insertBefore(row,tb.nextSibling);
   el.style.cursor='pointer';
   el.onclick=function(){play(btns.tamil,pair[1],'tamil',true);};
