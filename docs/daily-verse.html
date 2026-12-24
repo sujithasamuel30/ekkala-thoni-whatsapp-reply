@@ -443,7 +443,7 @@ function play(btn,part,lang,fromStart){
   stop(true);
   if(!btn.dataset.label)btn.dataset.label=btn.textContent;
   curBtn=btn;curKey=key;btn.textContent='\u23F9 Stop';
-  cur=new Audio('https://sujithasamuel30.github.io/ekkala-thoni-whatsapp-reply/daily-audio/'+indiaKey()+'-'+key+'.mp3');
+  cur=new Audio('https://sujithasamuel30.github.io/ekkala-thoni-whatsapp-reply/daily-audio/'+indiaKey()+'-'+key+'.mp3?v=2');
   cur.onloadedmetadata=function(){if(!fromStart&&savedPos[key])cur.currentTime=savedPos[key];};
   cur.onended=function(){savedPos[key]=0;stop(false);btn.textContent=btn.dataset.label;};
   cur.onerror=function(){btn.textContent='\u26A0 \u0BAE\u0BC0\u0BA3\u0BCD\u0B9F\u0BC1\u0BAE\u0BCD touch';curBtn=null;curKey=null;cur=null;};
