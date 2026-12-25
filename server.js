@@ -1800,13 +1800,13 @@ const server = http.createServer((req, res) => {
       // converted with ffmpeg (in the Render image). Cached beside
       // the original; original is served unchanged without format.
       if (url.searchParams.get('format') === 'mp3' && entry.ext !== 'mp3') {
-        const mp3 = path.join(VOICE_POINTS_DIR, entry.id + '.mp3');
+        const mp3 = path.join(VOICE_POINTS_DIR, entry.id + '-std.mp3'); // v2 standard encode, bypass old 48k cache
         const sendMp3 = () => {
           res.writeHead(200, { 'Content-Type': 'audio/mpeg', 'Content-Length': fs.statSync(mp3).size, 'Content-Disposition': 'attachment; filename="voice.mp3"' });
           fs.createReadStream(mp3).pipe(res);
         };
         if (fs.existsSync(mp3) && fs.statSync(mp3).size > 0) { sendMp3(); return; }
-        execFile('ffmpeg', ['-y', '-i', file, '-vn', '-ac', '1', '-codec:a', 'libmp3lame', '-b:a', '64k', mp3],
+        execFile('ffmpeg', ['-y', '-i', file, '-vn', '-ac', '2', '-ar', '44100', '-codec:a', 'libmp3lame', '-b:a', '96k', '-id3v2_version', '3', mp3],
           { timeout: 60000 }, (err) => {
             if (err || !fs.existsSync(mp3) || !fs.statSync(mp3).size) {
               log({ event: 'voice_mp3_convert_error', id, error: String(err && err.message || err).slice(0, 200) });
