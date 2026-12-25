@@ -1799,6 +1799,27 @@ const server = http.createServer((req, res) => {
       // couldn't be sent", 2026-12-24), so Forward fetches an MP3
       // converted with ffmpeg (in the Render image). Cached beside
       // the original; original is served unchanged without format.
+      // ?format=opus — WhatsApp voice-note style (opus in ogg, mono
+      // 16kHz voip) so a shared voice shows as a voice message bubble
+      // instead of an orange audio-file attachment (2026-12-24).
+      if (url.searchParams.get('format') === 'opus') {
+        const opus = path.join(VOICE_POINTS_DIR, entry.id + '-voice.opus');
+        const sendOpus = () => {
+          res.writeHead(200, { 'Content-Type': 'audio/ogg; codecs=opus', 'Content-Length': fs.statSync(opus).size, 'Content-Disposition': 'attachment; filename="voice.opus"' });
+          fs.createReadStream(opus).pipe(res);
+        };
+        if (fs.existsSync(opus) && fs.statSync(opus).size > 0) { sendOpus(); return; }
+        execFile('ffmpeg', ['-y', '-i', file, '-vn', '-ac', '1', '-ar', '16000', '-codec:a', 'libopus', '-b:a', '24k', '-application', 'voip', '-f', 'ogg', opus],
+          { timeout: 60000 }, (err) => {
+            if (err || !fs.existsSync(opus) || !fs.statSync(opus).size) {
+              log({ event: 'voice_opus_convert_error', id, error: String(err && err.message || err).slice(0, 200) });
+              if (!res.headersSent) { res.writeHead(500, { 'Content-Type': 'text/plain' }); res.end('convert failed'); }
+              return;
+            }
+            sendOpus();
+          });
+        return;
+      }
       if (url.searchParams.get('format') === 'mp3' && entry.ext !== 'mp3') {
         const mp3 = path.join(VOICE_POINTS_DIR, entry.id + '-std.mp3'); // v2 standard encode, bypass old 48k cache
         const sendMp3 = () => {
