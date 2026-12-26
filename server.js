@@ -331,7 +331,7 @@ function nationWeekStr(d) {
   const mins = ist.getUTCHours() * 60 + ist.getUTCMinutes();
   const istDate = ist.toISOString().slice(0, 10);
   let monday = mondayOfWeek(istDate);
-  if ((wd === 6 && mins >= 23 * 60 + 30) || wd === 0) monday = addDays(monday, 7);
+  if (wd === 0 && mins >= 23 * 60 + 30) monday = addDays(monday, 7); // Sujitha 2026-12-26: Nation list stays until Sunday night 11:30 PM IST every week, Monday fresh
   return monday;
 }
 // Monthly Nation perfect list (Sujitha, 2026-12-07): for each Nation
