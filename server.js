@@ -1906,9 +1906,13 @@ const server = http.createServer((req, res) => {
         const vKind = String(url.searchParams.get('kind') || 'prayer-point').slice(0, 40);
         const vName = cleanName(url.searchParams.get('name') || '').slice(0, 60);
         const vGroup = ['1','2','3','4'].includes(String(url.searchParams.get('group'))) ? String(url.searchParams.get('group')) : '';
+        // Restore may pass the voice's original prayerDay so an old
+        // voice never re-dates to today and attaches to a Done-only entry.
+        const vDayRaw = String(url.searchParams.get('prayerDay') || '');
+        const vDay = /^\d{4}-\d{2}-\d{2}$/.test(vDayRaw) ? vDayRaw : prayerDayStr();
         if (vKind === 'memory-verse' && vName && vGroup) {
           const normV = (n) => cleanName(n).replace(/^(sis|bro)\.\s*/i, '').toLowerCase();
-          const dup = loadVoicePoints().find((x) => (x.kind || '') === 'memory-verse' && x.prayerDay === prayerDayStr() && String(x.group || '') === vGroup && normV(x.name || '') === normV(vName));
+          const dup = loadVoicePoints().find((x) => (x.kind || '') === 'memory-verse' && x.prayerDay === vDay && String(x.group || '') === vGroup && normV(x.name || '') === normV(vName));
           if (dup) {
             res.writeHead(200, { 'Content-Type': 'application/json' });
             res.end(JSON.stringify({ ok: true, id: dup.id, duplicate: true }));
@@ -1921,13 +1925,13 @@ const server = http.createServer((req, res) => {
         const file = id + '.' + ext;
         fs.writeFileSync(path.join(VOICE_POINTS_DIR, file), buf);
         const list = loadVoicePoints();
-        list.push({ id, file, ext, size: buf.length, prayerDay: prayerDayStr(), receivedAt: new Date().toISOString(), kind: vKind, name: vName, group: vGroup });
+        list.push({ id, file, ext, size: buf.length, prayerDay: vDay, receivedAt: new Date().toISOString(), kind: vKind, name: vName, group: vGroup });
         while (list.length > MAX_VOICE_ENTRIES) {
           const old = list.shift();
           try { fs.unlinkSync(path.join(VOICE_POINTS_DIR, old.file)); } catch { /* already gone */ }
         }
         saveVoicePoints(list);
-        log({ event: 'voice_prayer_point', id, prayerDay: prayerDayStr(), size: buf.length, ext });
+        log({ event: 'voice_prayer_point', id, prayerDay: vDay, size: buf.length, ext });
         res.writeHead(200, { 'Content-Type': 'application/json' });
         res.end(JSON.stringify({ ok: true, id }));
       });
