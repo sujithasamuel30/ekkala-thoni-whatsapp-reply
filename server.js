@@ -562,7 +562,12 @@ function loadDailyDone() {
     reading: cleanTimes(stored && stored.date === today && stored.times ? stored.times.reading : null, reading),
     prayer: cleanTimes(stored && stored.date === today && stored.times ? stored.times.prayer : null, prayer),
   };
-  return { date: today, verse, reading, prayer, groups, names, week, times };
+  const customNames = { '1': [], '2': [], '3': [], '4': [] };
+  const rawCustom = stored && stored.customNames && typeof stored.customNames === 'object' ? stored.customNames : {};
+  for (const g of ['1','2','3','4']) {
+    if (Array.isArray(rawCustom[g])) for (const n of rawCustom[g]) { const c = cleanName(n); if (c && !customNames[g].some((x) => normName(x) === normName(c))) customNames[g].push(c); }
+  }
+  return { date: today, verse, reading, prayer, groups, names, customNames, week, times };
 }
 function saveDailyDone(state) {
   try { fs.writeFileSync(DAILY_DONE_FILE, JSON.stringify(state, null, 2)); }
@@ -601,7 +606,7 @@ function publicDailyDone(state) {
     }
     perfectByGroup[g] = gb || [];
   }
-  return { date: state.date, verse: state.verse, reading: state.reading, prayer: state.prayer || [], times: state.times || { verse: {}, reading: {}, prayer: {} }, groups: state.groups || {}, byGroup, perfectByGroup, names: state.names || [], perfectBoth: both || [], perfectFrom: monday, perfectThrough: through, week: state.week || {}, monday };
+  return { date: state.date, verse: state.verse, reading: state.reading, prayer: state.prayer || [], times: state.times || { verse: {}, reading: {}, prayer: {} }, groups: state.groups || {}, byGroup, perfectByGroup, names: state.names || [], customNames: state.customNames || { '1': [], '2': [], '3': [], '4': [] }, perfectBoth: both || [], perfectFrom: monday, perfectThrough: through, week: state.week || {}, monday };
 }
 
 // ---- Voice prayer points (Sujitha, 2026-12-05) ----
@@ -1724,13 +1729,23 @@ const server = http.createServer((req, res) => {
         try { payload = JSON.parse(body || '{}'); } catch {}
         const type = payload.type === 'reading' ? 'reading' : payload.type === 'prayer' ? 'prayer' : payload.type === 'verse' ? 'verse' : null;
         const raw = cleanName(payload.name || '');
-        if (!type || !raw || raw.length > MAX_NAME_LEN) {
+        if ((!type && payload.join !== true) || !raw || raw.length > MAX_NAME_LEN) {
           res.writeHead(400, { 'Content-Type': 'application/json' });
           res.end(JSON.stringify({ error: 'name and type verse|reading|prayer required' }));
           return;
         }
         const group = ['1','2','3','4'].includes(String(payload.group)) ? String(payload.group) : null;
         const state = loadDailyDone();
+        if (payload.join === true) {
+          if (!raw || raw.length > MAX_NAME_LEN || !group) { res.writeHead(400, { 'Content-Type': 'application/json' }); res.end(JSON.stringify({ error: 'name and group required' })); return; }
+          state.customNames = state.customNames || { '1': [], '2': [], '3': [], '4': [] };
+          const exists = ['1','2','3','4'].some((g) => (state.customNames[g] || []).some((n) => normName(n) === normName(raw)));
+          if (!exists) state.customNames[group].push(raw);
+          saveDailyDone(state);
+          res.writeHead(200, { 'Content-Type': 'application/json' });
+          res.end(JSON.stringify({ ...publicDailyDone(state), name: raw }));
+          return;
+        }
         const histDate = (typeof payload.date === 'string' && /^\d{4}-\d{2}-\d{2}$/.test(payload.date)) ? payload.date : null;
         if (histDate && histDate !== state.date) {
           const mon = mondayOfWeek(state.date), fri = addDays(mon, 4);
