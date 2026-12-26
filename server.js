@@ -1739,6 +1739,7 @@ const server = http.createServer((req, res) => {
         if (payload.join === true) {
           if (!raw || raw.length > MAX_NAME_LEN || !group) { res.writeHead(400, { 'Content-Type': 'application/json' }); res.end(JSON.stringify({ error: 'name and group required' })); return; }
           state.customNames = state.customNames || { '1': [], '2': [], '3': [], '4': [] };
+          if (payload.removeJoin === true) { state.customNames[group] = (state.customNames[group] || []).filter((n) => normName(n) !== normName(raw)); saveDailyDone(state); res.writeHead(200, { 'Content-Type': 'application/json' }); res.end(JSON.stringify({ ...publicDailyDone(state), name: raw })); return; }
           const exists = ['1','2','3','4'].some((g) => (state.customNames[g] || []).some((n) => normName(n) === normName(raw)));
           if (!exists) state.customNames[group].push(raw);
           saveDailyDone(state);
