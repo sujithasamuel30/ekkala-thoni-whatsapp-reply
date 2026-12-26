@@ -601,7 +601,7 @@ function publicDailyDone(state) {
     }
     perfectByGroup[g] = gb || [];
   }
-  return { date: state.date, verse: state.verse, reading: state.reading, prayer: state.prayer || [], times: state.times || { verse: {}, reading: {}, prayer: {} }, groups: state.groups || {}, byGroup, perfectByGroup, names: state.names || [], perfectBoth: both || [], perfectFrom: monday, perfectThrough: through };
+  return { date: state.date, verse: state.verse, reading: state.reading, prayer: state.prayer || [], times: state.times || { verse: {}, reading: {}, prayer: {} }, groups: state.groups || {}, byGroup, perfectByGroup, names: state.names || [], perfectBoth: both || [], perfectFrom: monday, perfectThrough: through, week: state.week || {}, monday };
 }
 
 // ---- Voice prayer points (Sujitha, 2026-12-05) ----
@@ -1731,6 +1731,21 @@ const server = http.createServer((req, res) => {
         }
         const group = ['1','2','3','4'].includes(String(payload.group)) ? String(payload.group) : null;
         const state = loadDailyDone();
+        const histDate = (typeof payload.date === 'string' && /^\d{4}-\d{2}-\d{2}$/.test(payload.date)) ? payload.date : null;
+        if (histDate && histDate !== state.date) {
+          const mon = mondayOfWeek(state.date), fri = addDays(mon, 4);
+          if (histDate < mon || histDate > fri) { res.writeHead(400, { 'Content-Type': 'application/json' }); res.end(JSON.stringify({ error: 'date outside current Mon-Fri week' })); return; }
+          let hname = canonicalName(raw, state.names);
+          if (!hname) { const c = cleanName(raw).replace(/^(sis|bro)\.\s*/i, ''); hname = (group === '4' ? 'Bro. ' : 'Sis. ') + c; state.names.push(hname); }
+          state.week[histDate] = state.week[histDate] || { verse: [], reading: [], prayer: [], groups: {} };
+          const hd = state.week[histDate];
+          if (!hd[type].some((n) => normName(n) === normName(hname))) hd[type].push(hname);
+          if (group) { hd.groups = hd.groups || {}; hd.groups[normName(hname)] = group; }
+          saveDailyDone(state);
+          res.writeHead(200, { 'Content-Type': 'application/json' });
+          res.end(JSON.stringify({ ...publicDailyDone(state), name: hname }));
+          return;
+        }
         let name = canonicalName(raw, state.names);
         if (!name) {
           const c = cleanName(raw).replace(/^(sis|bro)\.\s*/i, '');
