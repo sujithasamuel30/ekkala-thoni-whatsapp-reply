@@ -74,6 +74,7 @@ function backToGroups(){
   window.scrollTo(0,0);
 }
 function renderDays(){
+  if(!state){document.getElementById('days').innerHTML='<div class="empty">Konjam wait pannunga…</div>';return}
   var mon=state.monday;var html='';
   for(var i=0;i<5;i++){var d=addDays(mon,i);
     html+='<button type="button" class="daybtn'+(d===selDate?' sel':'')+'" onclick="pick(\''+d+'\')">'+DAY_TA[i]+'<small>'+fmt(d)+'</small></button>';}
@@ -103,6 +104,6 @@ function renderList(){
   document.getElementById('list').innerHTML=html;
 }
 renderGroups();
-fetch(API).then(function(r){return r.json()}).then(function(s){state=s;})
-.catch(function(){document.getElementById('groups').innerHTML='<div class="empty">Konjam wait panni thirumba touch pannunga</div>'});
+fetch(API).then(function(r){return r.json()}).then(function(s){state=s;if(selGroup)renderDays();})
+.catch(function(){});
 </script></body></html>
