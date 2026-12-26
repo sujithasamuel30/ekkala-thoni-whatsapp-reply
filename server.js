@@ -256,6 +256,12 @@ function prayerDayStr(d) {
   const t = new Date((d || new Date()).getTime() + 5.5 * 3600000 - 4.5 * 3600000);
   return t.toISOString().slice(0, 10);
 }
+// Daily verse/reading/prayer day starts 4:00 AM IST = 5:30 PM EST
+// (Sujitha 2026-12-26). Chain/JV keeps 4:30 AM IST above.
+function dailyDayStr(d) {
+  const t = new Date((d || new Date()).getTime() + 5.5 * 3600000 - 4 * 3600000);
+  return t.toISOString().slice(0, 10);
+}
 // India-time Done timestamp (Sujitha, 2026-12-21): every Done mark
 // records when it was tapped, shown in India time on the lists.
 // Stored as {normName: 'YYYY-MM-DD HH:MM'} IST; old marks have no
@@ -529,7 +535,7 @@ function savePrayerDone(state) {
 // are kept in both reading and prayer. Week record Mon..today.
 const DAILY_DONE_FILE = path.join(__dirname, 'daily-done.json');
 function loadDailyDone() {
-  const today = prayerDayStr();
+  const today = dailyDayStr();
   let stored = null;
   try { stored = JSON.parse(fs.readFileSync(DAILY_DONE_FILE, 'utf8')); } catch {}
   const names = validCustomNames(stored && stored.names);
@@ -1940,7 +1946,7 @@ const server = http.createServer((req, res) => {
         // Restore may pass the voice's original prayerDay so an old
         // voice never re-dates to today and attaches to a Done-only entry.
         const vDayRaw = String(url.searchParams.get('prayerDay') || '');
-        const vDay = /^\d{4}-\d{2}-\d{2}$/.test(vDayRaw) ? vDayRaw : prayerDayStr();
+        const vDay = /^\d{4}-\d{2}-\d{2}$/.test(vDayRaw) ? vDayRaw : (vKind === 'memory-verse' ? dailyDayStr() : prayerDayStr());
         if (vKind === 'memory-verse' && vName && vGroup) {
           const normV = (n) => cleanName(n).replace(/^(sis|bro)\.\s*/i, '').toLowerCase();
           const dup = loadVoicePoints().find((x) => (x.kind || '') === 'memory-verse' && x.prayerDay === vDay && String(x.group || '') === vGroup && normV(x.name || '') === normV(vName));
