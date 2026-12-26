@@ -33,18 +33,17 @@ h1{text-align:center;font-size:30px;font-weight:900;line-height:1.4;color:#001a5
 .voicebox{border:4px solid gold;border-radius:24px;padding:24px 18px;box-shadow:0 6px 18px rgba(0,0,0,.25)}
 .voicebox h2{font-size:26px;color:#b71c1c}
 .voicebox .sub2{font-size:19px;font-weight:900;color:#001a5e;text-align:center;line-height:1.7;margin:0 0 16px}
-.voicebtn{font-family:'Noto Serif Tamil',serif;font-size:20px;font-weight:900;border-radius:14px;padding:14px 20px}
+.voicebtn{font-family:'Noto Serif Tamil',serif;font-size:19px;font-weight:900;border-radius:14px;padding:14px 10px;flex:1 1 28%;min-width:0;white-space:nowrap;text-align:center}
 </style></head><body><div class="wrap">
 <div class="backrow"><button class="backbtn" onclick="location.href='https://ekkala-thoni-whatsapp-reply.onrender.com/main'">⬅ Back</button></div>
 <img class="logo" src="ekkala-thoni-logo.png" alt="Ekkala Thoni">
 <h1>எக்காள தொனி ஊழியங்கள்</h1>
 <div class="voicebox" id="voiceBox">
 <h2>ஜெப உதவி தேவையா?</h2>
-<div class="sub2">ஊழியத்தில் ஜெபிக்க, ஜெபக்குறிப்புகளை தெரியப்படுத்த விரும்பினால், இங்கே voice record மூலமாக எங்களுக்கு அனுப்பலாம்</div>
+<div class="sub2" style="text-align:left;font-size:21px;line-height:1.9">1. 🎙️ Record touch pannunga<br>2. ⏹️ Stop touch pannunga<br>3. 📤 Send touch pannunga</div>
 <div class="voicerow">
 <button id="voiceRecBtn" type="button" class="voicebtn">🎙️ voice record</button>
 <button id="voiceSendBtn" type="button" class="voicebtn send" disabled>send</button>
-<button id="voiceAgainBtn" type="button" class="voicebtn" disabled>மீண்டும் பதிவு</button>
 <button id="voiceDelBtn" type="button" class="voicebtn del" disabled>🗑️ delete</button>
 </div>
 <div class="voicestatus" id="voiceStatus"></div>
@@ -56,8 +55,8 @@ h1{text-align:center;font-size:30px;font-weight:900;line-height:1.4;color:#001a5
 // Voice prayer points (Sujitha, 2026-12-05): members send a NEW
 // prayer point as a voice message. Tap "Voice பதிவு செய்ய" to start
 // recording (microphone permission is asked only then, never on page
-// load), tap "நிறுத்து" to stop, listen to the preview, then tap
-// "அனுப்பு" to send. "மீண்டும் பதிவு" discards it and records again.
+// load), tap "Stop" to stop, listen to the preview, then tap
+// "send" to send.
 // The audio is uploaded as-is — NO text conversion — Sujitha listens
 // to the voice messages on the listen page (voice-prayer-points.html).
 var VOICE_API = 'https://ekkala-thoni-whatsapp-reply.onrender.com/api/voice-prayer-points';
@@ -86,7 +85,6 @@ function resetVoiceUI() {
   rec.className = 'voicebtn';
   rec.disabled = false;
   document.getElementById('voiceSendBtn').disabled = true;
-  document.getElementById('voiceAgainBtn').disabled = true;
   document.getElementById('voiceDelBtn').disabled = true;
   document.getElementById('voicePreview').hidden = true;
   var audio = document.getElementById('voiceAudio');
@@ -131,7 +129,6 @@ function startVoiceRecording() {
       rec.className = 'voicebtn';
       rec.disabled = false;
       document.getElementById('voiceSendBtn').disabled = false;
-      document.getElementById('voiceAgainBtn').disabled = false;
       document.getElementById('voiceDelBtn').disabled = false;
       var audio = document.getElementById('voiceAudio');
       audio.src = URL.createObjectURL(voiceBlob);
@@ -142,10 +139,9 @@ function startVoiceRecording() {
     voiceState = 'recording';
     voiceStart = Date.now();
     var recBtn = document.getElementById('voiceRecBtn');
-    recBtn.textContent = '⏹ நிறுத்து';
+    recBtn.textContent = '⏹️ Stop';
     recBtn.className = 'voicebtn rec recordingActive'; window.__recording=true;
     document.getElementById('voiceSendBtn').disabled = true;
-    document.getElementById('voiceAgainBtn').disabled = true;
     document.getElementById('voiceDelBtn').disabled = false;
     voiceTick();
     voiceTimer = setInterval(voiceTick, 1000);
@@ -164,7 +160,6 @@ document.getElementById('voiceSendBtn').onclick = function() {
   if (voiceState !== 'ready' || !voiceBlob) return;
   voiceState = 'sending';
   document.getElementById('voiceSendBtn').disabled = true;
-  document.getElementById('voiceAgainBtn').disabled = true;
   document.getElementById('voiceDelBtn').disabled = true;
   document.getElementById('voiceRecBtn').disabled = true;
   setVoiceStatus('Sending…', '');
@@ -174,15 +169,10 @@ document.getElementById('voiceSendBtn').onclick = function() {
     .catch(function(){
       voiceState = 'ready';
       document.getElementById('voiceSendBtn').disabled = false;
-      document.getElementById('voiceAgainBtn').disabled = false;
       document.getElementById('voiceDelBtn').disabled = false;
       document.getElementById('voiceRecBtn').disabled = false;
       setVoiceStatus('முயற்சிக்கவும் — இணையம் இல்லை', 'err');
     });
-};
-document.getElementById('voiceAgainBtn').onclick = function() {
-  resetVoiceUI();
-  startVoiceRecording();
 };
 
 // Delete (Sujitha, 2026-12-05): a wrong recording can be deleted
