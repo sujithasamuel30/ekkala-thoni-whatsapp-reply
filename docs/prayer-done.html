@@ -32,7 +32,7 @@ body { font-family: 'Noto Serif Tamil', serif; margin: 0; background: #fdf8ec; c
 .urgentbox .examlist { margin: 0; padding: 0; list-style: none;  }
 .urgentbox .examlist li { display: flex; justify-content: space-between; gap: 6px; font-size: 17px; font-weight: 900; line-height: 1.35; color: #450a0a; margin: 0; padding: 3px 4px; border-top: 1px solid rgba(220,38,38,.3); overflow-wrap:anywhere; }
 .urgentbox .examlist li span:last-child { color: #b91c1c; text-align: right; }
-.urgentbox .urgentpoint { font-size: 16px; font-weight: 800; line-height: 1.45; color: #450a0a; margin: 6px 0 0; padding: 6px 2px 0; border-top: 2px solid rgba(220,38,38,.4); overflow-wrap: anywhere; }
+.urgentbox .urgentpoint { font-size: 18px; font-weight: 800; line-height: 1.55; color: #450a0a; margin: 6px 0 0; padding: 6px 2px 0; border-top: 2px solid rgba(220,38,38,.4); overflow-wrap: anywhere; }
 .sectitle { text-align: center; font-size: 24px; font-weight: 900; margin: 10px 0 4px; }
 .count { text-align: center; font-size: 26px; font-weight: 900; margin: 6px 0 6px; }
 .bar { height: 14px; background: #e8e0c8; border-radius: 8px; overflow: hidden; }
@@ -186,18 +186,8 @@ footer { text-align: center; color: #888; font-size: 14px; margin-top: 20px; fon
 
 <div class="urgentbox" id="urgentBox" hidden>
 <h2>🔴 முக்கிய ஜெபக் குறிப்பு</h2>
-<div id="urgentExam" hidden>
-<div class="examhead">இன்று தேர்வு எழுதும் பிள்ளைகளுக்காக ஜெபிப்போம்</div>
-<ul class="examlist">
-<li><span>ஜான்</span><span>கணிதம்</span></li>
-<li><span>ஜெனிஷா</span><span>கணிதம்</span></li>
-<li><span>பெனிட்டா</span><span>சமூக அறிவியல்</span></li>
-<li><span>ஜென்சி</span><span>சமூக அறிவியல்</span></li>
-<li><span>ஜெஸ்லின்</span><span>வேதியியல்</span></li>
-<li><span>ஜோஷுவா</span><span>கணக்கியல்</span></li>
-</ul>
-</div>
-<div class="urgentpoint" id="urgentEsther" hidden>நமது சகோதரி எஸ்தர் அவர்களது அப்பாவுக்கு டெங்கு காய்ச்சலில் இருந்து பரிபூரண சுகம் உண்டாக ஜெபிப்போம்</div>
+<div class="urgentpoint" id="urgentPoint1" hidden style="border-top:none;margin-top:0;padding-top:0">1. நமது சகோதரி ஜாய்தாசன் அவர்களது பேரன் சிறுபிள்ளை உடல்நிலை சரியில்லாமல் அவசர சிகிச்சையில் மருத்துவமனையில் இருப்பதால் சீக்கிரத்தில் சுகம் உண்டாக ஜெபிப்போம்.</div>
+<div class="urgentpoint" id="urgentPoint2" hidden>2. நமது சகோதரி கிருபா முனுசாமி அவர்கள் மாதவிடாய் பிரச்சனையால் அவதிப்படுவதால் அவர்களுக்கு பரிபூரண சுகமுண்டாகவும், அவர்களது கணவர் இரட்சிக்கப்பட்டு குடும்பத்தில் இணையவும், அவர்களுடைய பொருளாதார தேவைகள் சந்திக்கப்படவும் ஜெபிப்போம்.</div>
 </div>
 
 <div class="sectitle">Chain Prayer Done</div>
@@ -410,22 +400,18 @@ function indiaDateStr() {
 // exam points show TODAY India date only; sickness/healing points
 // show 3 India days. Each point has its own expiry; the red box
 // hides automatically when no point is active. Content only,
-// never her template image. Current points: exam Tuesday
-// 22-12-2026 only; Sis. Esther's father dengue healing
-// 21, 22, 23-12-2026 India dates.
+// never her template image. Current points (Sujitha, 2026-12-26):
+// Sis. Joy Dason grandson healing + Sis. Kiruba Munusamy healing/
+// family/needs, active 26, 27, 28-12-2026 India dates.
 (function(){
   var today = indiaDateStr();
-  var examActive = today === '2026-12-22';
-  var estherActive = ['2026-12-21','2026-12-22','2026-12-23'].indexOf(today) >= 0;
+  var active = ['2026-12-26','2026-12-27','2026-12-28'].indexOf(today) >= 0;
   var box = document.getElementById('urgentBox');
-  var exam = document.getElementById('urgentExam');
-  var esther = document.getElementById('urgentEsther');
-  if (exam) exam.hidden = !examActive;
-  if (esther) {
-    esther.hidden = !estherActive;
-    if (!examActive) { esther.style.borderTop = 'none'; esther.style.marginTop = '0'; esther.style.paddingTop = '0'; }
-  }
-  if (box) box.hidden = !(examActive || estherActive);
+  var p1 = document.getElementById('urgentPoint1');
+  var p2 = document.getElementById('urgentPoint2');
+  if (p1) p1.hidden = !active;
+  if (p2) p2.hidden = !active;
+  if (box) box.hidden = !active;
 })();
 // Assignment dialog: show today's family + kid + prayer point for a
 // pray-er. Returns true when a dialog was shown, false when the name
