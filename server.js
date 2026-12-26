@@ -1820,6 +1820,28 @@ const server = http.createServer((req, res) => {
           });
         return;
       }
+      // ?format=m4a — WhatsApp-native AAC-LC. Shared MP3s played at
+      // first, then tap-tap closed in WhatsApp after a delay
+      // (2026-12-26). Always re-encode: Android recordings arrive as
+      // opus-in-mp4 / webm, neither is a WhatsApp voice format.
+      if (url.searchParams.get('format') === 'm4a') {
+        const m4a = path.join(VOICE_POINTS_DIR, entry.id + '-wa.m4a');
+        const sendM4a = () => {
+          res.writeHead(200, { 'Content-Type': 'audio/mp4', 'Content-Length': fs.statSync(m4a).size, 'Content-Disposition': 'attachment; filename="voice.m4a"' });
+          fs.createReadStream(m4a).pipe(res);
+        };
+        if (fs.existsSync(m4a) && fs.statSync(m4a).size > 0) { sendM4a(); return; }
+        execFile('ffmpeg', ['-y', '-i', file, '-vn', '-ac', '1', '-ar', '44100', '-codec:a', 'aac', '-profile:a', 'aac_low', '-b:a', '64k', '-movflags', '+faststart', '-metadata', 'title=Memory Verse', m4a],
+          { timeout: 60000 }, (err) => {
+            if (err || !fs.existsSync(m4a) || !fs.statSync(m4a).size) {
+              log({ event: 'voice_m4a_convert_error', id, error: String(err && err.message || err).slice(0, 200) });
+              if (!res.headersSent) { res.writeHead(500, { 'Content-Type': 'text/plain' }); res.end('convert failed'); }
+              return;
+            }
+            sendM4a();
+          });
+        return;
+      }
       if (url.searchParams.get('format') === 'mp3' && entry.ext !== 'mp3') {
         const mp3 = path.join(VOICE_POINTS_DIR, entry.id + '-std.mp3'); // v2 standard encode, bypass old 48k cache
         const sendMp3 = () => {
