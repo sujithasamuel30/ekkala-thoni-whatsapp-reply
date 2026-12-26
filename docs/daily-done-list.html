@@ -9,34 +9,70 @@ body{font-family:'Noto Serif Tamil',serif;background:linear-gradient(180deg,#fff
 .wrap{max-width:560px;margin:0 auto}
 .backbtn{position:absolute;top:14px;right:14px;background:#d40000;color:#fff;border:none;border-radius:999px;padding:12px 20px;font-size:20px;font-weight:900;font-family:inherit;box-shadow:0 4px 12px rgba(0,0,0,.35);cursor:pointer}
 h1{text-align:center;font-size:26px;font-weight:900;line-height:1.55;color:#001a5e;margin-bottom:16px}
+.step{text-align:center;font-size:23px;font-weight:900;line-height:1.6;color:#001a5e;margin-bottom:14px}
+.groups{display:grid;grid-template-columns:1fr 1fr;gap:12px;margin-bottom:18px}
+.gbtn{border:4px solid #ffd93b;border-radius:18px;padding:22px 8px;font-size:20px;font-weight:900;font-family:inherit;color:#fff;cursor:pointer;box-shadow:0 6px 16px rgba(0,0,0,.3);line-height:1.45}
+.gbtn small{display:block;font-size:16px;margin-top:6px}
 .days{display:flex;flex-wrap:wrap;gap:10px;justify-content:center;margin-bottom:18px}
 .daybtn{flex:1 1 30%;border:3px solid #ffd600;border-radius:16px;padding:14px 6px;font-size:20px;font-weight:900;font-family:inherit;color:#fff;background:linear-gradient(180deg,#1565c0,#0d2f7a);cursor:pointer;box-shadow:0 4px 12px rgba(0,0,0,.3);line-height:1.4}
 .daybtn.sel{background:linear-gradient(180deg,#c62828,#8e0000)}
 .daybtn small{display:block;font-size:15px}
-.gtitle{font-size:23px;font-weight:900;color:#001a5e;margin:18px 0 10px;text-align:center}
+.stepback{display:block;width:100%;background:#b91c1c;color:#fff;border:none;border-radius:16px;padding:16px;font-size:21px;font-weight:900;font-family:inherit;cursor:pointer;margin-bottom:16px}
+.gtitle{font-size:23px;font-weight:900;color:#001a5e;margin:18px 0 10px;text-align:center;line-height:1.55}
 .pack{background:#fff;border:3px solid #2563eb;border-radius:18px;padding:14px 16px;margin:0 0 14px;box-shadow:0 4px 14px rgba(0,0,0,.18);text-align:left}
-.pack .nm{font-size:22px;font-weight:900;color:#111827;line-height:1.5}
-.pack .ln{font-size:20px;font-weight:900;line-height:1.6}
-.verse{color:#b45309}.rp{color:#14532d}
+.pack .nm{font-size:22px;font-weight:900;color:#111827;line-height:1.5;overflow-wrap:break-word}
+.pack .ln{font-size:22px;font-weight:900;line-height:1.6}
+.verse{color:#b45309}.rp{color:#15803d}
 .empty{background:#fff;border:3px solid #ffd600;border-radius:18px;padding:20px 16px;text-align:center;font-size:21px;font-weight:900;line-height:1.6;color:#001a5e}
 .foot{text-align:center;font-size:16px;font-weight:900;color:#001a5e;margin-top:18px}
 </style></head><body>
 <button class="backbtn" onclick="location.href='https://ekkala-thoni-whatsapp-reply.onrender.com/main'">← Back</button>
 <div class="wrap">
 <h1>இன்று மனப்பாட வசனம், வேத வாசிப்பு, ஜெபக்குறிப்பு ஜெபம் செய்தவர்களின் பெயர் விவரங்கள்</h1>
+<div id="groupStep">
+<div class="step">👉 உங்கள் Group touch பண்ணுங்கள்</div>
+<div class="groups" id="groups"></div>
+</div>
+<div id="dayStep" style="display:none">
+<button type="button" class="stepback" onclick="backToGroups()">⬅️ Group பக்கம்</button>
+<div class="step" id="dayStepTitle"></div>
 <div class="days" id="days"></div>
-<div id="list"><div class="empty">Loading…</div></div>
+<div id="list"></div>
+</div>
 <div class="foot">God bless you 🙏</div>
 </div>
 <script>
 var API='https://ekkala-thoni-whatsapp-reply.onrender.com/api/daily-done';
 var DAY_TA=['திங்கள்','செவ்வாய்','புதன்','வியாழன்','வெள்ளி'];
 var GROUP_TA={'1':'எக்காள தொனி 1 (மணவாட்டி)','2':'எக்காள தொனி 2 (மணவாட்டி)','3':'எக்காள தொனி 3 (மணவாட்டி)','4':'எக்காள தொனி 4 (Mens)'};
-var state=null,selDate='';
+var GROUP_BG={'1':'linear-gradient(160deg,#7c3aed,#4c1d95)','2':'linear-gradient(160deg,#16a34a,#14532d)','3':'linear-gradient(160deg,#dc2626,#7f1d1d)','4':'linear-gradient(160deg,#0284c7,#0c2d48)'};
+var state=null,selGroup='',selDate='';
 function esc(n){return String(n||'').replace(/&/g,'&amp;').replace(/</g,'&lt;').replace(/>/g,'&gt;')}
 function norm(n){return String(n||'').trim().replace(/^(sis|bro)\.\s*/i,'').toLowerCase()}
 function addDays(ds,n){var d=new Date(ds+'T12:00:00Z');d.setUTCDate(d.getUTCDate()+n);return d.toISOString().slice(0,10)}
 function fmt(ds){return ds.slice(8,10)+'-'+ds.slice(5,7)+'-'+ds.slice(0,4)}
+function renderGroups(){
+  var html='';
+  ['1','2','3','4'].forEach(function(g){
+    html+='<button type="button" class="gbtn" style="background:'+GROUP_BG[g]+'" onclick="pickGroup(\''+g+'\')">'+GROUP_TA[g]+'<small>👉 touch</small></button>';
+  });
+  document.getElementById('groups').innerHTML=html;
+}
+function pickGroup(g){
+  selGroup=g;selDate='';
+  document.getElementById('groupStep').style.display='none';
+  document.getElementById('dayStep').style.display='block';
+  document.getElementById('dayStepTitle').textContent=GROUP_TA[g]+' — 👉 நாள் touch பண்ணுங்கள்';
+  document.getElementById('list').innerHTML='';
+  renderDays();
+  window.scrollTo(0,0);
+}
+function backToGroups(){
+  selGroup='';selDate='';
+  document.getElementById('dayStep').style.display='none';
+  document.getElementById('groupStep').style.display='block';
+  window.scrollTo(0,0);
+}
 function renderDays(){
   var mon=state.monday;var html='';
   for(var i=0;i<5;i++){var d=addDays(mon,i);
@@ -48,32 +84,25 @@ function renderList(){
   var day=(state.week&&state.week[selDate])||{verse:[],reading:[],prayer:[],groups:{}};
   var groups=day.groups||{};
   var names=[];['verse','reading','prayer'].forEach(function(t){(day[t]||[]).forEach(function(n){if(!names.some(function(m){return norm(m)===norm(n)}))names.push(n)})});
-  if(!names.length){document.getElementById('list').innerHTML='<div class="empty">இந்த நாள் இன்னும் யாரும் Done பண்ணல.</div>';return}
-  var html='';
-  ['1','2','3','4'].forEach(function(g){
-    var gn=names.filter(function(n){return groups[norm(n)]===g});
-    if(g==='4')gn=gn.concat(names.filter(function(n){return !groups[norm(n)]&&/^bro\./i.test(n)}));
-    if(g==='1')gn=gn.concat(names.filter(function(n){return !groups[norm(n)]&&!/^bro\./i.test(n)}));
-    if(!gn.length)return;
-    html+='<div class="gtitle">'+GROUP_TA[g]+'</div>';
-    gn.forEach(function(n){
-      var v=(day.verse||[]).some(function(m){return norm(m)===norm(n)});
-      var r=(day.reading||[]).some(function(m){return norm(m)===norm(n)});
-      var p=(day.prayer||[]).some(function(m){return norm(m)===norm(n)});
-      html+='<div class="pack"><div class="nm">'+esc(n)+'</div>';
-      if(v)html+='<div class="ln verse">⬆️ Memory Verse Done</div>';
-      if(r&&p)html+='<div class="ln rp">Bible Reading and Prayer Done</div>';
-      else{if(r)html+='<div class="ln rp">✅ Bible Reading Done</div>';if(p)html+='<div class="ln rp">✅ Prayer Done</div>'}
-      html+='</div>';
-    });
+  var gn=names.filter(function(n){return groups[norm(n)]===selGroup});
+  if(selGroup==='4')gn=gn.concat(names.filter(function(n){return !groups[norm(n)]&&/^bro\./i.test(n)}));
+  if(selGroup==='1')gn=gn.concat(names.filter(function(n){return !groups[norm(n)]&&!/^bro\./i.test(n)}));
+  var dayName=DAY_TA[Math.round((new Date(selDate+'T12:00:00Z')-new Date(state.monday+'T12:00:00Z'))/86400000)]||'';
+  var html='<div class="gtitle">'+GROUP_TA[selGroup]+'<br>'+dayName+' '+fmt(selDate)+'</div>';
+  if(!gn.length){html+='<div class="empty">இந்த நாள் இன்னும் யாரும் Done பண்ணல.</div>';document.getElementById('list').innerHTML=html;return}
+  gn.forEach(function(n){
+    var v=(day.verse||[]).some(function(m){return norm(m)===norm(n)});
+    var r=(day.reading||[]).some(function(m){return norm(m)===norm(n)});
+    var p=(day.prayer||[]).some(function(m){return norm(m)===norm(n)});
+    html+='<div class="pack"><div class="nm">'+esc(n)+'</div>';
+    if(v)html+='<div class="ln verse">⬆️ Memory Verse Done</div>';
+    if(r&&p)html+='<div class="ln rp">Bible Reading and Prayer Done</div>';
+    else{if(r)html+='<div class="ln rp">✅ Bible Reading Done</div>';if(p)html+='<div class="ln rp">✅ Prayer Done</div>'}
+    html+='</div>';
   });
   document.getElementById('list').innerHTML=html;
 }
-fetch(API).then(function(r){return r.json()}).then(function(s){
-  state=s;
-  // default: today if Mon-Fri, else Friday
-  var mon=s.monday,fri=addDays(mon,4);
-  selDate=(s.date>=mon&&s.date<=fri)?s.date:fri;
-  renderDays();renderList();
-}).catch(function(){document.getElementById('list').innerHTML='<div class="empty">Konjam wait panni thirumba touch pannunga</div>'});
+renderGroups();
+fetch(API).then(function(r){return r.json()}).then(function(s){state=s;})
+.catch(function(){document.getElementById('groups').innerHTML='<div class="empty">Konjam wait panni thirumba touch pannunga</div>'});
 </script></body></html>
