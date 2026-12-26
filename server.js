@@ -1901,13 +1901,27 @@ const server = http.createServer((req, res) => {
           res.end(JSON.stringify({ error: 'empty audio' }));
           return;
         }
+        // Memory-verse voice: once per person per group per prayer day.
+        // A repeat send returns the first voice, never a duplicate.
+        const vKind = String(url.searchParams.get('kind') || 'prayer-point').slice(0, 40);
+        const vName = cleanName(url.searchParams.get('name') || '').slice(0, 60);
+        const vGroup = ['1','2','3','4'].includes(String(url.searchParams.get('group'))) ? String(url.searchParams.get('group')) : '';
+        if (vKind === 'memory-verse' && vName && vGroup) {
+          const normV = (n) => cleanName(n).replace(/^(sis|bro)\.\s*/i, '').toLowerCase();
+          const dup = loadVoicePoints().find((x) => (x.kind || '') === 'memory-verse' && x.prayerDay === prayerDayStr() && String(x.group || '') === vGroup && normV(x.name || '') === normV(vName));
+          if (dup) {
+            res.writeHead(200, { 'Content-Type': 'application/json' });
+            res.end(JSON.stringify({ ok: true, id: dup.id, duplicate: true }));
+            return;
+          }
+        }
         const ext = voiceExt(req.headers['content-type'] || 'audio/webm');
         const id = Date.now().toString(36) + '-' + Math.random().toString(36).slice(2, 8);
         fs.mkdirSync(VOICE_POINTS_DIR, { recursive: true });
         const file = id + '.' + ext;
         fs.writeFileSync(path.join(VOICE_POINTS_DIR, file), buf);
         const list = loadVoicePoints();
-        list.push({ id, file, ext, size: buf.length, prayerDay: prayerDayStr(), receivedAt: new Date().toISOString(), kind: String(url.searchParams.get('kind') || 'prayer-point').slice(0, 40), name: cleanName(url.searchParams.get('name') || '').slice(0, 60), group: ['1','2','3','4'].includes(String(url.searchParams.get('group'))) ? String(url.searchParams.get('group')) : '' });
+        list.push({ id, file, ext, size: buf.length, prayerDay: prayerDayStr(), receivedAt: new Date().toISOString(), kind: vKind, name: vName, group: vGroup });
         while (list.length > MAX_VOICE_ENTRIES) {
           const old = list.shift();
           try { fs.unlinkSync(path.join(VOICE_POINTS_DIR, old.file)); } catch { /* already gone */ }
