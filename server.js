@@ -472,7 +472,7 @@ function loadPrayerDone() {
       week['2026-12-23'] = ['Sis. அணி', 'Sis. ஜேனட் செல்வின்', 'Sis. வசந்தா', 'Sis. ஜூலி நெல்சன்', 'Sis. சாந்தி சுரேஷ்', 'Sis. ஸ்டெல்லா எஸ்தர்', 'Sis. Rachel', 'Sis. ஜாய்தாசன்', 'Sis. ரூபி', 'Sis. அனிதா D', 'Sis. ஸ்ரீலதா', 'Sis. சுஜிதா'];
     }
     // Sat 26 Dec 2026 saved list (worship push wipe repair, 2026-12-26): exact pre-push snapshot.
-    if (today >= '2026-12-27' && (!week['2026-12-26'] || !week['2026-12-26'].length)) {
+    if (today >= '2026-12-27' && (!week['2026-12-26'] || week['2026-12-26'].indexOf('Sis. Rachel') < 0)) {
       week['2026-12-26'] = ["Sis. ஹில்சியா", "Sis. Rachel", "Sis. அணி", "Sis. ஸ்டெல்லா எஸ்தர்", "Sis. ரூபி", "Sis. ஜாய்தாசன்", "Sis. சாந்தி சுரேஷ்", "Sis. கிருபா முனுசாமி", "Sis. வசந்தா", "Sis. ரோஸ்மேரி பிரான்சிஸ்", "Sis. சுஜிதா", "Sis. ஸ்ரீலதா", "Sis. ஜேனட் செல்வின்"];
     }
     if (today >= '2026-12-25' && (!week['2026-12-24'] || !week['2026-12-24'].length)) {
