@@ -650,15 +650,15 @@ if(location.search.indexOf('guide=daily')>-1){gOn=true;gIdx=1;}
 if(!gOn)return;
 function save(){try{sessionStorage.setItem('etmGuide',JSON.stringify({topic:'daily',lang:gLang,step:gIdx}));}catch(e){}}
 function src(){return 'help-audio/'+GSTEPS[gIdx].audio+'-'+(gLang==='ta'?'tamil':'english')+'.mp3';}
-function play(){gAudio.pause();gAudio=new Audio(src());var b=document.getElementById('gPlay');gAudio.onended=function(){b.textContent='▶ மீண்டும் கேளுங்கள்';};var p=gAudio.play();b.textContent='⏸ நிறுத்துங்கள்';b.classList.remove('gplayPulse');if(p&&p.catch)p.catch(function(){b.textContent='▶ கேளுங்கள் touch';b.classList.add('gplayPulse');});}
+function play(){gAudio.pause();gAudio=new Audio(src());var b=document.getElementById('gPlay');var stepAtPlay=gIdx;gAudio.onended=function(){b.textContent='▶ மீண்டும் கேளுங்கள்';if(stepAtPlay===gIdx&&gIdx!==4&&gIdx!==5&&gIdx<GSTEPS.length-1){gListenRetries=0;window.guideVoice(true);}};var p=gAudio.play();b.textContent='⏸ நிறுத்துங்கள்';b.classList.remove('gplayPulse');if(p&&p.catch)p.catch(function(){b.textContent='▶ கேளுங்கள் touch';b.classList.add('gplayPulse');});}
 window.guideToggle=function(){var b=document.getElementById('gPlay');if(gAudio.paused){if(!gAudio.src||gAudio.ended){play();return;}gAudio.play();b.textContent='⏸ நிறுத்துங்கள்';b.classList.remove('gplayPulse');}else{gAudio.pause();b.textContent='▶ தொடர்ந்து கேளுங்கள்';}};
 function render(autoplay,scroll){var s=GSTEPS[gIdx];document.getElementById('guideBar').style.display='block';document.body.style.paddingBottom='165px';document.getElementById('gTitle').textContent=(function(){try{return sessionStorage.getItem('etmDemo')==='1'?'🧪 Demo - list-la varadhu · ':''}catch(e){return ''}})()+'🆘 உதவி · Step '+(gIdx+1)+' / '+GSTEPS.length;document.getElementById('gText').textContent=gLang==='ta'?s.ta:s.en;document.getElementById('gLangBtn').textContent=gLang==='ta'?'English Audio':'Tamil Audio';document.querySelectorAll('.guideHL').forEach(function(x){x.classList.remove('guideHL')});if(s.target){var t=document.querySelector(s.target);if(t&&t.offsetParent!==null){t.classList.add('guideHL');if(scroll)setTimeout(function(){t.scrollIntoView({behavior:'smooth',block:'center'});},400);}}save();if(autoplay)play();}
-function go(n,autoplay){if(n<0)n=0;if(n>=GSTEPS.length){finish();return;}gIdx=n;render(autoplay!==false,true);}
+function go(n,autoplay){gStopIntent=true;if(gRec&&gListening){try{gRec.stop();}catch(e){}}if(n<0)n=0;if(n>=GSTEPS.length){finish();return;}gIdx=n;render(autoplay!==false,true);}
 function finish(){gAudio.pause();document.getElementById('gTitle').textContent='🆘 உதவி · ✅ முடிந்தது';document.getElementById('gText').textContent=gLang==='ta'?'முடிந்தது! God bless you.':'Finished! God bless you.';try{sessionStorage.removeItem('etmGuide');}catch(e){}}
 window.guideMove=function(d){go(gIdx+d,true);};
 window.guideRestart=function(){go(1,true);};
 window.guideFlipLang=function(){gLang=gLang==='ta'?'en':'ta';render(true,false);};
-window.guideClose=function(){gAudio.pause();document.getElementById('guideBar').style.display='none';document.body.style.paddingBottom='';document.querySelectorAll('.guideHL').forEach(function(x){x.classList.remove('guideHL')});try{sessionStorage.removeItem('etmGuide');}catch(e){}};
+window.guideClose=function(){gStopIntent=true;if(gRec&&gListening){try{gRec.stop();}catch(e){}}gAudio.pause();document.getElementById('guideBar').style.display='none';document.body.style.paddingBottom='';document.querySelectorAll('.guideHL').forEach(function(x){x.classList.remove('guideHL')});try{sessionStorage.removeItem('etmGuide');}catch(e){}};
 document.addEventListener('click',function(e){
  var t=e.target;
  function hit(sel){return t.closest&&t.closest(sel);}
@@ -675,20 +675,20 @@ document.addEventListener('click',function(e){
  },450);
 },true);
 
-var gRec=null,gListening=false;
-window.guideVoice=function(){
+var gRec=null,gListening=false,gListenRetries=0,gStopIntent=false;
+window.guideVoice=function(auto){
  var SR=window.SpeechRecognition||window.webkitSpeechRecognition;
  var gt=document.getElementById('gText');
- if(!SR){gt.textContent=gLang==='ta'?'இந்த phone-ல voice work ஆகல. Button touch பண்ணுங்கள்.':'Voice is not working on this phone. Please touch a button.';return;}
+ if(!SR){gt.textContent=gLang==='ta'?'இந்த phone browser-ல mic voice work ஆகல. Button touch பண்ணுங்கள்.':'Mic voice is not working in this phone browser. Please touch a button.';return;}
  if(gListening&&gRec){gRec.stop();return;}
  gAudio.pause();
  gRec=new SR();gRec.lang=gLang==='ta'?'ta-IN':'en-IN';gRec.interimResults=false;gRec.maxAlternatives=5;
  var b=document.getElementById('gMic');
- gRec.onstart=function(){gListening=true;if(b){b.classList.add('listening');b.dataset.old=b.innerHTML;b.innerHTML='🔴 கேட்கிறேன்... பேசுங்கள்';}};
+ gRec.onstart=function(){gListening=true;gStopIntent=false;gt.textContent=gLang==='ta'?'🔴 கேட்கிறேன்... இப்போ பேசுங்கள். அடுத்தது / உங்கள் group / உங்கள் பெயர் சொல்லுங்கள்.':'🔴 Listening... speak now. Say next, your group, or your name.';if(b){b.classList.add('listening');b.dataset.old=b.innerHTML;b.innerHTML='🔴 கேட்கிறேன்... பேசுங்கள்';}};
  gRec.onend=function(){gListening=false;if(b){b.classList.remove('listening');if(b.dataset.old)b.innerHTML=b.dataset.old;}};
- gRec.onerror=function(){gt.textContent=gLang==='ta'?'சரியா கேட்கல. 🎙️ பேசுங்கள் திரும்ப touch பண்ணி பேசுங்கள்.':'I could not hear clearly. Touch Speak and try again.';};
+ gRec.onerror=function(ev){var err=ev&&ev.error?ev.error:'';if(gStopIntent)return;if(err==='not-allowed'||err==='service-not-allowed'){gt.textContent=gLang==='ta'?'🎙️ Mic permission இல்லை. Phone கேட்டால் Allow குடுங்கள். இல்லை என்றால் button touch பண்ணுங்கள்.':'🎙️ Mic permission is off. Please tap Allow when the phone asks, or touch a button.';return;}if(auto&&(err==='no-speech'||err==='aborted'||err==='network')&&gListenRetries<2){gListenRetries++;gt.textContent=gLang==='ta'?'கேட்கல. மீண்டும் பேசுங்கள்...':'I did not hear. Please speak again...';setTimeout(function(){window.guideVoice(true);},700);return;}gt.textContent=gLang==='ta'?'சரியா கேட்கல. 🎙️ பேசுங்கள் touch பண்ணி மீண்டும் பேசுங்கள், இல்லை button touch பண்ணுங்கள்.':'I could not hear clearly. Touch Speak and try again, or touch a button.';};
  gRec.onresult=function(ev){var alts=[];for(var i=0;i<ev.results[0].length;i++)alts.push(ev.results[0][i].transcript);heard(alts);};
- try{gRec.start();}catch(e){gt.textContent=gLang==='ta'?'Voice start ஆகல. Button touch பண்ணுங்கள்.':'Voice did not start. Please touch a button.';}
+ gStopIntent=false;try{gRec.start();}catch(e){gt.textContent=gLang==='ta'?'🎙️ Mic start ஆகல. Allow குடுத்து 🎙️ பேசுங்கள் touch பண்ணுங்கள், இல்லை button touch பண்ணுங்கள்.':'🎙️ Mic did not start. Please allow mic and touch Speak, or touch a button.';}
 };
 function heard(alts){
  var said=alts[0]||'',t=alts.join(' ').toLowerCase();
