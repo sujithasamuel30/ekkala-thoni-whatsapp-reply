@@ -34,18 +34,64 @@ h1{text-align:center;font-size:32px;font-weight:900;line-height:1.4;color:#001a5
 <img class="logo" src="ekkala-thoni-logo.png" alt="Ekkala Thoni">
 <h1>எக்காள தொனி<br>ஊழியங்கள்</h1>
 <div class="sub">வேண்டியதை touch பண்ணுங்கள் 👇</div>
-<a class="frontbtn fbhelp" href="https://ekkala-thoni-whatsapp-reply.onrender.com/help"><span class="btouch">👉 touch</span><div class="bt">🆘 உதவி / Help<br><span style="font-size:17px">எப்படி பண்ணனும்? கேட்டு தெரிஞ்சுக்கோங்க</span></div></a>
+<a class="frontbtn fbhelp" href="#" id="helpBtn" onclick="openGuide(event)"><span class="btouch">👉 touch</span><div class="bt">🆘 உதவி / Help<br><span style="font-size:17px">எப்படி பண்ணனும்? கேட்டு தெரிஞ்சுக்கோங்க</span></div></a>
+
+<div id="guidePanel">
+<div class="gq" id="guideQ">நீங்க எந்த ஊழியத்தை செய்ய விரும்புகிறீர்கள்?</div>
+<div id="guideAnswers"></div>
+<div class="glangrow"><button class="glang on" id="gLangTa" onclick="guideSetLang('ta')">🔊 Tamil Audio</button><button class="glang" id="gLangEn" onclick="guideSetLang('en')">🔊 English Audio</button></div>
+</div>
+<div id="guideBar"><div class="gtitle" id="gTitle"></div><div class="gtext" id="gText"></div>
+<div class="grow"><button class="gplay" id="gPlay" onclick="guideToggle()">▶ கேளுங்கள்</button><button onclick="guideMove(-1)">⬅ முன்னாடி</button><button class="gnext" onclick="guideMove(1)">அடுத்தது 👉</button></div>
+<div class="grow" style="margin-top:8px"><button onclick="guideRestart()">↺ முதலில் இருந்து</button><button class="glangb" id="gLangBtn" onclick="guideFlipLang()">English Audio</button><button class="gclose" onclick="guideClose()">✕</button></div></div>
 <div class="box home">
 <div class="t">🏠 வீட்டிலிருந்து ஊழியம் செய்ய வழி</div>
-<a class="frontbtn fb1" href="https://ekkala-thoni-whatsapp-reply.onrender.com/daily"><span class="btouch">👉 touch</span><div class="bt">📖 இன்றைய மனப்பாட வசனம், வேத வாசிப்பு, ஜெபக்குறிப்பு</div></a>
-<a class="frontbtn fb2" href="https://ekkala-thoni-whatsapp-reply.onrender.com/nation"><span class="btouch">👉 touch</span><div class="bt">🌍 தேசத்திற்கான ஜெபக்குறிப்புகள்</div></a>
-<a class="frontbtn fb3" href="https://ekkala-thoni-whatsapp-reply.onrender.com/prayer-done.html"><span class="btouch">👉 touch</span><div class="bt">🙏 ஜெப வீரர்கள் குரூப்புக்கான ஜெபம்</div></a>
+<a class="frontbtn fb1" href="https://ekkala-thoni-whatsapp-reply.onrender.com/daily" id="btnDaily"><span class="btouch">👉 touch</span><div class="bt">📖 இன்றைய மனப்பாட வசனம், வேத வாசிப்பு, ஜெபக்குறிப்பு</div></a>
+<a class="frontbtn fb2" href="https://ekkala-thoni-whatsapp-reply.onrender.com/nation" id="btnNation"><span class="btouch">👉 touch</span><div class="bt">🌍 தேசத்திற்கான ஜெபக்குறிப்புகள்</div></a>
+<a class="frontbtn fb3" href="https://ekkala-thoni-whatsapp-reply.onrender.com/prayer-done.html" id="btnJV"><span class="btouch">👉 touch</span><div class="bt">🙏 ஜெப வீரர்கள் குரூப்புக்கான ஜெபம்</div></a>
 </div>
 <div class="box zoom">
 <div class="t">💻 Zoom-இல் ஊழியம் செய்வதற்கான வழி</div>
-<a class="frontbtn fb4" href="https://ekkala-thoni-whatsapp-reply.onrender.com/zoom"><span class="btouch">👉 touch</span><div class="bt">⏰ அதிகாலை ஜெபம் முதல் துதி ஆராதனை வரை · Slot Book</div></a>
+<a class="frontbtn fb4" href="https://ekkala-thoni-whatsapp-reply.onrender.com/zoom" id="btnSlot"><span class="btouch">👉 touch</span><div class="bt">⏰ அதிகாலை ஜெபம் முதல் துதி ஆராதனை வரை · Slot Book</div></a>
 <a class="frontbtn fb5" href="https://ekkala-thoni-whatsapp-reply.onrender.com/nation-done"><span class="btouch">👉 touch</span><div class="bt">🌍 Zoom-இல் தேசத்திற்கான ஜெபம் செய்தவர்கள் ✅ Nation Prayer Done</div></a>
 <a class="frontbtn fb6" href="https://ekkala-thoni-whatsapp-reply.onrender.com/night-chain"><span class="btouch">👉 touch</span><div class="bt">🙏 செவ்வாய் இரவு சங்கிலி ஜெபம் ✅ Chain Prayer Done</div></a>
 </div>
 <div class="foot">God bless you 🙏</div>
-</div></body></html>
+</div>
+<style>
+.guideHL{outline:6px solid #ff1744!important;outline-offset:3px;animation:guidePulse 1s infinite}
+@keyframes guidePulse{0%{box-shadow:0 0 0 0 rgba(255,23,68,.8)}50%{box-shadow:0 0 0 16px rgba(255,23,68,0)}100%{box-shadow:0 0 0 0 rgba(255,23,68,0)}}
+#guidePanel{display:none;background:#fff;border:4px solid #ef6c00;border-radius:22px;padding:18px 14px;margin:0 0 16px;text-align:center;box-shadow:0 6px 18px rgba(0,0,0,.35);font-family:'Noto Serif Tamil',serif}
+#guidePanel .gq{font-size:26px;font-weight:900;line-height:1.55;color:#001a5e}
+.gans{display:block;width:100%;border:3px solid #ffd600;border-radius:16px;padding:16px 12px;margin-top:12px;color:#fff;font-size:22px;font-weight:900;line-height:1.5;font-family:inherit;cursor:pointer;text-align:left}
+.glangrow{display:flex;gap:10px;margin-top:14px}
+.glang{flex:1;padding:12px 6px;border-radius:14px;border:3px solid #001a5e;background:#fff;font-size:18px;font-weight:900;font-family:inherit;cursor:pointer}
+.glang.on{background:#001a5e;color:#ffe600}
+#guideBar{display:none;position:fixed;left:8px;right:8px;bottom:8px;z-index:99999;background:#fff;border:4px solid #ef6c00;border-radius:20px;padding:12px 14px;box-shadow:0 8px 28px rgba(0,0,0,.5);font-family:'Noto Serif Tamil',serif;max-width:620px;margin:0 auto}
+#guideBar .gtitle{font-size:17px;font-weight:900;color:#b71c1c}
+#guideBar .gtext{font-size:21px;font-weight:900;line-height:1.55;color:#001a5e;margin:4px 0 10px}
+#guideBar .grow{display:flex;gap:8px;flex-wrap:wrap}
+#guideBar button{flex:1;min-width:0;padding:13px 4px;overflow-wrap:break-word;border-radius:14px;border:3px solid #ffd600;font-size:16px;font-weight:900;font-family:inherit;cursor:pointer;color:#fff;background:#616161;line-height:1.4}
+#guideBar .gplay{background:linear-gradient(180deg,#2e7d32,#1b5e20);flex:1.4}
+#guideBar .gnext{background:linear-gradient(180deg,#c62828,#8e0000);flex:1.4}
+#guideBar .glangb{background:#001a5e}
+#guideBar .gclose{flex:0 0 52px;min-width:52px;background:#d40000}
+.gplayPulse{animation:guidePulse 1s infinite}
+</style>
+
+<script>
+var GTOPICS={"daily": {"title": "📖 இன்றைய மனப்பாட வசனம், வேத வாசிப்பு, ஜெபக்குறிப்பு", "color": "#c62828", "target": "btnDaily", "steps": [["முதலில், வீட்டிலிருந்து ஊழியம் பகுதியில் இன்றைய மனப்பாட வசனம் button-ஐ touch பண்ணுங்கள்.", "First, under ministry from home, touch the memory verse button."]]}, "nation": {"title": "🌍 தேசத்திற்கான ஜெபம்", "color": "#00897b", "target": "btnNation", "steps": [["வீட்டிலிருந்து ஊழியம் பகுதியில், தேசத்திற்கான ஜெபக்குறிப்புகள் button-ஐ touch பண்ணுங்கள்.", "Under ministry from home, touch the nation prayer points button."], ["உள்ளே ஏழு ஜெபக் குறிப்புகள் வரும்.", "Inside, there are seven prayer points."], ["Tamil Audio touch பண்ணி, ஒவ்வொன்றாக கேட்டு ஜெபியுங்கள்.", "Touch the audio, listen one by one, and pray."], ["ஒரு குறிப்பை touch பண்ணினால், அங்கிருந்து கேட்கலாம்.", "If you touch one point, it plays from there."], ["எல்லாவற்றிற்கும் ஜெபித்த பிறகு, கீழே உங்கள் பெயரை touch பண்ணுங்கள்.", "After praying for all, touch your name below."], ["Nation Prayer Done வந்தால், OK touch பண்ணுங்கள்.", "When Nation Prayer Done comes, touch OK."], ["உங்கள் பெயர் green ஆகும். முடிந்தது! God bless you.", "Your name will become green. Finished! God bless you."]]}, "jv": {"title": "🙏 JV Chain Prayer", "color": "#6a1b9a", "target": "btnJV", "steps": [["வீட்டிலிருந்து ஊழியம் பகுதியில், ஜெப வீரர்கள் குரூப்புக்கான ஜெபம் button-ஐ touch பண்ணுங்கள்.", "Under ministry from home, touch the Jeba Veerargal button."], ["உள்ளே உங்கள் பெயரை touch பண்ணுங்கள்.", "Inside, touch your name."], ["உங்களுக்கு ஒரு குடும்பமும், ஒரு பிள்ளையும் வரும்.", "You will see one family and one child."], ["அவர்களுக்கான ஜெபக் குறிப்புகளை கேட்டு ஜெபியுங்கள்.", "Listen to the prayer points for them and pray."], ["ஜெபித்து முடித்த பிறகு, Chain Prayer Done touch பண்ணுங்கள்.", "When you finish, touch Chain Prayer Done."], ["OK வந்தால், OK touch பண்ணுங்கள்.", "If OK comes, touch OK."], ["உங்கள் பெயர் green ஆகும். முடிந்தது! God bless you.", "Your name will become green. Finished! God bless you."]]}, "slot": {"title": "⏰ Slot Book", "color": "#e65100", "target": "btnSlot", "steps": [["Zoom பகுதியில், Slot Book button-ஐ touch பண்ணுங்கள்.", "In the Zoom part, touch the Slot Book button."], ["உள்ளே நீங்கள் ஜெபிக்க விரும்பும் ஜெபத்தை touch பண்ணுங்கள்.", "Inside, touch the prayer you want to lead."], ["காலியாக இருக்கும் நேரத்தை touch பண்ணுங்கள்.", "Touch an empty time."], ["உங்கள் பெயரை type பண்ணுங்கள்.", "Type your name."], ["Book அல்லது Send button-ஐ touch பண்ணுங்கள்.", "Touch Book or Send."], ["ஒரு நாளில் ஒரு ஜெபத்திற்கு ஒரு தடவை, ஒரு வாரத்தில் இரண்டு தடவை தான் book பண்ண முடியும். அடுத்தடுத்த நாளில் முடியாது.", "One time for one prayer in one day, only two times in one week. Not on continuous days."], ["முடிந்தது! God bless you.", "Finished! God bless you."]]}},gTopic=null,gIdx=0,gLang='ta',gAudio=new Audio(),gQuestion=true;
+function gSrc(){if(gQuestion)return 'help-audio/question-'+(gLang==='ta'?'tamil':'english')+'.mp3';var key=gTopic==='daily'?'verse':gTopic;return 'help-audio/'+key+'-'+(gIdx+1)+'-'+(gLang==='ta'?'tamil':'english')+'.mp3';}
+function gPlay(){gAudio.pause();gAudio=new Audio(gSrc());var b=document.getElementById('gPlay');gAudio.onended=function(){if(b)b.textContent='▶ மீண்டும் கேளுங்கள்';};var p=gAudio.play();if(p&&p.catch)p.catch(function(){if(b){b.textContent='▶ கேளுங்கள் touch';b.classList.add('gplayPulse');}});if(b){b.textContent='⏸ நிறுத்துங்கள்';b.classList.remove('gplayPulse');}}
+function guideToggle(){var b=document.getElementById('gPlay');if(gAudio.paused){if(!gAudio.src||gAudio.ended){gPlay();return;}gAudio.play();b.textContent='⏸ நிறுத்துங்கள்';}else{gAudio.pause();b.textContent='▶ தொடர்ந்து கேளுங்கள்';}}
+function openGuide(e){if(e)e.preventDefault();var p=document.getElementById('guidePanel');p.style.display='block';gQuestion=true;gTopic=null;document.querySelectorAll('.guideHL').forEach(function(x){x.classList.remove('guideHL')});document.getElementById('guideBar').style.display='none';var a=document.getElementById('guideAnswers');a.innerHTML='';Object.keys(GTOPICS).forEach(function(k){var b=document.createElement('button');b.className='gans';b.style.background=GTOPICS[k].color;b.textContent=GTOPICS[k].title+'  👉 touch';b.onclick=function(){guideSelect(k)};a.appendChild(b);});p.scrollIntoView({behavior:'smooth',block:'center'});gPlay();}
+function guideSelect(k){gTopic=k;gIdx=0;gQuestion=false;document.getElementById('guidePanel').style.display='none';guideRender(true);}
+function guideRender(play){var d=GTOPICS[gTopic];document.getElementById('guideBar').style.display='block';document.body.style.paddingBottom='240px';document.getElementById('gTitle').textContent='🆘 உதவி · '+d.title+' · Step '+(gIdx+1)+(gTopic==='daily'?' / 16':' / '+d.steps.length);document.getElementById('gText').textContent=d.steps[gIdx][gLang==='ta'?0:1];document.getElementById('gLangBtn').textContent=gLang==='ta'?'English Audio':'Tamil Audio';document.querySelectorAll('.guideHL').forEach(function(x){x.classList.remove('guideHL')});if(gIdx===0){var t=document.getElementById(d.target);if(t){t.classList.add('guideHL');setTimeout(function(){t.scrollIntoView({behavior:'smooth',block:'center'});},350);}}if(play)gPlay();}
+function guideMove(d){var n=gIdx+d;if(n<0){openGuide();return;}if(n>=GTOPICS[gTopic].steps.length){guideClose();return;}gIdx=n;guideRender(true);}
+function guideRestart(){gIdx=0;guideRender(true);}
+function guideClose(){gAudio.pause();document.getElementById('guideBar').style.display='none';document.getElementById('guidePanel').style.display='none';document.querySelectorAll('.guideHL').forEach(function(x){x.classList.remove('guideHL')});document.body.style.paddingBottom='';sessionStorage.removeItem('etmGuide');}
+function guideSetLang(l){gLang=l;document.getElementById('gLangTa').classList.toggle('on',l==='ta');document.getElementById('gLangEn').classList.toggle('on',l==='en');document.getElementById('guideQ').textContent=l==='ta'?'நீங்க எந்த ஊழியத்தை செய்ய விரும்புகிறீர்கள்?':'Which ministry do you want to do?';if(gQuestion)gPlay();else guideRender(true);}
+function guideFlipLang(){guideSetLang(gLang==='ta'?'en':'ta');}
+['btnDaily','btnNation','btnJV','btnSlot'].forEach(function(id){var el=document.getElementById(id);if(!el)return;el.addEventListener('click',function(){if(gTopic){try{sessionStorage.setItem('etmGuide',JSON.stringify({topic:gTopic,lang:gLang,step:1}));}catch(e){}}});});
+</script>
+</body></html>
