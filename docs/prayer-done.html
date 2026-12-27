@@ -427,6 +427,7 @@ var marking = {};
 function showAssignment(name) {
   var day = ASSIGN[indiaDateStr()];
   var a = day && day[normN(name)];
+  if (day && !a) { for (var _k in day) { if (normN(_k) === normN(name)) { a = day[_k]; break; } } }
   if (!a) return false;
   assignName = name;
   document.getElementById('assignFamily').textContent = 'Sis. ' + a.f;
@@ -669,7 +670,11 @@ function toggleName(name) {
     return;
   }
   var touched = getTouched();
-  if (touched && normN(touched) !== normN(name)) {
+  // Lock only after Done (Sujitha, 2026-12-27): a person who has not
+  // done yet touching their own name must see their correct family/kid
+  // points, never the already-done dialogue. Mere first touch (no Done)
+  // does not lock the phone.
+  if (touched && normN(touched) !== normN(name) && done.indexOf(touched) >= 0) {
     otherNameDialog(touched);
     return;
   }
