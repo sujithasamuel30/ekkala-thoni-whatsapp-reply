@@ -37,7 +37,7 @@ h1{text-align:center;font-size:32px;font-weight:900;line-height:1.4;color:#001a5
 <a class="frontbtn fbhelp" href="#" id="helpBtn" onclick="openGuide(event)"><span class="btouch">👉 touch</span><div class="bt">🆘 உதவி / Help<br><span style="font-size:17px">எப்படி பண்ணனும்? கேட்டு தெரிஞ்சுக்கோங்க</span></div></a>
 
 <div id="guidePanel">
-<div class="gq" id="guideQ">உங்களுக்கு எந்த ஊழியத்தில் இணைய விரும்புகிறீர்கள்?</div>
+<div class="gq" id="guideQ">நீங்க எந்த ஊழியத்தில் இணைய விரும்புகிறீர்கள்? நீங்கள் சத்தமாக சொன்னால் நான் அதற்கான steps உங்களுக்கு சொல்லித் தருவேன்</div>
 <div class="gheard" id="gHeard"></div>
 <div id="guideAnswers" style="display:none"></div>
 </div>
@@ -96,7 +96,7 @@ function guideRender(play){var d=GTOPICS[gTopic];document.getElementById('guideB
 function guideMove(d){var n=gIdx+d;if(n<0){openGuide();return;}if(n>=GTOPICS[gTopic].steps.length){guideClose();return;}gIdx=n;guideRender(true);}
 function guideRestart(){gIdx=0;guideRender(true);}
 function guideClose(){gStopIntent=true;if(gRec&&gListening){try{gRec.stop();}catch(e){}}gAudio.pause();document.getElementById('guideBar').style.display='none';document.getElementById('guidePanel').style.display='none';document.querySelectorAll('.guideHL').forEach(function(x){x.classList.remove('guideHL')});document.body.style.paddingBottom='';sessionStorage.removeItem('etmGuide');}
-function guideSetLang(l){gLang=l;var _ta=document.getElementById('gLangTa'),_en=document.getElementById('gLangEn');if(_ta)_ta.classList.toggle('on',l==='ta');if(_en)_en.classList.toggle('on',l==='en');document.getElementById('guideQ').textContent=l==='ta'?'உங்களுக்கு எந்த ஊழியத்தில் இணைய விரும்புகிறீர்கள்?':'In which ministry do you want to join?';if(gQuestion){gListenRetries=0;gPlay('listen');}else guideRender(true);}
+function guideSetLang(l){gLang=l;var _ta=document.getElementById('gLangTa'),_en=document.getElementById('gLangEn');if(_ta)_ta.classList.toggle('on',l==='ta');if(_en)_en.classList.toggle('on',l==='en');document.getElementById('guideQ').textContent=l==='ta'?'நீங்க எந்த ஊழியத்தில் இணைய விரும்புகிறீர்கள்? நீங்கள் சத்தமாக சொன்னால் நான் அதற்கான steps உங்களுக்கு சொல்லித் தருவேன்':'In which ministry do you want to join? If you say it aloud, I will tell you the steps for it.';if(gQuestion){gListenRetries=0;gPlay('listen');}else guideRender(true);}
 function guideFlipLang(){guideSetLang(gLang==='ta'?'en':'ta');}
 ['btnDaily','btnNation','btnJV','btnSlot'].forEach(function(id){var el=document.getElementById(id);if(!el)return;el.addEventListener('click',function(){if(gTopic){try{sessionStorage.setItem('etmGuide',JSON.stringify({topic:gTopic,lang:gLang,step:1}));}catch(e){}}});});
 
