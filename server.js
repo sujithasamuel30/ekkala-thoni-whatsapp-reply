@@ -2199,6 +2199,11 @@ const server = http.createServer((req, res) => {
       if (!name) { res.writeHead(400,{'Content-Type':'application/json'}); res.end(JSON.stringify({error:'name required'})); return; }
       const text = String(url.searchParams.get('text')||'').slice(0,300);
       if (text) {
+        // Two times only per name (Sujitha 2026-12-26): max 2 aaradhanai + 2 abishegam; third blocked.
+        if (loadWorshipSongs().filter(x=>x.name===name&&x.kind===kind).length>=2) {
+          res.writeHead(409,{'Content-Type':'application/json'});
+          res.end(JSON.stringify({error:'two-times',message:'நீங்கள் ஏற்கனவே இரண்டு தடவை பாடல்கள் select பண்ணிட்டீங்க. மூன்றாவது தடவை select பண்ண முடியாது.'}));return;
+        }
         const isSeedRestore=WORSHIP_SEED_HISTORY.some(x=>x.name===name&&x.kind===kind&&normSongTitle(x.text)===normSongTitle(text))
           && !loadWorshipSongs().some(x=>x.name===name&&x.kind===kind&&normSongTitle(x.text||'')===normSongTitle(text));
         if (!isSeedRestore && isRecentWorshipDup(text)) {
