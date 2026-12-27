@@ -639,8 +639,7 @@ function play(btn,part,lang,fromStart){
 </style>
 
 <div id="guideBar"><div class="gtitle" id="gTitle"></div><div class="gtext" id="gText"></div>
-<div class="grow"><button class="gplay" id="gPlay" onclick="guideToggle()">▶ கேளுங்கள்</button><button onclick="guideMove(-1)">⬅ முன்னாடி</button><button class="gnext" onclick="guideMove(1)">அடுத்தது 👉</button></div>
-<div class="grow" style="margin-top:6px"><button class="gmic" id="gMic" onclick="guideVoice()">🎙️ பேசுங்கள்</button><button onclick="guideRestart()">↺ முதலில் இருந்து</button><button class="glangb" id="gLangBtn" onclick="guideFlipLang()">English Audio</button><button class="gclose" onclick="guideClose()">✕</button></div></div>
+<div class="gheard" id="gStatus"></div></div>
 
 <script>
 (function(){
@@ -650,9 +649,9 @@ if(location.search.indexOf('guide=daily')>-1){gOn=true;gIdx=1;}
 if(!gOn)return;
 function save(){try{sessionStorage.setItem('etmGuide',JSON.stringify({topic:'daily',lang:gLang,step:gIdx}));}catch(e){}}
 function src(){return 'help-audio/'+GSTEPS[gIdx].audio+'-'+(gLang==='ta'?'tamil':'english')+'.mp3';}
-function play(){gAudio.pause();gAudio=new Audio(src());var b=document.getElementById('gPlay');var stepAtPlay=gIdx;gAudio.onended=function(){b.textContent='▶ மீண்டும் கேளுங்கள்';if(stepAtPlay===gIdx&&gIdx!==4&&gIdx!==5&&gIdx<GSTEPS.length-1){gListenRetries=0;window.guideVoice(true);}};var p=gAudio.play();b.textContent='⏸ நிறுத்துங்கள்';b.classList.remove('gplayPulse');if(p&&p.catch)p.catch(function(){b.textContent='▶ கேளுங்கள் touch';b.classList.add('gplayPulse');});}
+function play(){gAudio.pause();gAudio=new Audio(src());var b=document.getElementById('gPlay');var stepAtPlay=gIdx;gAudio.onended=function(){if(b)b.textContent='▶ மீண்டும் கேளுங்கள்';if(stepAtPlay===gIdx&&gIdx!==4&&gIdx!==5&&gIdx<GSTEPS.length-1){gListenRetries=0;window.guideVoice(true);}};var p=gAudio.play();if(b){b.textContent='⏸ நிறுத்துங்கள்';b.classList.remove('gplayPulse');}if(p&&p.catch)p.catch(function(){if(b){b.textContent='▶ கேளுங்கள் touch';b.classList.add('gplayPulse');}});}
 window.guideToggle=function(){var b=document.getElementById('gPlay');if(gAudio.paused){if(!gAudio.src||gAudio.ended){play();return;}gAudio.play();b.textContent='⏸ நிறுத்துங்கள்';b.classList.remove('gplayPulse');}else{gAudio.pause();b.textContent='▶ தொடர்ந்து கேளுங்கள்';}};
-function render(autoplay,scroll){var s=GSTEPS[gIdx];document.getElementById('guideBar').style.display='block';document.body.style.paddingBottom='165px';document.getElementById('gTitle').textContent=(function(){try{return sessionStorage.getItem('etmDemo')==='1'?'🧪 Demo - list-la varadhu · ':''}catch(e){return ''}})()+'🆘 உதவி · Step '+(gIdx+1)+' / '+GSTEPS.length;document.getElementById('gText').textContent=gLang==='ta'?s.ta:s.en;document.getElementById('gLangBtn').textContent=gLang==='ta'?'English Audio':'Tamil Audio';document.querySelectorAll('.guideHL').forEach(function(x){x.classList.remove('guideHL')});if(s.target){var t=document.querySelector(s.target);if(t&&t.offsetParent!==null){t.classList.add('guideHL');if(scroll)setTimeout(function(){t.scrollIntoView({behavior:'smooth',block:'center'});},400);}}save();if(autoplay)play();}
+function render(autoplay,scroll){var s=GSTEPS[gIdx];document.getElementById('guideBar').style.display='block';document.body.style.paddingBottom='165px';document.getElementById('gTitle').textContent=(function(){try{return sessionStorage.getItem('etmDemo')==='1'?'🧪 Demo - list-la varadhu · ':''}catch(e){return ''}})()+'🆘 உதவி · Step '+(gIdx+1)+' / '+GSTEPS.length;document.getElementById('gText').textContent=gLang==='ta'?s.ta:s.en;(document.getElementById('gLangBtn')||{}).textContent=gLang==='ta'?'English Audio':'Tamil Audio';document.querySelectorAll('.guideHL').forEach(function(x){x.classList.remove('guideHL')});if(s.target){var t=document.querySelector(s.target);if(t&&t.offsetParent!==null){t.classList.add('guideHL');if(scroll)setTimeout(function(){t.scrollIntoView({behavior:'smooth',block:'center'});},400);}}save();if(autoplay)play();}
 function go(n,autoplay){gStopIntent=true;if(gRec&&gListening){try{gRec.stop();}catch(e){}}if(n<0)n=0;if(n>=GSTEPS.length){finish();return;}gIdx=n;render(autoplay!==false,true);}
 function finish(){gAudio.pause();document.getElementById('gTitle').textContent='🆘 உதவி · ✅ முடிந்தது';document.getElementById('gText').textContent=gLang==='ta'?'முடிந்தது! God bless you.':'Finished! God bless you.';try{sessionStorage.removeItem('etmGuide');}catch(e){}}
 window.guideMove=function(d){go(gIdx+d,true);};
@@ -665,7 +664,7 @@ document.addEventListener('click',function(e){
  setTimeout(function(){
   if(gIdx===1&&hit('.gbtn'))go(2,true);
   else if(gIdx===2&&(hit('.nbtn')||(hit('button')&&hit('button').getAttribute('onclick')==='pickTypedName()')))go(3,true);
-  else if(gIdx===4&&hit('#voiceRecBtn')){gAudio.pause();gIdx=5;render(false,true);document.getElementById('gPlay').textContent='▶ கேளுங்கள்';}
+  else if(gIdx===4&&hit('#voiceRecBtn')){gAudio.pause();gIdx=5;render(false,true);var _gp=document.getElementById('gPlay');if(_gp)_gp.textContent='▶ கேளுங்கள்';}
   else if((gIdx===4||gIdx===5)&&(hit('#voiceSendBtn')||hit('#verseDoneBtn')))go(6,true);
   else if(gIdx===6&&hit('#popYes'))go(7,true);
   else if((gIdx===7||gIdx===8||gIdx===9)&&hit('#readingDoneBtn'))go(10,true);
@@ -678,7 +677,7 @@ document.addEventListener('click',function(e){
 var gRec=null,gListening=false,gListenRetries=0,gStopIntent=false;
 window.guideVoice=function(auto){
  var SR=window.SpeechRecognition||window.webkitSpeechRecognition;
- var gt=document.getElementById('gText');
+ var gt=document.getElementById('gStatus')||document.getElementById('gText');
  if(!SR){gt.textContent=gLang==='ta'?'இந்த phone browser-ல mic voice work ஆகல. Button touch பண்ணுங்கள்.':'Mic voice is not working in this phone browser. Please touch a button.';return;}
  if(gListening&&gRec){gRec.stop();return;}
  gAudio.pause();
@@ -692,19 +691,20 @@ window.guideVoice=function(auto){
 };
 function heard(alts){
  var said=alts[0]||'',t=alts.join(' ').toLowerCase();
- var gt=document.getElementById('gText');
+ var gt=document.getElementById('gStatus')||document.getElementById('gText');
  function has(){for(var i=0;i<arguments.length;i++)if(t.indexOf(arguments[i])>-1)return true;return false;}
- if(has('அடுத்த','next')){go(gIdx+1,true);return;}
+ if(has('புரியல','புரியவில்லை','puriyala','doubt','திரும்ப சொல்','repeat')){play();return;}
+ if(has('அடுத்த','next')){if([1,2,4,5,6,9,10,14,15].indexOf(gIdx)>-1){play();}else{go(gIdx+1,true);}return;}
  if(has('முன்னாடி','previous','back')){go(gIdx-1,true);return;}
- if(has('மீண்டும்','திரும்ப','again','repeat')){play();return;}
+ if(has('மீண்டும்','again')){play();return;}
  if(has('மூடு','close')){window.guideClose();return;}
  var gm=t.match(/(?:etm|group|குரூப்|எக்காள தொனி)\s*([1-4])/);
  if(!gm){if(has('ஒன்று','முதல்','one'))gm=[0,'1'];else if(has('இரண்டு','two'))gm=[0,'2'];else if(has('மூன்று','three'))gm=[0,'3'];else if(has('நான்கு','mens','four'))gm=[0,'4'];}
- if(gm&&gIdx<=2){var gb=document.getElementById('gbtn'+gm[1]);if(gb){gb.scrollIntoView({behavior:'smooth',block:'center'});gb.classList.add('guideHL');setTimeout(function(){gb.click();},700);return;}}
- if(has('ஆமா','yes')&&document.getElementById('popYes')&&document.getElementById('popYes').offsetParent!==null){document.getElementById('popYes').click();return;}
+ if(gm&&gIdx<=2){var gb=document.getElementById('gbtn'+gm[1]);if(gb){gb.scrollIntoView({behavior:'smooth',block:'center'});gb.classList.add('guideHL');gt.textContent=gLang==='ta'?'இந்த group button-ஐ அழுத்தவும்.':'Press this group button.';return;}}
+ if(has('ஆமா','yes')&&document.getElementById('popYes')&&document.getElementById('popYes').offsetParent!==null){gt.textContent=gLang==='ta'?'Yes button-ஐ அழுத்தவும்.':'Press the Yes button.';return;}
  // spoken name match
  var names=document.querySelectorAll('.nbtn');
- for(var i=0;i<names.length;i++){var nm=names[i].textContent.replace('Sis.','').replace('Bro.','').trim().toLowerCase();if(nm&&t.indexOf(nm)>-1&&names[i].offsetParent!==null){names[i].scrollIntoView({behavior:'smooth',block:'center'});names[i].classList.add('guideHL');(function(el){setTimeout(function(){el.click();},700);})(names[i]);return;}}
+ for(var i=0;i<names.length;i++){var nm=names[i].textContent.replace('Sis.','').replace('Bro.','').trim().toLowerCase();if(nm&&t.indexOf(nm)>-1&&names[i].offsetParent!==null){names[i].scrollIntoView({behavior:'smooth',block:'center'});names[i].classList.add('guideHL');gt.textContent=gLang==='ta'?'உங்கள் பெயர் button-ஐ அழுத்தவும்.':'Press your name button.';return;}}
  if(has('வேத வாசிப்பு','reading')){go(7,true);return;}
  if(has('ஜெபக்','ஜெப குறிப்பு','prayer point')){go(11,true);return;}
  if(has('மனப்பாட','வசன','verse')){go(3,true);return;}
