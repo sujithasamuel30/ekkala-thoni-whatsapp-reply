@@ -38,13 +38,15 @@ h1{text-align:center;font-size:32px;font-weight:900;line-height:1.4;color:#001a5
 
 <div id="guidePanel">
 <div class="gq" id="guideQ">நீங்கள் எந்த பகுதியில் ஊழியம் செய்ய விரும்புகிறீர்கள்?</div>
+<button class="gmicbig" id="gMicBig" onclick="guideVoice()">🎙️ பேசுங்கள் / Speak<br><span style="font-size:18px">மனப்பாட வசனம் · தேசத்திற்கான ஜெபம் · JV · Slot</span></button>
+<div class="gheard" id="gHeard"></div>
 <div id="guideAnswers"></div>
 <button class="gans" style="background:#6a1b9a" onclick="startDemo()">🧪 Demo / Practice<br><span style="font-size:17px">Demo - list-la varadhu</span>  👉 touch</button>
 <div class="glangrow"><button class="glang on" id="gLangTa" onclick="guideSetLang('ta')">🔊 Tamil Audio</button><button class="glang" id="gLangEn" onclick="guideSetLang('en')">🔊 English Audio</button></div>
 </div>
 <div id="guideBar"><div class="gtitle" id="gTitle"></div><div class="gtext" id="gText"></div>
 <div class="grow"><button class="gplay" id="gPlay" onclick="guideToggle()">▶ கேளுங்கள்</button><button onclick="guideMove(-1)">⬅ முன்னாடி</button><button class="gnext" onclick="guideMove(1)">அடுத்தது 👉</button></div>
-<div class="grow" style="margin-top:8px"><button onclick="guideRestart()">↺ முதலில் இருந்து</button><button class="glangb" id="gLangBtn" onclick="guideFlipLang()">English Audio</button><button class="gclose" onclick="guideClose()">✕</button></div></div>
+<div class="grow" style="margin-top:6px"><button class="gmic" id="gMic" onclick="guideVoice()">🎙️ பேசுங்கள்</button><button onclick="guideRestart()">↺ முதலில் இருந்து</button><button class="glangb" id="gLangBtn" onclick="guideFlipLang()">English Audio</button><button class="gclose" onclick="guideClose()">✕</button></div></div>
 <div class="box home">
 <div class="t">🏠 வீட்டிலிருந்து ஊழியம் செய்ய வழி</div>
 <a class="frontbtn fb1" href="https://ekkala-thoni-whatsapp-reply.onrender.com/daily" id="btnDaily"><span class="btouch">👉 touch</span><div class="bt">📖 இன்றைய மனப்பாட வசனம், வேத வாசிப்பு, ஜெபக்குறிப்பு</div></a>
@@ -68,11 +70,16 @@ h1{text-align:center;font-size:32px;font-weight:900;line-height:1.4;color:#001a5
 .glangrow{display:flex;gap:10px;margin-top:14px}
 .glang{flex:1;padding:12px 6px;border-radius:14px;border:3px solid #001a5e;background:#fff;font-size:18px;font-weight:900;font-family:inherit;cursor:pointer}
 .glang.on{background:#001a5e;color:#ffe600}
-#guideBar{display:none;position:fixed;left:8px;right:8px;bottom:8px;z-index:99999;background:#fff;border:4px solid #ef6c00;border-radius:20px;padding:12px 14px;box-shadow:0 8px 28px rgba(0,0,0,.5);font-family:'Noto Serif Tamil',serif;max-width:620px;margin:0 auto}
-#guideBar .gtitle{font-size:17px;font-weight:900;color:#b71c1c}
-#guideBar .gtext{font-size:21px;font-weight:900;line-height:1.55;color:#001a5e;margin:4px 0 10px}
-#guideBar .grow{display:flex;gap:8px;flex-wrap:wrap}
-#guideBar button{flex:1;min-width:0;padding:13px 4px;overflow-wrap:break-word;border-radius:14px;border:3px solid #ffd600;font-size:16px;font-weight:900;font-family:inherit;cursor:pointer;color:#fff;background:#616161;line-height:1.4}
+#guideBar{display:none;position:fixed;left:8px;right:8px;bottom:6px;z-index:99999;background:rgba(255,255,255,.97);border:3px solid #ef6c00;border-radius:16px;padding:7px 10px;box-shadow:0 6px 20px rgba(0,0,0,.45);font-family:'Noto Serif Tamil',serif;max-width:620px;margin:0 auto}
+#guideBar .gtitle{font-size:14px;font-weight:900;color:#b71c1c}
+#guideBar .gtext{font-size:17px;font-weight:900;line-height:1.4;color:#001a5e;margin:2px 0 6px}
+#guideBar .grow{display:flex;gap:6px;flex-wrap:wrap}
+#guideBar button{flex:1;min-width:0;padding:8px 3px;overflow-wrap:break-word;border-radius:12px;border:3px solid #ffd600;font-size:15px;font-weight:900;font-family:inherit;cursor:pointer;color:#fff;background:#616161;line-height:1.35}
+#guideBar .gmic{background:linear-gradient(180deg,#7b1fa2,#4a148c);flex:1.5;font-size:17px}
+#guideBar .gmic.listening{background:linear-gradient(180deg,#d40000,#8e0000);animation:guidePulse 1s infinite}
+.gheard{font-size:16px;font-weight:900;color:#4a148c;margin-top:6px;line-height:1.45;text-align:center}
+.gmicbig{display:block;width:100%;border:4px solid #ffd600;border-radius:18px;padding:18px 12px;margin-top:12px;color:#fff;font-size:25px;font-weight:900;line-height:1.5;font-family:inherit;cursor:pointer;background:linear-gradient(180deg,#7b1fa2,#4a148c)}
+.gmicbig.listening{background:linear-gradient(180deg,#d40000,#8e0000);animation:guidePulse 1s infinite}
 #guideBar .gplay{background:linear-gradient(180deg,#2e7d32,#1b5e20);flex:1.4}
 #guideBar .gnext{background:linear-gradient(180deg,#c62828,#8e0000);flex:1.4}
 #guideBar .glangb{background:#001a5e}
@@ -88,12 +95,44 @@ function guideToggle(){var b=document.getElementById('gPlay');if(gAudio.paused){
 function openGuide(e){if(e)e.preventDefault();var p=document.getElementById('guidePanel');p.style.display='block';gQuestion=true;gTopic=null;document.querySelectorAll('.guideHL').forEach(function(x){x.classList.remove('guideHL')});document.getElementById('guideBar').style.display='none';var a=document.getElementById('guideAnswers');a.innerHTML='';Object.keys(GTOPICS).forEach(function(k){var b=document.createElement('button');b.className='gans';b.style.background=GTOPICS[k].color;b.textContent=GTOPICS[k].title+'  👉 touch';b.onclick=function(){guideSelect(k)};a.appendChild(b);});p.scrollIntoView({behavior:'smooth',block:'center'});gPlay();}
 function startDemo(){try{sessionStorage.setItem('etmDemo','1');sessionStorage.setItem('etmGuide',JSON.stringify({topic:'daily',lang:gLang,step:1}));}catch(e){}location.href='https://ekkala-thoni-whatsapp-reply.onrender.com/daily?demo=1';}
 function guideSelect(k){gTopic=k;gIdx=0;gQuestion=false;document.getElementById('guidePanel').style.display='none';guideRender(true);}
-function guideRender(play){var d=GTOPICS[gTopic];document.getElementById('guideBar').style.display='block';document.body.style.paddingBottom='240px';document.getElementById('gTitle').textContent='🆘 உதவி · '+d.title+' · Step '+(gIdx+1)+(gTopic==='daily'?' / 16':' / '+d.steps.length);document.getElementById('gText').textContent=d.steps[gIdx][gLang==='ta'?0:1];document.getElementById('gLangBtn').textContent=gLang==='ta'?'English Audio':'Tamil Audio';document.querySelectorAll('.guideHL').forEach(function(x){x.classList.remove('guideHL')});if(gIdx===0){var t=document.getElementById(d.target);if(t){t.classList.add('guideHL');setTimeout(function(){t.scrollIntoView({behavior:'smooth',block:'center'});},350);}}if(play)gPlay();}
+function guideRender(play){var d=GTOPICS[gTopic];document.getElementById('guideBar').style.display='block';document.body.style.paddingBottom='165px';document.getElementById('gTitle').textContent='🆘 உதவி · '+d.title+' · Step '+(gIdx+1)+(gTopic==='daily'?' / 16':' / '+d.steps.length);document.getElementById('gText').textContent=d.steps[gIdx][gLang==='ta'?0:1];document.getElementById('gLangBtn').textContent=gLang==='ta'?'English Audio':'Tamil Audio';document.querySelectorAll('.guideHL').forEach(function(x){x.classList.remove('guideHL')});if(gIdx===0){var t=document.getElementById(d.target);if(t){t.classList.add('guideHL');setTimeout(function(){t.scrollIntoView({behavior:'smooth',block:'center'});},350);}}if(play)gPlay();}
 function guideMove(d){var n=gIdx+d;if(n<0){openGuide();return;}if(n>=GTOPICS[gTopic].steps.length){guideClose();return;}gIdx=n;guideRender(true);}
 function guideRestart(){gIdx=0;guideRender(true);}
 function guideClose(){gAudio.pause();document.getElementById('guideBar').style.display='none';document.getElementById('guidePanel').style.display='none';document.querySelectorAll('.guideHL').forEach(function(x){x.classList.remove('guideHL')});document.body.style.paddingBottom='';sessionStorage.removeItem('etmGuide');}
 function guideSetLang(l){gLang=l;document.getElementById('gLangTa').classList.toggle('on',l==='ta');document.getElementById('gLangEn').classList.toggle('on',l==='en');document.getElementById('guideQ').textContent=l==='ta'?'நீங்கள் எந்த பகுதியில் ஊழியம் செய்ய விரும்புகிறீர்கள்?':'In which part do you want to do ministry?';if(gQuestion)gPlay();else guideRender(true);}
 function guideFlipLang(){guideSetLang(gLang==='ta'?'en':'ta');}
 ['btnDaily','btnNation','btnJV','btnSlot'].forEach(function(id){var el=document.getElementById(id);if(!el)return;el.addEventListener('click',function(){if(gTopic){try{sessionStorage.setItem('etmGuide',JSON.stringify({topic:gTopic,lang:gLang,step:1}));}catch(e){}}});});
+
+var gRec=null,gListening=false;
+function gHeard(t){var h=document.getElementById('gHeard');if(h)h.textContent=t;var gt=document.getElementById('gText');if(gt&&!gQuestion&&t)gt.textContent=t;}
+function guideVoice(){
+ var SR=window.SpeechRecognition||window.webkitSpeechRecognition;
+ if(!SR){gHeard(gLang==='ta'?'இந்த phone-ல voice work ஆகல. கீழே button touch பண்ணுங்கள்.':'Voice is not working on this phone. Please touch a button below.');return;}
+ if(gListening&&gRec){gRec.stop();return;}
+ gAudio.pause();
+ gRec=new SR();gRec.lang=gLang==='ta'?'ta-IN':'en-IN';gRec.interimResults=false;gRec.maxAlternatives=5;
+ var btns=[document.getElementById('gMicBig'),document.getElementById('gMic')];
+ gRec.onstart=function(){gListening=true;btns.forEach(function(b){if(b){b.classList.add('listening');b.dataset.old=b.innerHTML;b.innerHTML='🔴 கேட்கிறேன்... பேசுங்கள்';}});};
+ gRec.onend=function(){gListening=false;btns.forEach(function(b){if(b){b.classList.remove('listening');if(b.dataset.old)b.innerHTML=b.dataset.old;}});};
+ gRec.onerror=function(){gHeard(gLang==='ta'?'சரியா கேட்கல. 🎙️ பேசுங்கள் திரும்ப touch பண்ணி பேசுங்கள், இல்லை button touch பண்ணுங்கள்.':'I could not hear clearly. Touch Speak and try again, or touch a button.');};
+ gRec.onresult=function(ev){var alts=[];for(var i=0;i<ev.results[0].length;i++)alts.push(ev.results[0][i].transcript);guideHeard(alts);};
+ try{gRec.start();}catch(e){gHeard(gLang==='ta'?'Voice start ஆகல. Button touch பண்ணுங்கள்.':'Voice did not start. Please touch a button.');}
+}
+function guideHeard(alts){
+ var said=alts[0]||'';
+ gHeard('நீங்க சொன்னது: '+said);
+ var t=alts.join(' ').toLowerCase();
+ function has(){for(var i=0;i<arguments.length;i++)if(t.indexOf(arguments[i])>-1)return true;return false;}
+ if(has('அடுத்த','next')){if(!gQuestion)guideMove(1);return;}
+ if(has('முன்னாடி','previous','back')){if(!gQuestion)guideMove(-1);return;}
+ if(has('மீண்டும்','திரும்ப','again','repeat')){gPlay();return;}
+ if(has('மூடு','close')){guideClose();return;}
+ if(has('தேச','nation')){guideSelect('nation');return;}
+ if(has('ஜெப வீரர்','சங்கிலி','chain','jv','jeba')){guideSelect('jv');return;}
+ if(has('slot','ஸ்லாட்','புக்','book')){guideSelect('slot');return;}
+ if(has('மனப்பாட','வசன','வேத வாசிப்பு','ஜெபக்','ஜெப குறிப்பு','daily','memory','verse','reading')){guideSelect('daily');return;}
+ gHeard('நீங்க சொன்னது: '+said+' — '+(gLang==='ta'?'புரியல. மனப்பாட வசனம், தேசத்திற்கான ஜெபம், JV, Slot — இதில் ஒன்று சொல்லுங்கள்.':'Please say Daily, Nation, JV or Slot.'));
+ gPlay();
+}
 </script>
 </body></html>
