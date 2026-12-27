@@ -186,7 +186,7 @@ footer { text-align: center; color: #888; font-size: 14px; margin-top: 20px; fon
 
 <div class="urgentbox" id="urgentBox" hidden>
 <h2>🔴 முக்கிய ஜெபக் குறிப்பு</h2>
-<div class="urgentpoint" id="urgentPoint1" hidden style="border-top:none;margin-top:0;padding-top:0">1. நமது சகோதரி ஜாய்தாசன் அவர்களது பேரன் ஜுரத்தினால் பாதிக்கப்பட்டு அவசர சிகிச்சையில் மருத்துவமனையில் இருப்பதால் சீக்கிரத்தில் சுகம் உண்டாக ஜெபிப்போம்.</div>
+<div class="urgentpoint" id="urgentPoint1" hidden style="border-top:none;margin-top:0;padding-top:0">1. சிஸ்டர் ஜாய்தாசன் அவர்களது மகள் ஸ்வீட்லின் குடும்பத்துக்கு கர்த்தர் ஆறுதலையும் சமாதானத்தையும் கொடுக்க ஜெபிப்போம்.</div>
 <div class="urgentpoint" id="urgentPoint2" hidden>2. நமது சகோதரி கிருபா முனுசாமி அவர்கள் மாதவிடாய் பிரச்சனையால் அவதிப்படுவதால் அவர்களுக்கு பரிபூரண சுகமுண்டாகவும், அவர்களது கணவர் இரட்சிக்கப்பட்டு குடும்பத்தில் இணையவும், அவர்களுடைய பொருளாதார தேவைகள் சந்திக்கப்படவும் ஜெபிப்போம்.</div>
 </div>
 
@@ -400,18 +400,20 @@ function indiaDateStr() {
 // exam points show TODAY India date only; sickness/healing points
 // show 3 India days. Each point has its own expiry; the red box
 // hides automatically when no point is active. Content only,
-// never her template image. Current points (Sujitha, 2026-12-26):
-// Sis. Joy Dason grandson healing + Sis. Kiruba Munusamy healing/
+// never her template image. Current points: (1) Sis. Joy Dason
+// daughter Sweetlin family comfort/peace (Sujitha, 2026-12-27),
+// active 27, 28, 29-12-2026; (2) Sis. Kiruba Munusamy healing/
 // family/needs, active 26, 27, 28-12-2026 India dates.
 (function(){
   var today = indiaDateStr();
-  var active = ['2026-12-26','2026-12-27','2026-12-28'].indexOf(today) >= 0;
+  var active1 = ['2026-12-27','2026-12-28','2026-12-29'].indexOf(today) >= 0;
+  var active2 = ['2026-12-26','2026-12-27','2026-12-28'].indexOf(today) >= 0;
   var box = document.getElementById('urgentBox');
   var p1 = document.getElementById('urgentPoint1');
   var p2 = document.getElementById('urgentPoint2');
-  if (p1) p1.hidden = !active;
-  if (p2) p2.hidden = !active;
-  if (box) box.hidden = !active;
+  if (p1) p1.hidden = !active1;
+  if (p2) p2.hidden = !active2;
+  if (box) box.hidden = !(active1 || active2);
 })();
 // Assignment dialog: show today's family + kid + prayer point for a
 // pray-er. Returns true when a dialog was shown, false when the name
