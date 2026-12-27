@@ -649,7 +649,7 @@ if(location.search.indexOf('guide=daily')>-1){gOn=true;gIdx=1;}
 if(!gOn)return;
 function save(){try{sessionStorage.setItem('etmGuide',JSON.stringify({topic:'daily',lang:gLang,step:gIdx}));}catch(e){}}
 function src(){return 'help-audio/'+GSTEPS[gIdx].audio+'-'+(gLang==='ta'?'tamil':'english')+'.mp3';}
-function play(){gAudio.pause();gAudio=new Audio(src());var b=document.getElementById('gPlay');var stepAtPlay=gIdx;gAudio.onended=function(){if(b)b.textContent='▶ மீண்டும் கேளுங்கள்';if(stepAtPlay===gIdx&&gIdx!==4&&gIdx!==5&&gIdx<GSTEPS.length-1){gListenRetries=0;window.guideVoice(true);}};var p=gAudio.play();if(b){b.textContent='⏸ நிறுத்துங்கள்';b.classList.remove('gplayPulse');}if(p&&p.catch)p.catch(function(){if(b){b.textContent='▶ கேளுங்கள் touch';b.classList.add('gplayPulse');}});}
+function play(){gAudio.pause();gAudio=new Audio(src());var b=document.getElementById('gPlay');var stepAtPlay=gIdx;gAudio.onended=function(){if(b)b.textContent='▶ மீண்டும் கேளுங்கள்';if(stepAtPlay!==gIdx)return;if(gIdx===3){setTimeout(function(){if(gIdx===3)go(4,true);},600);return;}if(gIdx!==4&&gIdx!==5&&gIdx<GSTEPS.length-1){gListenRetries=0;window.guideVoice(true);}};var p=gAudio.play();if(b){b.textContent='⏸ நிறுத்துங்கள்';b.classList.remove('gplayPulse');}if(p&&p.catch)p.catch(function(){if(b){b.textContent='▶ கேளுங்கள் touch';b.classList.add('gplayPulse');}});}
 window.guideToggle=function(){var b=document.getElementById('gPlay');if(gAudio.paused){if(!gAudio.src||gAudio.ended){play();return;}gAudio.play();b.textContent='⏸ நிறுத்துங்கள்';b.classList.remove('gplayPulse');}else{gAudio.pause();b.textContent='▶ தொடர்ந்து கேளுங்கள்';}};
 function render(autoplay,scroll){var s=GSTEPS[gIdx];document.getElementById('guideBar').style.display='block';document.body.style.paddingBottom='165px';document.getElementById('gTitle').textContent=(function(){try{return sessionStorage.getItem('etmDemo')==='1'?'🧪 Demo - list-la varadhu · ':''}catch(e){return ''}})()+'🆘 உதவி · Step '+(gIdx+1)+' / '+GSTEPS.length;document.getElementById('gText').textContent=gLang==='ta'?s.ta:s.en;(document.getElementById('gLangBtn')||{}).textContent=gLang==='ta'?'English Audio':'Tamil Audio';document.querySelectorAll('.guideHL').forEach(function(x){x.classList.remove('guideHL')});if(s.target){var t=document.querySelector(s.target);if(t&&t.offsetParent!==null){t.classList.add('guideHL');if(scroll)setTimeout(function(){t.scrollIntoView({behavior:'smooth',block:'center'});},400);}}save();if(autoplay)play();}
 function go(n,autoplay){gStopIntent=true;if(gRec&&gListening){try{gRec.stop();}catch(e){}}if(n<0)n=0;if(n>=GSTEPS.length){finish();return;}gIdx=n;render(autoplay!==false,true);}
@@ -664,7 +664,7 @@ document.addEventListener('click',function(e){
  setTimeout(function(){
   if(gIdx===1&&hit('.gbtn'))go(2,true);
   else if(gIdx===2&&(hit('.nbtn')||(hit('button')&&hit('button').getAttribute('onclick')==='pickTypedName()')))go(3,true);
-  else if(gIdx===4&&hit('#voiceRecBtn')){gAudio.pause();gIdx=5;render(false,true);var _gp=document.getElementById('gPlay');if(_gp)_gp.textContent='▶ கேளுங்கள்';}
+  else if((gIdx===3||gIdx===4)&&hit('#voiceRecBtn')){gAudio.pause();gIdx=5;render(false,true);var _gp=document.getElementById('gPlay');if(_gp)_gp.textContent='▶ கேளுங்கள்';}
   else if((gIdx===4||gIdx===5)&&(hit('#voiceSendBtn')||hit('#verseDoneBtn')))go(6,true);
   else if(gIdx===6&&hit('#popYes'))go(7,true);
   else if((gIdx===7||gIdx===8||gIdx===9)&&hit('#readingDoneBtn'))go(10,true);
@@ -683,7 +683,7 @@ window.guideVoice=function(auto){
  gAudio.pause();
  gRec=new SR();gRec.lang=gLang==='ta'?'ta-IN':'en-IN';gRec.interimResults=false;gRec.maxAlternatives=5;
  var b=document.getElementById('gMic');
- gRec.onstart=function(){gListening=true;gStopIntent=false;gt.textContent=gLang==='ta'?'🔴 கேட்கிறேன்... இப்போ பேசுங்கள். அடுத்தது / உங்கள் group / உங்கள் பெயர் சொல்லுங்கள்.':'🔴 Listening... speak now. Say next, your group, or your name.';if(b){b.classList.add('listening');b.dataset.old=b.innerHTML;b.innerHTML='🔴 கேட்கிறேன்... பேசுங்கள்';}};
+ gRec.onstart=function(){gListening=true;gStopIntent=false;gt.textContent=gLang==='ta'?(gIdx===1?'🔴 கேட்கிறேன்... இப்போ பேசுங்கள். உங்கள் group சொல்லுங்கள்.':gIdx===2?'🔴 கேட்கிறேன்... இப்போ பேசுங்கள். உங்கள் பெயர் சொல்லுங்கள்.':'🔴 கேட்கிறேன்... இப்போ பேசுங்கள். புரியல / அடுத்தது சொல்லுங்கள்.'):(gIdx===1?'🔴 Listening... speak now. Say your group.':gIdx===2?'🔴 Listening... speak now. Say your name.':'🔴 Listening... speak now. Say repeat or next.');if(b){b.classList.add('listening');b.dataset.old=b.innerHTML;b.innerHTML='🔴 கேட்கிறேன்... பேசுங்கள்';}};
  gRec.onend=function(){gListening=false;if(b){b.classList.remove('listening');if(b.dataset.old)b.innerHTML=b.dataset.old;}};
  gRec.onerror=function(ev){var err=ev&&ev.error?ev.error:'';if(gStopIntent)return;if(err==='not-allowed'||err==='service-not-allowed'){gt.textContent=gLang==='ta'?'🎙️ Mic permission இல்லை. Phone கேட்டால் Allow குடுங்கள். இல்லை என்றால் button touch பண்ணுங்கள்.':'🎙️ Mic permission is off. Please tap Allow when the phone asks, or touch a button.';return;}if(auto&&(err==='no-speech'||err==='aborted'||err==='network')&&gListenRetries<2){gListenRetries++;gt.textContent=gLang==='ta'?'கேட்கல. மீண்டும் பேசுங்கள்...':'I did not hear. Please speak again...';setTimeout(function(){window.guideVoice(true);},700);return;}gt.textContent=gLang==='ta'?'சரியா கேட்கல. 🎙️ பேசுங்கள் touch பண்ணி மீண்டும் பேசுங்கள், இல்லை button touch பண்ணுங்கள்.':'I could not hear clearly. Touch Speak and try again, or touch a button.';};
  gRec.onresult=function(ev){var alts=[];for(var i=0;i<ev.results[0].length;i++)alts.push(ev.results[0][i].transcript);heard(alts);};
@@ -708,7 +708,7 @@ function heard(alts){
  if(has('வேத வாசிப்பு','reading')){go(7,true);return;}
  if(has('ஜெபக்','ஜெப குறிப்பு','prayer point')){go(11,true);return;}
  if(has('மனப்பாட','வசன','verse')){go(3,true);return;}
- gt.textContent='நீங்க சொன்னது: '+said+' — '+(gLang==='ta'?'புரியல. அடுத்தது, முன்னாடி, மீண்டும், இல்லை உங்கள் group பேர் சொல்லுங்கள்.':'Please say next, back, repeat, or your group.');
+ gt.textContent='நீங்க சொன்னது: '+said+' — '+(gLang==='ta'?'புரியல. புரியல / அடுத்தது சொல்லுங்கள்.':'Please say repeat or next.');
  play();
 }
 render(true,true);
