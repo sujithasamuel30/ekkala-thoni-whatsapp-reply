@@ -727,6 +727,11 @@ const WORSHIP_SEED_HISTORY=[
  {name:'Sis. ரூபி ஜேசுதாஸ்',kind:'abishegam',text:'ராஜா உம் பிரசன்னம் போதுமையா',receivedAt:'2026-12-18T12:00:00.000Z'},
 ];
 function normSongTitle(x){return String(x||'').split('\n')[0].toLowerCase().replace(/[^\p{L}\p{N}]/gu,'');}
+// Monday reset (Sujitha 2026-12-27): two-times count only this India week
+// (Mon 00:00 IST); every Monday names return + count resets. Song history
+// stays for the 2-month shadow/repeat block below.
+function worshipWeekStartMs(now){const ist=new Date((now||new Date()).getTime()+5.5*3600000);const dow=(ist.getUTCDay()+6)%7;return Date.UTC(ist.getUTCFullYear(),ist.getUTCMonth(),ist.getUTCDate()-dow)-5.5*3600000;}
+function inWorshipWeek(x){return new Date(x&&x.receivedAt||0).getTime()>=worshipWeekStartMs();}
 function isRecentWorshipDup(text){
  const cut=new Date();cut.setMonth(cut.getMonth()-2);
  const all=loadWorshipSongs().concat(WORSHIP_SEED_HISTORY);
@@ -2175,7 +2180,7 @@ const server = http.createServer((req, res) => {
     if (req.method === 'GET' && url.pathname === '/api/worship-songs') {
       const list = loadWorshipSongs().slice().sort((a,b)=>String(b.receivedAt||'').localeCompare(String(a.receivedAt||'')));
       res.writeHead(200, {'Content-Type':'application/json'});
-      res.end(JSON.stringify({songs:list.map(p=>({id:p.id,name:p.name,kind:p.kind,filename:p.filename,receivedAt:p.receivedAt,size:p.size,ext:p.ext,text:p.text||'',url:'/api/worship-songs/'+p.id}))}));
+      res.end(JSON.stringify({weekStart:new Date(worshipWeekStartMs()).toISOString(),songs:list.map(p=>({id:p.id,name:p.name,kind:p.kind,filename:p.filename,receivedAt:p.receivedAt,size:p.size,ext:p.ext,text:p.text||'',url:'/api/worship-songs/'+p.id}))}));
       return;
     }
     if (req.method === 'GET') {
@@ -2204,7 +2209,7 @@ const server = http.createServer((req, res) => {
       const text = String(url.searchParams.get('text')||'').slice(0,300);
       if (text) {
         // Two times only per name (Sujitha 2026-12-26): max 2 aaradhanai + 2 abishegam; third blocked.
-        if (loadWorshipSongs().filter(x=>x.name===name&&x.kind===kind).length>=2) {
+        if (loadWorshipSongs().filter(x=>x.name===name&&x.kind===kind&&inWorshipWeek(x)).length>=2) {
           res.writeHead(409,{'Content-Type':'application/json'});
           res.end(JSON.stringify({error:'two-times',message:'நீங்கள் ஏற்கனவே இரண்டு தடவை பாடல்கள் select பண்ணிட்டீங்க. மூன்றாவது தடவை select பண்ண முடியாது.'}));return;
         }
@@ -2216,7 +2221,8 @@ const server = http.createServer((req, res) => {
         }
         const id=Date.now().toString(36)+'-'+Math.random().toString(36).slice(2,8);
         const list=loadWorshipSongs();
-        list.push({id,file:'',ext:'txt',size:0,name,kind,filename:'',text,receivedAt:new Date().toISOString()});
+        const _ra=url.searchParams.get('receivedAt');const _rad=_ra?new Date(_ra):null;const receivedAt=(_rad&&!isNaN(_rad)&&_rad.getTime()<=Date.now())?_rad.toISOString():new Date().toISOString();
+        list.push({id,file:'',ext:'txt',size:0,name,kind,filename:'',text,receivedAt});
         saveWorshipSongs(list);
         res.writeHead(200,{'Content-Type':'application/json'});res.end(JSON.stringify({ok:true,id}));return;
       }
