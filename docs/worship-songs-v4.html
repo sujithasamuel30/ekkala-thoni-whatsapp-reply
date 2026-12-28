@@ -107,6 +107,7 @@ function chooseName(n){const c=songCounts(n);if(Math.min(c.a,c.b)>=2){const m=do
 NAMES.forEach(n=>{const b=document.createElement('button');b.className='name';b.dataset.name=n;b.textContent=n;
  b.onclick=()=>{if(!chooseName(n)){b.disabled=true;b.classList.add('booked');}};
  namesEl.appendChild(b);});
+namesEl.style.visibility='hidden';setTimeout(()=>{namesEl.style.visibility='';},4000);
 function goTypedName(){let v=document.getElementById('newNameInput').value.trim();const msg=document.getElementById('newNameMsg');if(!v){msg.textContent='உங்கள் பெயரை type பண்ணுங்கள்';return;}msg.textContent='';let n=v.replace(/^Sis\.?\s*/i,'');const found=NAMES.find(x=>x.replace(/^Sis\.\s*/,'')===n);chooseName(found||('Sis. '+n));}
 document.getElementById('newNameBtn').onclick=goTypedName;
 document.getElementById('newNameInput').addEventListener('keydown',e=>{if(e.key==='Enter')goTypedName();});
@@ -194,6 +195,14 @@ async function load(){
 }
 document.getElementById('f1').onchange=e=>{document.getElementById('n1').textContent=e.target.files[0]?'✅ '+e.target.files[0].name:'';};
 document.getElementById('f2').onchange=e=>{document.getElementById('n2').textContent=e.target.files[0]?'✅ '+e.target.files[0].name:'';};
+
+// Josphine hide fix (Sujitha 2026-12-28): page open-la irundhaalum submitted name hide silent-a update aagum; stale page-la name theriyaadhu.
+function applyNameHide(songs){NAMES.forEach(n=>{const kinds=new Set((songs||[]).filter(x=>x.name===n&&inWorshipWeek(x)).map(x=>x.kind));const done=kinds.has('aaradhanai')&&kinds.has('abishegam');document.querySelectorAll('.name').forEach(b=>{if((b.dataset.name||b.textContent.replace(' ✅',''))===n){b.disabled=done;b.style.display=done?'none':'';b.classList.remove('booked');}});});namesEl.style.visibility='';}
+async function refreshNameHide(){try{const d=await (await fetch(API+'?t='+Date.now(),{cache:'no-store'})).json();if(d&&d.songs){allSongs=d.songs;applyNameHide(d.songs);}}catch(e){}}
+setInterval(refreshNameHide,5000);
+window.addEventListener('pageshow',refreshNameHide);
+window.addEventListener('focus',refreshNameHide);
+document.addEventListener('visibilitychange',()=>{if(!document.hidden)refreshNameHide();});
 
 function recorder(btnId,slot,nameId,label,textId){
  let recog=null,recording=false;
