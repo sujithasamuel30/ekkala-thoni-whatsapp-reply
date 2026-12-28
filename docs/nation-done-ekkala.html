@@ -10,7 +10,7 @@
 <link href="https://fonts.googleapis.com/css2?family=Noto+Serif+Tamil:wght@400;700;900&display=swap" rel="stylesheet">
 <style>
 * { box-sizing: border-box; }
-body { font-family: 'Noto Serif Tamil', serif; margin: 0; background: linear-gradient(180deg,#e0f2f1,#fff8e1); color: #111; min-height: 100vh; }
+body { font-family: 'Noto Serif Tamil', serif; margin: 0; background: linear-gradient(180deg,#d7f0ee,#fff3c4); color: #111; min-height: 100vh; }
 .wrap { max-width: 640px; margin: 0 auto; padding: 16px 12px 40px; }
 header { text-align: center; background: rgba(26,5,51,0.85); border: 2px solid #d4af37; color: #fff; border-radius: 14px; padding: 16px 10px 14px; }
 header .logo { width: 96px; height: 96px; border-radius: 50%; background: #fff; border: 3px solid #d4af37; display: block; margin: 0 auto 10px; }
@@ -190,7 +190,7 @@ var TYPE = 'nation';
 // name boxes only while the current week key equals POINTS_WEEK;
 // after Saturday 11:30 PM IST the week key flips to next Monday, so
 // the boxes hide and the common box below shows instead. ***
-var POINTS_WEEK = '2026-12-21';
+var POINTS_WEEK = '2026-12-28';
 function nationWeekStr(d) {
   var now = d || new Date();
   var ist = new Date(now.getTime() + 5.5 * 3600000);
