@@ -1,6 +1,9 @@
 <!DOCTYPE html>
 <html lang="ta"><head><meta charset="utf-8">
 <meta name="viewport" content="width=device-width, initial-scale=1">
+<meta http-equiv="Cache-Control" content="no-cache, no-store, must-revalidate">
+<meta http-equiv="Pragma" content="no-cache">
+<meta http-equiv="Expires" content="0">
 <title>Voice ஜெப குறிப்புகள் - Ekkala Thoni Ministries</title>
 <link rel="preconnect" href="https://fonts.googleapis.com">
 <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
@@ -15,6 +18,10 @@ header h1 { font-size: 30px; font-weight: 900; margin: 0 0 2px; }
 header .sub { font-size: 20px; font-weight: 900; margin: 0 0 6px; }
 header .date { font-size: 15px; opacity: 0.95; }
 .refreshbtn { display: block; width: 100%; margin-top: 14px; padding: 12px; font-family: inherit; font-size: 18px; font-weight: 700; color: #fff; background: #2e7d32; border: 2px solid #2e7d32; border-radius: 10px; cursor: pointer; }
+.tabs { display: flex; gap: 10px; margin-top: 14px; }
+.tabbtn { flex: 1; padding: 14px 6px; font-family: inherit; font-size: 19px; font-weight: 900; color: #7a5c00; background: #fff; border: 3px solid #d4af37; border-radius: 12px; cursor: pointer; line-height: 1.35; }
+.tabbtn.active { color: #fff; background: #7a5c00; border-color: #7a5c00; }
+.tabbtn.verse.active { background: #d97706; border-color: #d97706; }
 .delbtn { display: block; width: 100%; margin-top: 12px; padding: 10px; font-family: inherit; font-size: 17px; font-weight: 700; color: #fff; background: #d40000; border: 2px solid #d40000; border-radius: 10px; cursor: pointer; }
 .delbtn:disabled { opacity: 0.45; cursor: default; }
 .delnote { text-align: center; font-size: 16px; font-weight: 700; margin-top: 12px; line-height: 1.5; }
@@ -35,6 +42,10 @@ header .date { font-size: 15px; opacity: 0.95; }
 <div class="sub">Voice messages</div>
 <div class="date" id="todayDate"></div>
 </header>
+<div class="tabs">
+<button class="tabbtn active" id="tabPrayer" type="button">🙏 ஜெப குறிப்புகள்<br>மட்டும் 👉 touch</button>
+<button class="tabbtn verse" id="tabVerse" type="button">📖 மனப்பாட வசனம்<br>voices 👉 touch</button>
+</div>
 <button class="refreshbtn" id="refreshBtn" type="button">மீண்டும் பார்</button>
 <div class="delnote" id="delNote"></div>
 <div id="list"><div class="empty">ஏற்றுகிறது…</div></div>
@@ -61,13 +72,11 @@ function deletePoint(id, itemEl, btn) {
   btn.disabled = true;
   btn.textContent = 'Deleting…';
   fetch(API + '/' + id, { method: 'DELETE' }).then(function(r){ if (!r.ok) throw new Error('http ' + r.status); return r.json(); }).then(function(){
-    itemEl.remove();
+    allPts = allPts.filter(function(p){ return p.id !== id; });
+    render();
     var note = document.getElementById('delNote');
-    note.textContent = 'ஜெப குறிப்பு நீக்கப்பட்டது.';
+    note.textContent = 'Voice நீக்கப்பட்டது.';
     note.className = 'delnote ok';
-    if (!document.querySelectorAll('#list .item').length) {
-      document.getElementById('list').innerHTML = '<div class="empty">இன்னும் ஜெப குறிப்பு voice எதுவும் வரவில்லை.</div>';
-    }
   }).catch(function(){
     btn.disabled = false;
     btn.textContent = '🗑️ delete';
@@ -76,20 +85,25 @@ function deletePoint(id, itemEl, btn) {
     note.className = 'delnote err';
   });
 }
-function load() {
+// Separate lists (Sujitha, 2026-12-27): JV prayer-point voices and Daily
+// memory-verse voices never mix. Default tab = prayer points only.
+var currentKind = 'prayer-point';
+var allPts = [];
+function render() {
   var box = document.getElementById('list');
-  fetch(API).then(function(r){ if (!r.ok) throw new Error('http ' + r.status); return r.json(); }).then(function(s){
-    var pts = (s && s.points) || [];
-    if (!pts.length) { box.innerHTML = '<div class="empty">இன்னும் ஜெப குறிப்பு voice எதுவும் வரவில்லை.</div>'; return; }
-    box.innerHTML = '';
-    pts.forEach(function(p, i){
+  var pts = allPts.filter(function(p){ return (p.kind || 'prayer-point') === currentKind; });
+  document.getElementById('tabPrayer').className = 'tabbtn' + (currentKind === 'prayer-point' ? ' active' : '');
+  document.getElementById('tabVerse').className = 'tabbtn verse' + (currentKind === 'memory-verse' ? ' active' : '');
+  if (!pts.length) { box.innerHTML = '<div class="empty">' + (currentKind === 'prayer-point' ? 'இன்னும் ஜெப குறிப்பு voice எதுவும் வரவில்லை.' : 'இன்னும் மனப்பாட வசனம் voice எதுவும் வரவில்லை.') + '</div>'; return; }
+  box.innerHTML = '';
+  pts.forEach(function(p, i){
       var div = document.createElement('div');
       div.className = 'item';
       var h = document.createElement('h2');
-      h.textContent = 'ஜெப குறிப்பு ' + (pts.length - i);
+      h.textContent = currentKind === 'prayer-point' ? 'ஜெப குறிப்பு ' + (pts.length - i) : '📖 மனப்பாட வசனம்' + (p.name ? ' - ' + p.name : '') + (p.group ? ' (ETM ' + p.group + ')' : '');
       var meta = document.createElement('div');
       meta.className = 'meta';
-      meta.textContent = fmtReceived(p.receivedAt) + (p.prayerDay ? ' • ஜெப நாள் ' + p.prayerDay : '');
+      meta.textContent = fmtReceived(p.receivedAt) + (p.prayerDay ? ' • நாள் ' + p.prayerDay : '');
       var audio = document.createElement('audio');
       audio.controls = true;
       audio.preload = 'none';
@@ -104,11 +118,18 @@ function load() {
       del.onclick = function(){ deletePoint(p.id, div, del); };
       div.appendChild(del);
       box.appendChild(div);
-    });
-  }).catch(function(){
-    box.innerHTML = '<div class="err">முயற்சிக்கவும் — இணையம் இல்லை</div>';
   });
 }
+function load() {
+  fetch(API).then(function(r){ if (!r.ok) throw new Error('http ' + r.status); return r.json(); }).then(function(s){
+    allPts = (s && s.points) || [];
+    render();
+  }).catch(function(){
+    document.getElementById('list').innerHTML = '<div class="err">முயற்சிக்கவும் — இணையம் இல்லை</div>';
+  });
+}
+document.getElementById('tabPrayer').onclick = function(){ currentKind = 'prayer-point'; render(); };
+document.getElementById('tabVerse').onclick = function(){ currentKind = 'memory-verse'; render(); };
 document.getElementById('refreshBtn').onclick = load;
 load();
 </script>
