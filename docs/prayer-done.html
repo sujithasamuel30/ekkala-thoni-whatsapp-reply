@@ -188,6 +188,7 @@ footer { text-align: center; color: #888; font-size: 14px; margin-top: 20px; fon
 <h2>🔴 முக்கிய ஜெபக் குறிப்பு</h2>
 <div class="urgentpoint" id="urgentPoint1" hidden style="border-top:none;margin-top:0;padding-top:0">1. சிஸ்டர் ஜாய்தாசன் அவர்களது மகள் ஸ்வீட்லின் குடும்பத்துக்கு கர்த்தர் ஆறுதலையும் சமாதானத்தையும் கொடுக்க ஜெபிப்போம்.</div>
 <div class="urgentpoint" id="urgentPoint2" hidden>2. நமது சகோதரி கிருபா முனுசாமி அவர்கள் மாதவிடாய் பிரச்சனையால் அவதிப்படுவதால் அவர்களுக்கு பரிபூரண சுகமுண்டாகவும், அவர்களது கணவர் இரட்சிக்கப்பட்டு குடும்பத்தில் இணையவும், அவர்களுடைய பொருளாதார தேவைகள் சந்திக்கப்படவும் ஜெபிப்போம்.</div>
+<div class="urgentpoint" id="urgentPoint3" hidden>2. Sister Rachel அவர்கள் கணவர் இரட்சிக்கப்படவும், எக்காள தொனி ஊழியத்தில் இணைந்து செயல்படவும், சரியான சத்தியத்தில், சத்தியத்திற்குள்ளாக கர்த்தருக்குள் வழிநடத்தப்படவும் ஜெபிப்போம்.</div>
 </div>
 
 <div class="sectitle">Chain Prayer Done</div>
@@ -403,17 +404,35 @@ function indiaDateStr() {
 // never her template image. Current points: (1) Sis. Joy Dason
 // daughter Sweetlin family comfort/peace (Sujitha, 2026-12-27),
 // active 27, 28, 29-12-2026; (2) Sis. Kiruba Munusamy healing/
-// family/needs, active 26, 27, 28-12-2026 India dates.
+// family/needs, active 26, 27, 28-12-2026 India dates;
+// (3) Sister Rachel husband saved/ministry/truth (Sujitha,
+// 2026-12-28), active 29, 30, 31-12-2026 — starts the day
+// Kiruba's point ends. Visible points renumber from 1.
 (function(){
   var today = indiaDateStr();
   var active1 = ['2026-12-27','2026-12-28','2026-12-29'].indexOf(today) >= 0;
   var active2 = ['2026-12-26','2026-12-27','2026-12-28'].indexOf(today) >= 0;
+  var active3 = ['2026-12-29','2026-12-30','2026-12-31'].indexOf(today) >= 0;
   var box = document.getElementById('urgentBox');
-  var p1 = document.getElementById('urgentPoint1');
-  var p2 = document.getElementById('urgentPoint2');
-  if (p1) p1.hidden = !active1;
-  if (p2) p2.hidden = !active2;
-  if (box) box.hidden = !(active1 || active2);
+  var pts = [
+    [document.getElementById('urgentPoint1'), active1],
+    [document.getElementById('urgentPoint2'), active2],
+    [document.getElementById('urgentPoint3'), active3]
+  ];
+  var n = 0;
+  pts.forEach(function(pair){
+    var el = pair[0], on = pair[1];
+    if (!el) return;
+    el.hidden = !on;
+    if (on) {
+      n++;
+      el.textContent = n + '. ' + el.textContent.replace(/^\d+\.\s*/, '');
+      el.style.borderTop = n === 1 ? 'none' : '';
+      el.style.marginTop = n === 1 ? '0' : '';
+      el.style.paddingTop = n === 1 ? '0' : '';
+    }
+  });
+  if (box) box.hidden = !(active1 || active2 || active3);
 })();
 // Assignment dialog: show today's family + kid + prayer point for a
 // pray-er. Returns true when a dialog was shown, false when the name
