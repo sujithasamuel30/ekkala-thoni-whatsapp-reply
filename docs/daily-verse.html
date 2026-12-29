@@ -853,4 +853,28 @@ render(true,true);
  if(document.readyState==='loading')document.addEventListener('DOMContentLoaded',init); else init();
 })();
 </script>
-<style>/*textsize-evening-20261228: verse/reading/prayer text +2 size (Sujitha evening) */ .titlebar{font-size:26px!important;line-height:1.45!important} .daily .t{font-size:25px!important;line-height:1.6!important} .daily-dark .dailybody .x,.daily .x{font-size:24px!important;line-height:1.65!important} .daily-dark .dailybody .r,.daily .r{font-size:24px!important;line-height:1.55!important}</style></body></html>
+<style>@import url('https://fonts.googleapis.com/css2?family=Noto+Serif+Tamil:wght@500;600;700;900&family=Noto+Serif:wght@500;600;700&display=swap');
+/*channelmodel-20261229: Sujitha final Channel model inside Daily link; title68/Tamil54/English56 proportions, inner light bold Tamil600/English500, title Black900*/
+.daily-dark .titlebar{font-family:'Noto Serif Tamil',serif!important;font-weight:900!important;font-size:clamp(26px,7.4vw,30px)!important;line-height:1.35!important;letter-spacing:-.01em!important;padding:12px 10px!important;color:#fff!important;text-shadow:2px 2px 0 rgba(0,0,0,.35)!important}
+.daily-dark .tb-verse{background:linear-gradient(90deg,#f59e0b,#b45309)!important}
+.daily-dark .tb-reading{background:linear-gradient(90deg,#0284c7,#0c2d48)!important}
+.daily-dark .tb-prayer{background:linear-gradient(90deg,#e11d48,#881337)!important}
+.verse-dark .audioTop{background:linear-gradient(90deg,#d97706,#92400e)!important}
+.reading-dark .audioTop{background:linear-gradient(90deg,#0369a1,#082f49)!important}
+.prayer-dark .audioTop{background:linear-gradient(90deg,#be123c,#881337)!important}
+.daily-dark .audioTop{padding:6px 8px!important}
+.daily-dark .audioTop button{font-family:'Noto Serif Tamil','Noto Serif',serif!important;font-weight:600!important;font-size:17px!important}
+.daily-dark .audioTop .audioRestart{font-size:14px!important}
+.daily-dark .dailybody{background:#fff!important;color:#111827!important;padding:20px 14px 10px!important}
+#verseTa,#verseRefTa,#readingTa,#prayerTa{font-family:'Noto Serif Tamil',serif!important;font-weight:600!important;font-size:clamp(21px,5.9vw,24px)!important;line-height:1.44!important;letter-spacing:-.015em!important;word-spacing:-.12em!important;color:#111827!important;text-shadow:none!important}
+#verseEn,#verseRefEn,#readingEn,#prayerEn{font-family:'Noto Serif','Noto Serif Tamil',serif!important;font-weight:500!important;font-size:clamp(22px,6.1vw,25px)!important;line-height:1.5!important;letter-spacing:-.01em!important;color:#111827!important;text-shadow:none!important}
+#verseRefTa,#verseRefEn{color:#b91c1c!important;margin-top:4px!important}
+.daily-dark .dailybody hr{border:none!important;border-top:2px solid #ddd!important;margin:10px 0!important}
+.daily>div:has(>img[src*="ekkala-thoni-logo"]){justify-content:flex-end!important;gap:10px!important;padding:2px 14px 8px!important}
+.daily>div:has(>img[src*="ekkala-thoni-logo"]) .shareBtn{margin-right:auto!important}
+.daily>div:has(>img[src*="ekkala-thoni-logo"])>img{width:48px!important;height:48px!important;flex:0 0 48px!important}
+.daily>div:has(>img[src*="ekkala-thoni-logo"])::after{content:"EKKALA THONI MINISTRIES";font-family:'Noto Serif',serif;font-weight:700;font-size:13px;line-height:1.25;letter-spacing:.04em;text-align:left;max-width:112px}
+.verse-dark>div:has(>img[src*="ekkala-thoni-logo"])::after{color:#92400e}
+.reading-dark>div:has(>img[src*="ekkala-thoni-logo"])::after{color:#0c2d48}
+.prayer-dark>div:has(>img[src*="ekkala-thoni-logo"])::after{color:#881337}
+</style></body></html>
