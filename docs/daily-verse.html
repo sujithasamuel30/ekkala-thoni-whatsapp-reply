@@ -489,7 +489,7 @@ el('voiceAudio').addEventListener('pause',function(){el('voicePlayBtn').textCont
 el('voiceAudio').addEventListener('ended',function(){el('voicePlayBtn').textContent='▶';el('voicePlayBtn').style.paddingLeft='8px';paintWave(0);el('voiceTime').textContent=fmtTime(el('voiceAudio').duration)});
 el('voiceAudio').addEventListener('loadedmetadata',function(){el('voiceTime').textContent=fmtTime(el('voiceAudio').duration)});
 el('voiceAudio').addEventListener('timeupdate',function(){var a=el('voiceAudio');el('voiceTime').textContent=fmtTime(a.currentTime);if(a.duration)paintWave(a.currentTime/a.duration)});
-</script><script>(function(){setInterval(function(){try{var a=document.activeElement;if(a&&(/INPUT|TEXTAREA|SELECT/.test(a.tagName)||a.isContentEditable))return;var ins=document.querySelectorAll('input:not([type=file]),textarea');for(var i=0;i<ins.length;i++){if(ins[i].value&&ins[i].value.trim())return}var med=document.querySelectorAll('audio,video');for(var j=0;j<med.length;j++){if(!med[j].paused&&!med[j].ended)return}var sel=document.querySelectorAll('.selname');for(var k=0;k<sel.length;k++){if(sel[k].textContent.trim())return}if(window.__recording||window.recording)return;var iv=document.getElementById('insideView');if(iv&&iv.style.display==='block')return;var nv=document.getElementById('nameView');if(nv&&nv.style.display==='block')return;if(document.querySelector('.popwrap.show'))return;try{if(sessionStorage.getItem('etmDemo')==='1')return}catch(e){}if(window.__navAt&&Date.now()-window.__navAt<45000)return;location.reload()}catch(e){}},10000)})();</script><script>
+</script><script>
 /* English -> Tamil live transliteration for name inputs (Sujitha, 2026-12-16).
    Typing English (Rachel) shows Tamil (ரேச்சல்) live. Duplicate check:
    a typed English name that matches an existing Tamil name resolves to
@@ -879,4 +879,4 @@ render(true,true);
 .verse-dark>div:has(>img[src*="ekkala-thoni-logo"])::after{color:#92400e}
 .reading-dark>div:has(>img[src*="ekkala-thoni-logo"])::after{color:#0c2d48}
 .prayer-dark>div:has(>img[src*="ekkala-thoni-logo"])::after{color:#881337}
-</style></body></html>
+</style><script>/* Jump protection 2026-12-29: page stay, no auto front jump. Manual Refresh mattum reload. */window.__etmNoAutoJump=1;try{history.scrollRestoration='manual'}catch(e){}</script></body></html>
