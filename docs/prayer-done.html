@@ -209,6 +209,10 @@ footer { text-align: center; color: #888; font-size: 14px; margin-top: 20px; fon
 
 <div class="voicebox" id="voiceBox">
 <h2>புதிய ஜெப குறிப்புகளை தெரிவிக்க</h2>
+<div style="margin:0 0 14px;text-align:center">
+<label for="voiceName" style="display:block;font-size:20px;font-weight:900;line-height:1.6;margin-bottom:8px">முதலில் உங்கள் பெயர் type பண்ணுங்கள் 👇</label>
+<input id="voiceName" type="text" placeholder="உங்கள் பெயர்" autocomplete="off" style="width:100%;box-sizing:border-box;font-family:inherit;font-size:22px;font-weight:900;text-align:center;padding:14px 10px;border:3px solid #b8860b;border-radius:14px;background:#fff8e1;color:#111">
+</div>
 <div class="voicerow">
 <button id="voiceRecBtn" type="button" class="voicebtn">🎙️ voice record</button>
 <button id="voiceSendBtn" type="button" class="voicebtn send" disabled>send</button>
@@ -1016,8 +1020,12 @@ function stopVoiceRecording() {
   if (voiceRecorder && voiceRecorder.state !== 'inactive') voiceRecorder.stop();
 }
 document.getElementById('voiceRecBtn').onclick = function() {
-  if (voiceState === 'recording') stopVoiceRecording();
-  else if (voiceState === 'idle') startVoiceRecording();
+  if (voiceState === 'recording') { stopVoiceRecording(); return; }
+  if (voiceState !== 'idle') return;
+  var vn = document.getElementById('voiceName');
+  if (vn && !vn.value.trim() && typeof getTouched === 'function' && getTouched()) vn.value = getTouched().replace(/^Sis\.\s*/i, '');
+  if (!vn || !vn.value.trim()) { setVoiceStatus('முதலில் உங்கள் பெயர் type பண்ணுங்கள்.', 'err'); if (vn) vn.focus(); return; }
+  startVoiceRecording();
 };
 document.getElementById('voiceSendBtn').onclick = function() {
   if (voiceState !== 'ready' || !voiceBlob) return;
@@ -1027,7 +1035,7 @@ document.getElementById('voiceSendBtn').onclick = function() {
   document.getElementById('voiceDelBtn').disabled = true;
   document.getElementById('voiceRecBtn').disabled = true;
   setVoiceStatus('Sending…', '');
-  fetch(VOICE_API, { method: 'POST', headers: { 'Content-Type': voiceBlob.type || 'audio/webm' }, body: voiceBlob })
+  fetch(VOICE_API + '?kind=prayer-point&name=' + encodeURIComponent(document.getElementById('voiceName').value.trim()) + '&group=JV', { method: 'POST', headers: { 'Content-Type': voiceBlob.type || 'audio/webm' }, body: voiceBlob })
     .then(function(r){ if (!r.ok) throw new Error('http ' + r.status); return r.json(); })
     .then(function(){ resetVoiceUI(); setVoiceStatus('உங்கள் ஜெப குறிப்பு அனுப்பப்பட்டது. நன்றி.', 'ok'); })
     .catch(function(){
