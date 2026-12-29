@@ -1073,11 +1073,13 @@ async function downloadMedia(mediaId) {
   return file;
 }
 
-function transcribeAudio(filePath) {
+function transcribeAudio(filePath, model, language) {
   return new Promise((resolve) => {
     const py = path.join(__dirname, 'venv', 'bin', 'python');
-    execFile(py, [path.join(__dirname, 'transcribe.py'), filePath, WHISPER_MODEL],
-      { timeout: 120000, maxBuffer: 1024 * 1024 },
+    const args = [path.join(__dirname, 'transcribe.py'), filePath, model || WHISPER_MODEL];
+    if (language) args.push(language);
+    execFile(py, args,
+      { timeout: 240000, maxBuffer: 1024 * 1024 },
       (err, stdout) => {
         if (err) { log({ event: 'transcribe_error', error: String(err).slice(0, 300) }); return resolve(''); }
         resolve((stdout || '').trim());
@@ -1837,6 +1839,56 @@ const server = http.createServer((req, res) => {
   // CORS is open (*) because the pages are hosted on GitHub Pages.
   // Audio files live in voice-points/ on the container — ephemeral
   // on Render, same as the daily done lists (see the note above).
+  // Attendance Voice Type fallback (Sujitha, 2026-12-29): browser
+  // speech recognition failed on her phone while recording at the same
+  // time, so the name never typed. The page now tries live voice
+  // typing alone first (WhatsApp style); if that fails it records and
+  // POSTs the audio here, we transcribe the Tamil name server-side
+  // (base model — tiny mishears names) and return { ok, name } so the
+  // page auto-fills the பெயர் box. No Voice Send step for the sister.
+  if (url.pathname === '/api/transcribe-name') {
+    res.setHeader('Access-Control-Allow-Origin', '*');
+    res.setHeader('Access-Control-Allow-Methods', 'POST, OPTIONS');
+    res.setHeader('Access-Control-Allow-Headers', 'Content-Type');
+    if (req.method === 'OPTIONS') { res.writeHead(204); res.end(); return; }
+    if (req.method !== 'POST') { res.writeHead(405, { 'Content-Type': 'application/json' }); res.end(JSON.stringify({ error: 'method not allowed' })); return; }
+    const chunks = [];
+    let size = 0;
+    let tooBig = false;
+    req.on('data', (chunk) => {
+      if (tooBig) return;
+      size += chunk.length;
+      if (size > MAX_VOICE_BYTES) {
+        tooBig = true;
+        res.writeHead(413, { 'Content-Type': 'application/json' });
+        res.end(JSON.stringify({ error: 'audio too large' }));
+        req.destroy();
+      } else chunks.push(chunk);
+    });
+    req.on('end', async () => {
+      if (tooBig) return;
+      const buf = Buffer.concat(chunks);
+      if (!buf.length) { res.writeHead(400, { 'Content-Type': 'application/json' }); res.end(JSON.stringify({ error: 'empty audio' })); return; }
+      const ext = voiceExt(req.headers['content-type'] || 'audio/webm');
+      const file = path.join('/tmp', 'att-name-' + Date.now().toString(36) + Math.random().toString(36).slice(2, 8) + '.' + ext);
+      try {
+        fs.writeFileSync(file, buf);
+        const text = await transcribeAudio(file, 'base', 'ta');
+        const name = String(text || '').replace(/\s+/g, ' ').trim().replace(/[.,!?।]+$/, '').replace(/^(சிஸ்டர்|சிஸ்|sister|sis\.?)\s+/i, '').trim().slice(0, 60);
+        log({ event: 'transcribe_name', size: buf.length, name });
+        res.writeHead(200, { 'Content-Type': 'application/json' });
+        res.end(JSON.stringify({ ok: !!name, name }));
+      } catch (e) {
+        log({ event: 'transcribe_name_error', error: String(e).slice(0, 200) });
+        res.writeHead(200, { 'Content-Type': 'application/json' });
+        res.end(JSON.stringify({ ok: false, name: '' }));
+      } finally {
+        try { fs.unlinkSync(file); } catch { /* already gone */ }
+      }
+    });
+    return;
+  }
+
   if (url.pathname === '/api/voice-prayer-points' || url.pathname.startsWith('/api/voice-prayer-points/')) {
     res.setHeader('Access-Control-Allow-Origin', '*');
     res.setHeader('Access-Control-Allow-Methods', 'GET, POST, DELETE, OPTIONS');
