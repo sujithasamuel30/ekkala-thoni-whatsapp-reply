@@ -64,6 +64,34 @@
   .voicestatus{text-align:center;font-size:19px;font-weight:bold;color:#166534;margin-top:10px;line-height:1.5;min-height:28px}
   .msg{text-align:center;font-size:19px;font-weight:bold;color:#166534;margin:12px 0;line-height:1.5}
   .hint{text-align:center;font-size:18px;font-weight:bold;color:#1d4ed8;margin:14px 0 8px;line-height:1.5}
+
+  /* Inner pages neat dark/light (Sujitha 2026-12-29 11:23): dark
+     header, light content cards, big Present/Absent buttons. */
+  body{background:linear-gradient(180deg,#172554 0,#1e1b4b 220px,#fff7e6 221px,#ffedd5 100%)}
+  .innerhead{background:linear-gradient(135deg,#172554,#431407);border:4px solid #f59e0b;border-radius:24px;padding:16px 14px;margin-bottom:14px;text-align:center;box-shadow:0 8px 22px rgba(23,37,84,.4)}
+  .innerhead h2{color:#fff;font-size:30px;margin:0;line-height:1.4;text-shadow:0 2px 5px rgba(0,0,0,.5)}
+  .innerhead .date{color:#431407;background:#fde047;display:inline-block;border-radius:999px;padding:6px 18px;margin:10px 0 2px;border:3px solid #f59e0b}
+  .back{width:100%;background:#dc2626;border:3px solid #fff;border-radius:16px;padding:14px;font-size:22px;box-shadow:0 5px 0 rgba(0,0,0,.4);margin-bottom:14px;touch-action:manipulation}
+  .back:active{transform:scale(.97);filter:brightness(1.3)}
+  .steps{background:#fff;border:3px solid #2563eb;border-radius:18px;padding:12px 14px;margin:12px 0;font-size:19px;font-weight:bold;color:#1e3a8a;line-height:1.65;text-align:center;box-shadow:0 3px 10px rgba(37,99,235,.15)}
+  .namecard{background:#fff;border:3px solid #d1d5db;border-radius:20px;padding:14px;margin:12px 0;box-shadow:0 3px 10px rgba(0,0,0,.10)}
+  .namecard.ispresent{border-color:#16a34a;background:#f0fdf4}
+  .namecard.isabsent{border-color:#dc2626;background:#fef2f2}
+  .nameline{font-size:23px;font-weight:bold;line-height:1.45;color:#111827;overflow-wrap:anywhere;text-align:center;margin-bottom:12px}
+  .pabtns{display:grid;grid-template-columns:1fr 1fr;gap:10px}
+  .pabtn{border-radius:16px;padding:16px 6px;font-size:23px;font-weight:bold;line-height:1.3;cursor:pointer;min-height:68px;touch-action:manipulation;-webkit-tap-highlight-color:transparent}
+  .pabtn:active{transform:scale(.95);filter:brightness(1.25)}
+  .pabtn.present{background:#dcfce7;color:#166534;border:3px solid #16a34a}
+  .pabtn.absent{background:#fee2e2;color:#991b1b;border:3px solid #dc2626}
+  .pabtn.present.on{background:#16a34a;color:#fff;box-shadow:0 0 0 4px #bbf7d0}
+  .pabtn.absent.on{background:#dc2626;color:#fff;box-shadow:0 0 0 4px #fecaca}
+  .hostcard{background:linear-gradient(135deg,#1d4ed8,#172554);border:4px solid #fde047;border-radius:20px;padding:16px 14px;margin:12px 0;box-shadow:0 6px 18px rgba(29,78,216,.35)}
+  .hostcard .nameline{color:#fff;font-size:25px}
+  .replbox{border:3px dashed #7c3aed;background:#f5f3ff}
+  .replbox label{color:#5b21b6}
+  .part{border-width:4px;border-radius:20px;min-height:96px;box-shadow:0 4px 12px rgba(0,0,0,.14)}
+  .part b{font-size:24px}
+  .send{font-size:26px;min-height:76px;border:3px solid #14532d;box-shadow:0 6px 0 rgba(0,0,0,.35)}
 </style>
 </head>
 <body>
@@ -221,9 +249,9 @@ function render(){
     if(msg)html+='<div class="msg">'+esc(msg)+'</div>';
     app.innerHTML=html;return;
   }
-  var html='<h1>எக்காள தொனி ஊழியங்கள்<br>Attendance</h1>';
-  html+='<button class="back" onclick="backDays()">⬅️ முன் பக்கம் திரும்ப</button>';
-  html+='<div class="date">'+DAYTA[d.getDay()]+' · '+disp(viewDate)+'</div>';
+  var html='<button class="back" onclick="backDays()">⬅️ முன் பக்கம் திரும்ப</button>';
+  html+='<div class="innerhead"><h2>எக்காள தொனி ஊழியங்கள்<br>Attendance</h2><div class="date">📅 '+DAYTA[d.getDay()]+' · '+disp(viewDate)+'</div></div>';
+  html+='<div class="steps">👉 ஊழியத்தை touch பண்ணுங்கள்</div>';
   var todays=PARTS.filter(function(p){return p.days.indexOf(d.getDay())>=0;});
   if(!todays.length)html+='<div class="hint">இந்த நாளில் ஊழியம் இல்லை</div>';
   todays.forEach(function(p){
@@ -273,9 +301,10 @@ function openP(id){
     hostPresent:rec?!!rec.hostPresent:false,
     hostAbsent:rec?!!rec.hostAbsent:false,
     replacementHost:rec?(rec.replacementHost||''):'',replAdded:!!(rec&&rec.replacementHost),
-    present:{},added:rec?(rec.added||[]).slice():[]
+    present:{},absent:{},added:rec?(rec.added||[]).slice():[]
   };
   (rec?rec.present||[]:[]).forEach(function(n){draft.present[norm(n)]=n;});
+  if(rec)names.forEach(function(b){if(!draft.present[norm(b.name)])draft.absent[norm(b.name)]=b.name;});
   /* keep names list stable while editing */
   draft.names=names;
   render();
@@ -292,6 +321,17 @@ function toggleName(i){
   if(draft.present[k])delete draft.present[k];else draft.present[k]=n;
   renderInside();
 }
+function setHost(present){
+  draft.hostPresent=!!present;draft.hostAbsent=!present;
+  if(present)draft.replAdded=false;
+  renderInside();
+}
+function setName(i,present){
+  var n=draft.names[i].name,k=norm(n);
+  if(present){draft.present[k]=n;delete draft.absent[k];}
+  else{delete draft.present[k];draft.absent[k]=n;}
+  renderInside();
+}
 function confirmRep(){
   var inp=document.getElementById('repHost');var v=inp.value.trim();if(!v)return;
   if(!/^(sis|bro)\./i.test(v))v='Sis. '+v;
@@ -303,7 +343,7 @@ function addName(){
   draft.added.push(v);draft.present[norm(v)]=v;attNameText.add='';attHeardName.add='';renderInside();
 }
 function cleanHeardName(t){
-  t=String(t||'').replace(/\s+/g,' ').trim().replace(/[.,!?।]+$/,'').trim();
+  t=String(t||'').replace(/\s+/g,' ').trim().replace(/^[0-9.,\s]+/,'').replace(/[.,!?।]+$/,'').trim();
   t=t.replace(/^(சிஸ்டர்|சிஸ்ட|சித்து|சிஸ்|sister|sis\.?)\s+/i,'').trim();
   return t;
 }
@@ -335,7 +375,7 @@ function matchKnownName(t){
     var a=norm(name).replace(/\s+/g,''),b=norm(k).replace(/\s+/g,'');var score=1-lev(a,b)/Math.max(a.length,b.length,1);
     if(score>bestScore){bestScore=score;best=k;}
   });
-  return bestScore>=0.72?best:name;
+  return bestScore>=0.62?best:name;
 }
 function voiceBtnHtml(which){
   var active=(attVoiceMode&&attVoiceWhich===which);
@@ -422,36 +462,37 @@ function toggleAttVoice(which){
 }
 function renderInside(){
   var p=openPart;
-  var html='<button class="back" onclick="back()">⬅️ Back</button>';
-  html+='<h2 style="color:'+p.color+';background:'+p.color+'14;border:3px solid '+p.color+';border-radius:18px;padding:12px 10px">'+esc(p.tamil)+'</h2>';
-  html+='<div class="date">'+DAYTA[parseIso(viewDate).getDay()]+' · '+disp(viewDate)+' · '+esc(p.time)+'</div>';
+  var html='<button class="back" onclick="back()">⬅️ முன் பக்கம் திரும்ப</button>';
+  html+='<div class="innerhead" style="background:linear-gradient(135deg,'+p.color+',#172554)"><h2>'+esc(p.tamil)+'</h2>'
+    +'<div class="date">📅 '+DAYTA[parseIso(viewDate).getDay()]+' · '+disp(viewDate)+' · '+esc(p.time)+'</div></div>';
+  html+='<div class="steps">1️⃣ Host Present / Absent touch பண்ணுங்கள்<br>2️⃣ ஒவ்வொரு பெயருக்கும் ✅ Present இல்லை ❌ Absent touch பண்ணுங்கள்<br>3️⃣ கடைசியில் ✅ Send touch பண்ணுங்கள்</div>';
   if(draft.host){
-    var cls='name hostbox'+(draft.hostPresent?' present':draft.hostAbsent?' absent':'');
-    var tick=draft.hostPresent?'✅ Present':draft.hostAbsent?'❌ Absent':'👉 touch';
-    html+='<div class="'+cls+'" onclick="toggleHost()">Host: '+esc(draft.host)
-      +'<span class="tick">'+tick+'</span></div>';
+    html+='<div class="hostcard"><div class="nameline">👑 Host: '+esc(draft.host)+'</div>'
+      +'<div class="pabtns"><button type="button" class="pabtn present'+(draft.hostPresent?' on':'')+'" onclick="setHost(true)">✅ Present</button>'
+      +'<button type="button" class="pabtn absent'+(draft.hostAbsent?' on':'')+'" onclick="setHost(false)">❌ Absent</button></div></div>';
   }
   if(draft.hostAbsent){
     if(draft.replAdded&&draft.replacementHost&&draft.replacementHost.trim()){
-      html+='<div class="name present">பதிலா Host: '+esc(draft.replacementHost)+'</div>';
+      html+='<div class="namecard ispresent"><div class="nameline">👑 பதிலா Host: '+esc(draft.replacementHost)+'<br>✅ Present</div></div>';
     }else{
-      html+='<div class="addbox"><label>பதிலா Host பண்றவங்க பெயர் type பண்ணுங்கள், இல்லை 🎤 Voice Type touch பண்ணி பெயர் சொல்லுங்கள்</label>'
-        +'<input id="repHost" value="'+esc(attNameText.rep||draft.replacementHost)+'" placeholder="பெயர்" oninput="attNameText.rep=this.value">'
+      html+='<div class="addbox replbox"><label>👑 பதிலா Host பண்றவங்க பெயர்<br>⌨️ Keyboard-la type பண்ணுங்கள்<br>இல்லை 🎤 Voice Type touch பண்ணி பெயர் சொல்லுங்கள்</label>'
+        +'<input id="repHost" value="'+esc(attNameText.rep||draft.replacementHost)+'" placeholder="⌨️ பெயர் type பண்ணுங்கள்" oninput="attNameText.rep=this.value">'
         +'<button class="addbtn" onclick="confirmRep()">+</button>'+voiceBtnHtml('rep')+'</div>';
     }
   }
-  html+='<div class="hint">வந்தவங்களை touch பண்ணுங்கள் 👇</div>';
+  html+='<div class="hint">👇 ஒவ்வொரு பெயருக்கும் Present / Absent touch பண்ணுங்கள்</div>';
   draft.names.forEach(function(b,i){
-    var on=!!draft.present[norm(b.name)];
-    html+='<div class="name'+(on?' present':'')+'" onclick="toggleName('+i+')">'+esc(b.name)
-      +(b.slot?' <span class="slotlab">('+esc(b.slot)+')</span>':'')
-      +'<span class="tick">'+(on?'✅ Present':'')+'</span></div>';
+    var on=!!draft.present[norm(b.name)],off=!!draft.absent[norm(b.name)];
+    html+='<div class="namecard'+(on?' ispresent':off?' isabsent':'')+'"><div class="nameline">'+esc(b.name)
+      +(b.slot?' <span class="slotlab">('+esc(b.slot)+')</span>':'')+'</div>'
+      +'<div class="pabtns"><button type="button" class="pabtn present'+(on?' on':'')+'" onclick="setName('+i+',true)">✅ Present</button>'
+      +'<button type="button" class="pabtn absent'+(off?' on':'')+'" onclick="setName('+i+',false)">❌ Absent</button></div></div>';
   });
   draft.added.forEach(function(n){
-    html+='<div class="name present">'+esc(n)+'<span class="tick">✅ Present</span></div>';
+    html+='<div class="namecard ispresent"><div class="nameline">'+esc(n)+'<br>✅ Present</div></div>';
   });
-  html+='<div class="addbox"><label>➕ வராதவங்களுக்கு பதிலா வந்தவங்க பெயர் type பண்ணுங்கள், இல்லை 🎤 Voice Type touch பண்ணி பெயர் சொல்லுங்கள்</label>'
-    +'<input id="addName" value="'+esc(attNameText.add)+'" placeholder="பெயர்" oninput="attNameText.add=this.value"><button class="addbtn" onclick="addName()">+</button>'+voiceBtnHtml('add')+'</div>';
+  html+='<div class="addbox"><label>➕ வராதவங்களுக்கு பதிலா வந்தவங்க பெயர்<br>⌨️ Keyboard-la type பண்ணுங்கள்<br>இல்லை 🎤 Voice Type touch பண்ணி பெயர் சொல்லுங்கள்</label>'
+    +'<input id="addName" value="'+esc(attNameText.add)+'" placeholder="⌨️ பெயர் type பண்ணுங்கள்" oninput="attNameText.add=this.value"><button class="addbtn" onclick="addName()">+</button>'+voiceBtnHtml('add')+'</div>';
   html+='<button class="send" onclick="sendAtt()">✅ Send</button>';
   if(msg)html+='<div class="msg">'+esc(msg)+'</div>';
   app.innerHTML=html;
