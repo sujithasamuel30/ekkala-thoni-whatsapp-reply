@@ -44,13 +44,29 @@ h1{text-align:center;font-size:30px;font-weight:900;line-height:1.4;color:#001a5
 .grouprow{display:flex;gap:8px;margin-top:12px}
 .groupbtn{flex:1;font-family:inherit;font-size:19px;font-weight:900;padding:14px 4px;border-radius:14px;border:3px solid #001a5e;background:#fff;color:#001a5e;cursor:pointer}
 .groupbtn.sel{background:#001a5e;color:#fff}
+
+/* Buttons attractive clear + press feel (Sujitha 2026-12-29) */
+.voicebtn{transition:transform .08s ease,filter .08s ease,box-shadow .08s ease;box-shadow:0 6px 0 rgba(0,0,0,.35),0 10px 18px rgba(0,0,0,.22);-webkit-tap-highlight-color:transparent;touch-action:manipulation}
+.voicebtn:active:not(:disabled){transform:translateY(5px) scale(.96);filter:brightness(1.25);box-shadow:0 1px 0 rgba(0,0,0,.35),inset 0 4px 12px rgba(0,0,0,.35)}
+#voiceRecBtn{background:linear-gradient(180deg,#22c55e,#15803d);border:4px solid #ffd93b;color:#fff}
+#voiceRecBtn.rec{background:linear-gradient(180deg,#ef4444,#b91c1c);border-color:#fff}
+#voiceSendBtn{background:linear-gradient(180deg,#2563eb,#1e3a8a);border:4px solid #ffd93b;color:#fff}
+#voiceDelBtn{background:linear-gradient(180deg,#fff1f2,#fecdd3);border:4px solid #e11d48;color:#9f1239}
+#voiceDelBtn:active:not(:disabled){background:linear-gradient(180deg,#e11d48,#9f1239);color:#fff}
+.voicebtn:disabled{opacity:.45;box-shadow:none}
+.groupbtn{transition:transform .08s ease,filter .08s ease;box-shadow:0 4px 0 rgba(0,0,0,.25);-webkit-tap-highlight-color:transparent}
+.groupbtn:active{transform:translateY(3px) scale(.96);filter:brightness(1.2)}
+.groupbtn.sel{background:linear-gradient(180deg,#1d4ed8,#001a5e);border-color:#ffd93b;color:#fff}
+.backbtn{background:linear-gradient(180deg,#ef4444,#991b1b);border:3px solid #ffd93b;box-shadow:0 5px 0 rgba(0,0,0,.3);transition:transform .08s ease,filter .08s ease}
+.backbtn:active{transform:translateY(4px) scale(.96);filter:brightness(1.25);box-shadow:0 1px 0 rgba(0,0,0,.3)}
+#voiceName:focus{outline:4px solid #22c55e;outline-offset:2px}
 </style></head><body><div class="wrap">
 <div class="backrow"><button class="backbtn" onclick="location.href='https://ekkala-thoni-whatsapp-reply.onrender.com/main'">⬅ Back</button></div>
 <img class="logo" src="ekkala-thoni-logo.png" alt="Ekkala Thoni">
 <h1>எக்காள தொனி ஊழியங்கள்</h1>
 <div class="voicebox" id="voiceBox">
 <h2>ஜெப உதவி தேவையா?</h2>
-<div class="sub2" style="text-align:left;font-size:20px;line-height:1.8;background:#fff8e1;border:3px solid #f59e0b;border-radius:16px;padding:14px 18px;margin:0 0 16px;overflow-wrap:break-word">கீழே உள்ள voice record ஐ அழுத்தி‌ உங்களது ஜெப குறிப்பை Record செய்யவும்.‌<br>1. உங்கள் பெயர் + group போடுங்கள்<br>2. 🎙️ Voice record பண்ணுங்கள்<br>3. ⏹️ Stop பண்ணுங்கள்<br>4. 📤 Send பண்ணுங்கள்</div>
+<div class="sub2" style="text-align:center;font-size:21px;line-height:1.7;background:#fff8e1;border:3px solid #f59e0b;border-radius:16px;padding:12px 14px;margin:0 0 16px;overflow-wrap:break-word">பெயர் + group போடுங்கள் 🙏<br>🎙️ Record → ⏹️ Stop → 📤 Send</div>
 <div class="namebox">
 <label for="voiceName">முதலில் உங்கள் பெயர் type பண்ணுங்கள் 👇</label>
 <input id="voiceName" type="text" placeholder="உங்கள் பெயர்" autocomplete="off">
@@ -63,9 +79,9 @@ h1{text-align:center;font-size:30px;font-weight:900;line-height:1.4;color:#001a5
 </div>
 </div>
 <div class="voicerow">
-<button id="voiceRecBtn" type="button" class="voicebtn">🎙️ voice record</button>
-<button id="voiceSendBtn" type="button" class="voicebtn send" disabled>send</button>
-<button id="voiceDelBtn" type="button" class="voicebtn del" disabled>🗑️ delete</button>
+<button id="voiceRecBtn" type="button" class="voicebtn">🎙️ Voice Record 👉 touch</button>
+<button id="voiceSendBtn" type="button" class="voicebtn send" disabled>📤 Send அனுப்புங்கள்</button>
+<button id="voiceDelBtn" type="button" class="voicebtn del" disabled>🗑️ Delete</button>
 </div>
 <div class="voicestatus" id="voiceStatus"></div>
 <div class="voicepreview" id="voicePreview" hidden><audio id="voiceAudio" controls></audio></div>
@@ -110,7 +126,7 @@ function resetVoiceUI() {
   voiceBlob = null;
   if (voiceTimer) { clearInterval(voiceTimer); voiceTimer = null; } window.__recording=false; var _rb=document.getElementById('voiceRecBtn'); if(_rb)_rb.classList.remove('recordingActive');
   var rec = document.getElementById('voiceRecBtn');
-  rec.textContent = '🎙️ voice record';
+  rec.textContent = '🎙️ Voice Record 👉 touch';
   rec.className = 'voicebtn';
   rec.disabled = false;
   document.getElementById('voiceSendBtn').disabled = true;
@@ -154,7 +170,7 @@ function startVoiceRecording() {
       voiceBlob = new Blob(voiceChunks, { type: voiceRecorder.mimeType || 'audio/webm' });
       voiceState = 'ready';
       var rec = document.getElementById('voiceRecBtn');
-      rec.textContent = '🎙️ voice record';
+      rec.textContent = '🎙️ Voice Record 👉 touch';
       rec.className = 'voicebtn';
       rec.disabled = false;
       document.getElementById('voiceSendBtn').disabled = false;
