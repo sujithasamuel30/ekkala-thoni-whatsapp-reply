@@ -719,6 +719,9 @@ function cleanAttendanceRecord(p) {
     replacementHost: cleanName(p.replacementHost || '').slice(0, 80),
     present: names(p.present),
     added: names(p.added),
+    replacements: (p.replacements && typeof p.replacements === 'object' && !Array.isArray(p.replacements))
+      ? Object.fromEntries(Object.entries(p.replacements).slice(0, 100).map(([k, v]) => [cleanName(k).slice(0, 80), cleanName(v).slice(0, 80)]).filter(([k, v]) => k && v))
+      : {},
     sentAt: typeof p.sentAt === 'string' && p.sentAt ? p.sentAt.slice(0, 40) : new Date().toISOString(),
   };
 }
