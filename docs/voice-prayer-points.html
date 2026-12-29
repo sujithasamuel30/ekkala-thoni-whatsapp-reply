@@ -29,7 +29,8 @@ header .date { font-size: 15px; opacity: 0.95; }
 .delnote.err { color: #d40000; }
 .item { background: #fff; border: 2px solid #d4af37; border-radius: 12px; padding: 14px; margin-top: 14px; }
 .item h2 { font-size: 20px; font-weight: 900; color: #7a5c00; margin: 0 0 4px; }
-.item .meta { font-size: 15px; font-weight: 700; color: #555; margin-bottom: 10px; line-height: 1.5; }
+.item .meta { font-size: 19px; font-weight: 900; color: #111; margin-bottom: 10px; line-height: 1.6; }
+.item .sender { font-size: 22px; font-weight: 900; color: #7a5c00; margin-bottom: 4px; line-height: 1.5; }
 .item audio { width: 100%; }
 .empty { text-align: center; font-size: 17px; font-weight: 700; color: #555; margin-top: 24px; line-height: 1.6; }
 .err { text-align: center; font-size: 17px; font-weight: 700; color: #d40000; margin-top: 24px; line-height: 1.6; }
@@ -60,10 +61,34 @@ try {
 } catch (e) {
   document.getElementById('todayDate').textContent = '';
 }
-function fmtReceived(iso) {
-  try {
-    return new Intl.DateTimeFormat('ta-IN', { timeZone: 'Asia/Kolkata', weekday: 'short', day: '2-digit', month: '2-digit', year: 'numeric', hour: '2-digit', minute: '2-digit' }).format(new Date(iso));
-  } catch (e) { return iso || ''; }
+// Original sent date/time only (Sujitha 2026-12-29): restored voices
+// must never show the restore/upload time. sentAtKnown voices show
+// India date + time; older voices with unknown original time show
+// only the known sent நாள் date — no invented time.
+function fmtSent(p) {
+  if (p.sentAtKnown && p.receivedAt) {
+    try {
+      return 'அனுப்பிய நாள்: ' + new Intl.DateTimeFormat('ta-IN', { timeZone: 'Asia/Kolkata', weekday: 'long', day: '2-digit', month: '2-digit', year: 'numeric', hour: '2-digit', minute: '2-digit' }).format(new Date(p.receivedAt)) + ' (India time)';
+    } catch (e) {}
+  }
+  if (p.prayerDay) {
+    var a = String(p.prayerDay).split('-');
+    if (a.length === 3) {
+      try {
+        var wd = new Intl.DateTimeFormat('ta-IN', { timeZone: 'Asia/Kolkata', weekday: 'long' }).format(new Date(p.prayerDay + 'T12:00:00+05:30'));
+        return 'அனுப்பிய நாள்: ' + wd + ' ' + a[2] + '-' + a[1] + '-' + a[0];
+      } catch (e) {}
+      return 'அனுப்பிய நாள்: ' + a[2] + '-' + a[1] + '-' + a[0];
+    }
+  }
+  return '';
+}
+function senderLine(p) {
+  if (!p.name) return '';
+  var n = String(p.name).trim();
+  if (!/^(sis|bro)\./i.test(n)) n = 'Sis. ' + n;
+  var g = p.group ? (['1','2','3','4'].indexOf(String(p.group)) > -1 ? ' (ETM ' + p.group + ')' : ' (' + p.group + ')') : '';
+  return n + g;
 }
 // Delete (Sujitha, 2026-12-05): remove a wrong voice message. Calls
 // DELETE /api/voice-prayer-points/<id>, shows a short Tamil note, and
@@ -100,15 +125,17 @@ function render() {
       var div = document.createElement('div');
       div.className = 'item';
       var h = document.createElement('h2');
-      h.textContent = currentKind === 'prayer-point' ? 'ஜெப குறிப்பு ' + (pts.length - i) : '📖 மனப்பாட வசனம்' + (p.name ? ' - ' + p.name : '') + (p.group ? ' (ETM ' + p.group + ')' : '');
+      h.textContent = currentKind === 'prayer-point' ? 'ஜெப குறிப்பு ' + (pts.length - i) : '📖 மனப்பாட வசனம்';
       var meta = document.createElement('div');
       meta.className = 'meta';
-      meta.textContent = fmtReceived(p.receivedAt) + (p.prayerDay ? ' • நாள் ' + p.prayerDay : '');
+      meta.textContent = fmtSent(p);
       var audio = document.createElement('audio');
       audio.controls = true;
       audio.preload = 'none';
       audio.src = API + '/' + p.id;
       div.appendChild(h);
+      var sender = senderLine(p);
+      if (sender) { var sd = document.createElement('div'); sd.className = 'sender'; sd.textContent = sender; div.appendChild(sd); }
       div.appendChild(meta);
       div.appendChild(audio);
       var del = document.createElement('button');
