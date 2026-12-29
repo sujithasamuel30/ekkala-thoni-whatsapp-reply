@@ -245,6 +245,17 @@ function canonicalName(input, names) {
   }
   return null;
 }
+// Daily-only merged identity (Sujitha 2026-12-29): ETM 1 சுமதி and the
+// typed Sumàthi Stalin are the same sister; Daily keeps ONE name,
+// 'Sis. Sumathi Stalin' (English, no accent). Chain/Nation keep சுமதி.
+function isSumathiStalinName(n) {
+  const k = normName(n).normalize('NFD').replace(/[\u0300-\u036f]/g, '');
+  return ['sumathi', 'sumathy', 'sumathi stalin', 'sumathy stalin', 'சுமதி', 'சுமதி ஸ்டாலின்'].includes(k);
+}
+function dailyCanonicalName(input, names) {
+  if (isSumathiStalinName(input)) return 'Sis. Sumathi Stalin';
+  return canonicalName(input, names);
+}
 function indiaDateStr(d) {
   const ist = new Date((d || new Date()).getTime() + 5.5 * 3600000);
   return ist.toISOString().slice(0, 10);
@@ -542,17 +553,17 @@ function loadDailyDone() {
   const today = dailyDayStr();
   let stored = null;
   try { stored = JSON.parse(fs.readFileSync(DAILY_DONE_FILE, 'utf8')); } catch {}
-  const names = validCustomNames(stored && stored.names);
+  const names = validCustomNames(stored && stored.names).filter((n) => !isSumathiStalinName(n));
   const clean = (a) => {
     if (!Array.isArray(a)) return [];
     const out = [];
-    for (const n of a) { const c = canonicalName(n, names) || (/^bro\.\s/i.test(cleanName(n)) ? cleanName(n) : withSis(n)); if (c && out.indexOf(c) < 0) out.push(c); }
+    for (const n of a) { const c = dailyCanonicalName(n, names) || (/^bro\.\s/i.test(cleanName(n)) ? cleanName(n) : withSis(n)); if (c && out.indexOf(c) < 0) out.push(c); }
     return out;
   };
   const cleanGroups = (g) => {
     const out = {};
     if (g && typeof g === 'object') for (const k of Object.keys(g)) {
-      if (['1','2','3','4'].includes(String(g[k]))) out[normName(k)] = String(g[k]);
+      if (['1','2','3','4'].includes(String(g[k]))) out[isSumathiStalinName(k) ? 'sumathi stalin' : normName(k)] = String(g[k]);
     }
     return out;
   };
@@ -567,15 +578,16 @@ function loadDailyDone() {
   const prayer = stored && stored.date === today ? (Array.isArray(stored.prayer) ? clean(stored.prayer) : reading.slice()) : [];
   const groups = stored && stored.date === today ? cleanGroups(stored.groups) : {};
   week[today] = { verse: verse.slice(), reading: reading.slice(), prayer: prayer.slice(), groups: { ...groups } };
+  const remapTimes = (t) => { if (!t || typeof t !== 'object') return t; const o = {}; for (const k of Object.keys(t)) o[isSumathiStalinName(k) ? 'sumathi stalin' : k] = t[k]; return o; };
   const times = {
-    verse: cleanTimes(stored && stored.date === today && stored.times ? stored.times.verse : null, verse),
-    reading: cleanTimes(stored && stored.date === today && stored.times ? stored.times.reading : null, reading),
-    prayer: cleanTimes(stored && stored.date === today && stored.times ? stored.times.prayer : null, prayer),
+    verse: cleanTimes(remapTimes(stored && stored.date === today && stored.times ? stored.times.verse : null), verse),
+    reading: cleanTimes(remapTimes(stored && stored.date === today && stored.times ? stored.times.reading : null), reading),
+    prayer: cleanTimes(remapTimes(stored && stored.date === today && stored.times ? stored.times.prayer : null), prayer),
   };
   const customNames = { '1': [], '2': [], '3': [], '4': [] };
   const rawCustom = stored && stored.customNames && typeof stored.customNames === 'object' ? stored.customNames : {};
   for (const g of ['1','2','3','4']) {
-    if (Array.isArray(rawCustom[g])) for (const n of rawCustom[g]) { const c = cleanName(n); if (c && !customNames[g].some((x) => normName(x) === normName(c))) customNames[g].push(c); }
+    if (Array.isArray(rawCustom[g])) for (const n of rawCustom[g]) { const c = cleanName(n); if (c && !isSumathiStalinName(c) && !customNames[g].some((x) => normName(x) === normName(c))) customNames[g].push(c); }
   }
   return { date: today, verse, reading, prayer, groups, names, customNames, week, times };
 }
@@ -646,7 +658,9 @@ function voiceMime(ext) {
   return { webm: 'audio/webm', ogg: 'audio/ogg', m4a: 'audio/mp4', mp3: 'audio/mpeg', wav: 'audio/wav' }[ext] || 'audio/webm';
 }
 function loadVoicePoints() {
-  try { const a = JSON.parse(fs.readFileSync(VOICE_POINTS_FILE, 'utf8')); return Array.isArray(a) ? a : []; } catch { return []; }
+  try { const a = JSON.parse(fs.readFileSync(VOICE_POINTS_FILE, 'utf8')); if (!Array.isArray(a)) return [];
+    for (const p of a) if (p && p.kind === 'memory-verse' && isSumathiStalinName(p.name)) p.name = 'Sumathi Stalin';
+    return a; } catch { return []; }
 }
 function saveVoicePoints(list) {
   try { fs.writeFileSync(VOICE_POINTS_FILE, JSON.stringify(list, null, 2)); }
@@ -1756,7 +1770,7 @@ const server = http.createServer((req, res) => {
           if (!raw || raw.length > MAX_NAME_LEN || !group) { res.writeHead(400, { 'Content-Type': 'application/json' }); res.end(JSON.stringify({ error: 'name and group required' })); return; }
           state.customNames = state.customNames || { '1': [], '2': [], '3': [], '4': [] };
           if (payload.removeJoin === true) { state.customNames[group] = (state.customNames[group] || []).filter((n) => normName(n) !== normName(raw)); saveDailyDone(state); res.writeHead(200, { 'Content-Type': 'application/json' }); res.end(JSON.stringify({ ...publicDailyDone(state), name: raw })); return; }
-          const exists = ['1','2','3','4'].some((g) => (state.customNames[g] || []).some((n) => normName(n) === normName(raw)));
+          const exists = isSumathiStalinName(raw) || ['1','2','3','4'].some((g) => (state.customNames[g] || []).some((n) => normName(n) === normName(raw)));
           if (!exists) state.customNames[group].push(raw);
           saveDailyDone(state);
           res.writeHead(200, { 'Content-Type': 'application/json' });
@@ -1767,7 +1781,7 @@ const server = http.createServer((req, res) => {
         if (histDate && histDate !== state.date) {
           const mon = mondayOfWeek(state.date), fri = addDays(mon, 4);
           if (histDate < mon || histDate > fri) { res.writeHead(400, { 'Content-Type': 'application/json' }); res.end(JSON.stringify({ error: 'date outside current Mon-Fri week' })); return; }
-          let hname = canonicalName(raw, state.names);
+          let hname = dailyCanonicalName(raw, state.names);
           if (!hname) { const c = cleanName(raw).replace(/^(sis|bro)\.\s*/i, ''); hname = (group === '4' ? 'Bro. ' : 'Sis. ') + c; state.names.push(hname); }
           state.week[histDate] = state.week[histDate] || { verse: [], reading: [], prayer: [], groups: {} };
           const hd = state.week[histDate];
@@ -1778,7 +1792,7 @@ const server = http.createServer((req, res) => {
           res.end(JSON.stringify({ ...publicDailyDone(state), name: hname }));
           return;
         }
-        let name = canonicalName(raw, state.names);
+        let name = dailyCanonicalName(raw, state.names);
         if (!name) {
           const c = cleanName(raw).replace(/^(sis|bro)\.\s*/i, '');
           name = (group === '4' ? 'Bro. ' : 'Sis. ') + c;
@@ -1832,7 +1846,7 @@ const server = http.createServer((req, res) => {
       const list = loadVoicePoints().slice()
         .sort((a, b) => String(b.receivedAt || '').localeCompare(String(a.receivedAt || '')));
       res.writeHead(200, { 'Content-Type': 'application/json' });
-      res.end(JSON.stringify({ points: list.map((p) => ({ id: p.id, prayerDay: p.prayerDay, receivedAt: p.receivedAt, size: p.size, ext: p.ext, kind: p.kind || 'prayer-point', name: p.name || '', group: p.group || '', url: '/api/voice-prayer-points/' + p.id })) }));
+      res.end(JSON.stringify({ points: list.map((p) => ({ id: p.id, prayerDay: p.prayerDay, receivedAt: p.receivedAt, sentAtKnown: p.sentAtKnown === true, size: p.size, ext: p.ext, kind: p.kind || 'prayer-point', name: p.name || '', group: p.group || '', url: '/api/voice-prayer-points/' + p.id })) }));
       return;
     }
     if (req.method === 'GET') {
@@ -1951,8 +1965,10 @@ const server = http.createServer((req, res) => {
         // Memory-verse voice: once per person per group per prayer day.
         // A repeat send returns the first voice, never a duplicate.
         const vKind = String(url.searchParams.get('kind') || 'prayer-point').slice(0, 40);
-        const vName = cleanName(url.searchParams.get('name') || '').slice(0, 60);
-        const vGroup = ['1','2','3','4'].includes(String(url.searchParams.get('group'))) ? String(url.searchParams.get('group')) : '';
+        const vNameRaw = cleanName(url.searchParams.get('name') || '').slice(0, 60);
+        const vName = (String(url.searchParams.get('kind') || '') === 'memory-verse' && isSumathiStalinName(vNameRaw)) ? 'Sumathi Stalin' : vNameRaw;
+        const vGroupRaw = String(url.searchParams.get('group') || '');
+        const vGroup = /^[A-Za-z0-9-]{1,20}$/.test(vGroupRaw) ? vGroupRaw : '';
         // Restore may pass the voice's original prayerDay so an old
         // voice never re-dates to today and attaches to a Done-only entry.
         const vDayRaw = String(url.searchParams.get('prayerDay') || '');
@@ -1966,13 +1982,21 @@ const server = http.createServer((req, res) => {
             return;
           }
         }
+        // Original sent time (Sujitha 2026-12-29): a restore re-upload
+        // passes the voice's original receivedAt + sentAtKnown, so the
+        // listen page never shows the restore/upload time as sent time.
+        // A fresh member send has no receivedAt param: now, known.
+        const vRecvRaw = String(url.searchParams.get('receivedAt') || '');
+        const vRecv = vRecvRaw ? new Date(vRecvRaw) : null;
+        const vReceivedAt = (vRecv && !isNaN(vRecv) && vRecv.getTime() <= Date.now()) ? vRecv.toISOString() : new Date().toISOString();
+        const vSentAtKnown = vRecvRaw ? url.searchParams.get('sentAtKnown') === '1' : true;
         const ext = voiceExt(req.headers['content-type'] || 'audio/webm');
         const id = Date.now().toString(36) + '-' + Math.random().toString(36).slice(2, 8);
         fs.mkdirSync(VOICE_POINTS_DIR, { recursive: true });
         const file = id + '.' + ext;
         fs.writeFileSync(path.join(VOICE_POINTS_DIR, file), buf);
         const list = loadVoicePoints();
-        list.push({ id, file, ext, size: buf.length, prayerDay: vDay, receivedAt: new Date().toISOString(), kind: vKind, name: vName, group: vGroup });
+        list.push({ id, file, ext, size: buf.length, prayerDay: vDay, receivedAt: vReceivedAt, sentAtKnown: vSentAtKnown, kind: vKind, name: vName, group: vGroup });
         while (list.length > MAX_VOICE_ENTRIES) {
           const old = list.shift();
           try { fs.unlinkSync(path.join(VOICE_POINTS_DIR, old.file)); } catch { /* already gone */ }
