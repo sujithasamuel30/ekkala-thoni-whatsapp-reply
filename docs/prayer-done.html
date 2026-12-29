@@ -12,9 +12,9 @@
 * { box-sizing: border-box; }
 body { font-family: 'Noto Serif Tamil', serif; margin: 0; background: #fdf8ec; color: #111; }
 .wrap { max-width: 640px; margin: 0 auto; padding: 10px 12px 40px; }
-.hero { position: relative; text-align: center; color: #fff; padding: 12px 12px 18px; background: linear-gradient(rgba(175,210,240,0.45), rgba(0,0,0,0.45)), url(prayer-top-banner.jpg) 32% center/cover no-repeat; }
+.hero { position: relative; text-align: center; color: #fff; padding: 66px 12px 18px; background: linear-gradient(rgba(175,210,240,0.45), rgba(0,0,0,0.45)), url(prayer-top-banner.jpg) 32% center/cover no-repeat; }
 .hero .closebtn { position: absolute; top: 12px; left: 12px; }
-.hero .logo { width: 72px; height: 72px; border-radius: 50%; background: #fff; border: 3px solid #d4af37; display: block; margin: 12px auto 6px; }
+.hero .logo { width: 72px; height: 72px; border-radius: 50%; background: #fff; border: 3px solid #d4af37; display: block; margin: 0 auto 6px; }
 /* Title smaller, attractive, focused (Sujitha, 2026-12-16): gold
    bordered pill, no underline. */
 .hero h1 { display: inline-block; font-size: 34px; font-weight: 900; line-height: 1.35; margin: 4px auto 8px; padding: 10px 20px; color: #fff; background: linear-gradient(135deg, rgba(26,5,51,0.88), rgba(122,92,0,0.88)); border: 3px solid #facc15; border-radius: 999px; box-shadow: 0 0 0 3px rgba(255,233,168,0.45), 0 0 24px rgba(250,204,21,0.65), 0 6px 18px rgba(0,0,0,0.35); text-shadow: 0 2px 8px rgba(0,0,0,0.65); text-decoration: none; }
@@ -1332,7 +1332,7 @@ render(true,true);
 <script>
 (function(){
  if(window.__etmRefreshFeel)return; window.__etmRefreshFeel=true;
- var CFG={"anchor": "#closeDirectBtn", "side": "after", "close": false, "refreshStyle": "position:absolute;top:12px;left:112px;z-index:5;padding:10px 14px;font-size:16px"};
+ var CFG={"anchor": "#closeDirectBtn", "side": "after", "close": false, "refreshStyle": "position:absolute;top:12px;right:12px;left:auto;z-index:5;padding:10px 14px;font-size:16px"};
  function vibrate(ms){try{if(navigator.vibrate)navigator.vibrate(ms)}catch(e){}}
  function pressFeel(btn){
    if(!btn||btn.__etmFeel)return; btn.__etmFeel=true;
