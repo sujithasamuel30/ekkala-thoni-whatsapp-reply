@@ -57,7 +57,7 @@
 const http = require('http');
 const fs = require('fs');
 const path = require('path');
-const { execFile } = require('child_process');
+const { execFile, spawn } = require('child_process');
 const { classify } = require('./classify');
 
 // ---- load .env (simple parser, no dependency) ----
@@ -1088,6 +1088,56 @@ function transcribeAudio(filePath, model, language, prompt) {
   });
 }
 
+// Persistent tiny-whisper worker for attendance name typing: model
+// loads once at boot (prewarm), so a sister's name request does not
+// pay model download/load on Render's small CPU (that timed out at
+// 240s live, 2026-12-29). Requests queue one at a time.
+let attWorker = null, attWorkerReady = false, attWorkerQueue = [], attWorkerBusy = false, attWorkerBuf = '';
+function ensureAttWorker() {
+  if (attWorker) return;
+  const py = path.join(__dirname, 'venv', 'bin', 'python');
+  try {
+    attWorker = spawn(py, [path.join(__dirname, 'transcribe_worker.py')], { stdio: ['pipe', 'pipe', 'pipe'] });
+  } catch (e) { attWorker = null; return; }
+  attWorker.stdout.on('data', (d) => {
+    attWorkerBuf += d.toString();
+    let i;
+    while ((i = attWorkerBuf.indexOf('\n')) >= 0) {
+      const line = attWorkerBuf.slice(0, i); attWorkerBuf = attWorkerBuf.slice(i + 1);
+      let msg = {}; try { msg = JSON.parse(line); } catch { /* ignore */ }
+      if (msg.ready) { attWorkerReady = true; log({ event: 'att_worker_ready' }); pumpAttWorker(); continue; }
+      const job = attWorkerQueue.shift();
+      attWorkerBusy = false;
+      if (job) { clearTimeout(job.timer); job.resolve(String(msg.text || '').trim()); }
+      pumpAttWorker();
+    }
+  });
+  attWorker.stderr.on('data', (d) => log({ event: 'att_worker_stderr', error: String(d).slice(0, 200) }));
+  attWorker.on('exit', () => { attWorker = null; attWorkerReady = false; attWorkerBusy = false;
+    while (attWorkerQueue.length) { const j = attWorkerQueue.shift(); clearTimeout(j.timer); j.resolve(''); } });
+}
+function pumpAttWorker() {
+  if (!attWorker || !attWorkerReady || attWorkerBusy || !attWorkerQueue.length) return;
+  attWorkerBusy = true;
+  const job = attWorkerQueue[0];
+  try { attWorker.stdin.write(JSON.stringify({ file: job.file, language: 'ta', prompt: job.prompt }) + '\n'); }
+  catch { attWorkerQueue.shift(); attWorkerBusy = false; clearTimeout(job.timer); job.resolve(''); }
+}
+function transcribeNameWorker(file, prompt) {
+  return new Promise((resolve) => {
+    ensureAttWorker();
+    const job = { file, prompt, resolve, timer: null };
+    job.timer = setTimeout(() => {
+      const i = attWorkerQueue.indexOf(job);
+      if (i >= 0) attWorkerQueue.splice(i, 1);
+      resolve('');
+    }, 180000);
+    attWorkerQueue.push(job);
+    pumpAttWorker();
+  });
+}
+ensureAttWorker();
+
 // Payment check for the OCR text read out of a photo (tesseract).
 // A screenshot counts as a Google Pay receipt ONLY if the OCR text
 // shows the Google Pay app name (Sujitha, 2026-11-26: only a "gpay
@@ -1879,7 +1929,7 @@ const server = http.createServer((req, res) => {
         // on the live test (2026-12-29). The known-names prompt helps
         // tiny spell sister names; the page fuzzy-matches to the
         // roster and the sister checks/edits before +.
-        const text = await transcribeAudio(file, 'tiny', 'ta', ATT_NAME_PROMPT);
+        const text = await transcribeNameWorker(file, ATT_NAME_PROMPT);
         const name = String(text || '').replace(/\s+/g, ' ').trim().replace(/[.,!?।]+$/, '').replace(/^(சிஸ்டர்|சிஸ்|sister|sis\.?)\s+/i, '').trim().slice(0, 60);
         log({ event: 'transcribe_name', size: buf.length, name });
         res.writeHead(200, { 'Content-Type': 'application/json' });
