@@ -21,6 +21,7 @@ def main():
     audio_path = sys.argv[1]
     model = sys.argv[2] if len(sys.argv) > 2 else os.environ.get("WHISPER_MODEL", "tiny")
     language = sys.argv[3] if len(sys.argv) > 3 else None
+    prompt = sys.argv[4] if len(sys.argv) > 4 else None
     try:
         from faster_whisper import WhisperModel
     except ImportError as e:
@@ -28,7 +29,7 @@ def main():
         return 3
     try:
         m = WhisperModel(model, device="cpu", compute_type="int8")
-        segments, _info = m.transcribe(audio_path, beam_size=5 if language else 1, language=language)
+        segments, _info = m.transcribe(audio_path, beam_size=5 if language else 1, language=language, initial_prompt=prompt)
         text = " ".join(s.text.strip() for s in segments).strip()
         print(text)
         return 0
