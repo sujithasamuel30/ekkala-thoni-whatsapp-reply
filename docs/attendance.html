@@ -92,6 +92,12 @@
   .part{border-width:4px;border-radius:20px;min-height:96px;box-shadow:0 4px 12px rgba(0,0,0,.14)}
   .part b{font-size:24px}
   .send{font-size:26px;min-height:76px;border:3px solid #14532d;box-shadow:0 6px 0 rgba(0,0,0,.35)}
+  /* Inline replacement inside absent card (Sujitha 2026-12-29 11:57) */
+  .inlinerepl{margin-top:12px;border:3px dashed #d97706;border-radius:16px;padding:12px;background:#fffbeb;text-align:center}
+  .inlinerepl label{display:block;font-size:20px;font-weight:bold;color:#92400e;margin-bottom:9px;line-height:1.5}
+  .inlinerepl input{width:100%;font-size:20px;padding:12px;border:2px solid #d97706;border-radius:12px;text-align:left;background:#fff}
+  .hostcard .inlinerepl{background:#fffbeb}
+  .repldone{margin-top:12px;background:#f0fdf4;border:3px solid #16a34a;border-radius:16px;padding:12px;font-size:21px;font-weight:bold;color:#166534;line-height:1.5;text-align:center}
 </style>
 </head>
 <body>
@@ -300,7 +306,7 @@ function openP(id){
     host:rec?rec.host:hostOf(viewDate,openPart),
     hostPresent:rec?!!rec.hostPresent:false,
     hostAbsent:rec?!!rec.hostAbsent:false,
-    replacementHost:rec?(rec.replacementHost||''):'',replAdded:!!(rec&&rec.replacementHost),
+    replacementHost:rec?(rec.replacementHost||''):'',replAdded:!!(rec&&rec.replacementHost),replacements:(rec&&rec.replacements)?Object.assign({},rec.replacements):{},
     present:{},absent:{},added:rec?(rec.added||[]).slice():[]
   };
   (rec?rec.present||[]:[]).forEach(function(n){draft.present[norm(n)]=n;});
@@ -342,6 +348,18 @@ function addName(){
   if(!/^(sis|bro)\./i.test(v))v='Sis. '+v;
   draft.added.push(v);draft.present[norm(v)]=v;attNameText.add='';attHeardName.add='';renderInside();
 }
+function addReplacement(i){
+  var absent=draft.names[i].name;
+  var inp=document.getElementById('repName'+i);var v=inp?inp.value.trim():'';
+  if(!v)v=(attNameText['name'+i]||'').trim();
+  if(!v)return;
+  if(!/^(sis|bro)\./i.test(v))v='Sis. '+v;
+  draft.replacements[norm(absent)]=v;
+  if(draft.added.indexOf(v)<0)draft.added.push(v);
+  draft.present[norm(v)]=v;
+  attNameText['name'+i]='';attHeardName['name'+i]='';attVoiceMsg['name'+i]='';
+  renderInside();
+}
 function cleanHeardName(t){
   t=String(t||'').replace(/\s+/g,' ').trim().replace(/^[0-9.,\s]+/,'').replace(/[.,!?।]+$/,'').trim();
   t=t.replace(/^(சிஸ்டர்|சிஸ்ட|சித்து|சிஸ்|sister|sis\.?)\s+/i,'').trim();
@@ -350,7 +368,7 @@ function cleanHeardName(t){
 function fillHeardName(which,t){
   var name=cleanHeardName(t);if(!name)return;
   attHeardName[which]=name;attNameText[which]=name;
-  var inp=document.getElementById(which==='rep'?'repHost':'addName');
+  var inp=document.getElementById(which==='rep'?'repHost':which==='add'?'addName':'repName'+which.slice(4));
   if(inp)inp.value=name;
 }
 var attVoiceMode='', attVoiceWhich='', attSRGot=false, attSRUserStop=false, attFallbackTried=false;
@@ -469,16 +487,17 @@ function renderInside(){
   if(draft.host){
     html+='<div class="hostcard"><div class="nameline">👑 Host: '+esc(draft.host)+'</div>'
       +'<div class="pabtns"><button type="button" class="pabtn present'+(draft.hostPresent?' on':'')+'" onclick="setHost(true)">✅ Present</button>'
-      +'<button type="button" class="pabtn absent'+(draft.hostAbsent?' on':'')+'" onclick="setHost(false)">❌ Absent</button></div></div>';
-  }
-  if(draft.hostAbsent){
-    if(draft.replAdded&&draft.replacementHost&&draft.replacementHost.trim()){
-      html+='<div class="namecard ispresent"><div class="nameline">👑 பதிலா Host: '+esc(draft.replacementHost)+'<br>✅ Present</div></div>';
-    }else{
-      html+='<div class="addbox replbox"><label>👑 பதிலா Host பண்றவங்க பெயர்<br>⌨️ Keyboard-la type பண்ணுங்கள்<br>இல்லை 🎤 Voice Type touch பண்ணி பெயர் சொல்லுங்கள்</label>'
-        +'<input id="repHost" value="'+esc(attNameText.rep||draft.replacementHost)+'" placeholder="⌨️ பெயர் type பண்ணுங்கள்" oninput="attNameText.rep=this.value">'
-        +'<button class="addbtn" onclick="confirmRep()">+</button>'+voiceBtnHtml('rep')+'</div>';
+      +'<button type="button" class="pabtn absent'+(draft.hostAbsent?' on':'')+'" onclick="setHost(false)">❌ Absent</button></div>';
+    if(draft.hostAbsent){
+      if(draft.replAdded&&draft.replacementHost&&draft.replacementHost.trim()){
+        html+='<div class="repldone">👑 '+esc(draft.host)+' அவர்களுக்கு பதிலாக Host: '+esc(draft.replacementHost)+'<br>✅ Present</div>';
+      }else{
+        html+='<div class="inlinerepl"><label>👑 '+esc(draft.host)+' அவர்களுக்கு பதிலாக Host பண்றவங்க பெயர்<br>⌨️ Keyboard-la type பண்ணுங்கள்<br>இல்லை 🎤 Voice Type touch பண்ணி பெயர் சொல்லுங்கள்</label>'
+          +'<input id="repHost" value="'+esc(attNameText.rep||draft.replacementHost)+'" placeholder="⌨️ பெயர் type பண்ணுங்கள்" oninput="attNameText.rep=this.value">'
+          +'<button class="addbtn" onclick="confirmRep()">+</button>'+voiceBtnHtml('rep')+'</div>';
+      }
     }
+    html+='</div>';
   }
   html+='<div class="hint">👇 ஒவ்வொரு பெயருக்கும் Present / Absent touch பண்ணுங்கள்</div>';
   draft.names.forEach(function(b,i){
@@ -486,7 +505,18 @@ function renderInside(){
     html+='<div class="namecard'+(on?' ispresent':off?' isabsent':'')+'"><div class="nameline">'+esc(b.name)
       +(b.slot?' <span class="slotlab">('+esc(b.slot)+')</span>':'')+'</div>'
       +'<div class="pabtns"><button type="button" class="pabtn present'+(on?' on':'')+'" onclick="setName('+i+',true)">✅ Present</button>'
-      +'<button type="button" class="pabtn absent'+(off?' on':'')+'" onclick="setName('+i+',false)">❌ Absent</button></div></div>';
+      +'<button type="button" class="pabtn absent'+(off?' on':'')+'" onclick="setName('+i+',false)">❌ Absent</button></div>';
+    if(off){
+      var repl=draft.replacements[norm(b.name)];
+      if(repl){
+        html+='<div class="repldone">➕ '+esc(b.name)+' அவர்களுக்கு பதிலாக: '+esc(repl)+'<br>✅ Present</div>';
+      }else{
+        html+='<div class="inlinerepl"><label>➕ '+esc(b.name)+' அவர்களுக்கு பதிலாக யார் பண்ணாங்க?<br>⌨️ Keyboard-la பெயர் type பண்ணுங்கள்<br>இல்லை 🎤 Voice Type touch பண்ணி பெயர் சொல்லுங்கள்</label>'
+          +'<input id="repName'+i+'" value="'+esc(attNameText['name'+i]||'')+'" placeholder="⌨️ பெயர் type பண்ணுங்கள்" oninput="attNameText[\'name'+i+'\']=this.value">'
+          +'<button class="addbtn" onclick="addReplacement('+i+')">+</button>'+voiceBtnHtml('name'+i)+'</div>';
+      }
+    }
+    html+='</div>';
   });
   draft.added.forEach(function(n){
     html+='<div class="namecard ispresent"><div class="nameline">'+esc(n)+'<br>✅ Present</div></div>';
@@ -504,6 +534,17 @@ function sendAtt(){
     if(!/^(sis|bro)\./i.test(rv))rv='Sis. '+rv;
     draft.replacementHost=rv;
   }
+  draft.names.forEach(function(b,i){
+    if(!draft.absent[norm(b.name)])return;
+    var ri=document.getElementById('repName'+i);
+    var rv2=ri?ri.value.trim():(attNameText['name'+i]||'').trim();
+    if(rv2&&!draft.replacements[norm(b.name)]){
+      if(!/^(sis|bro)\./i.test(rv2))rv2='Sis. '+rv2;
+      draft.replacements[norm(b.name)]=rv2;
+      if(draft.added.indexOf(rv2)<0)draft.added.push(rv2);
+      draft.present[norm(rv2)]=rv2;
+    }
+  });
   var addInp=document.getElementById('addName');
   if(addInp&&addInp.value.trim()){
     var av=addInp.value.trim();
@@ -515,7 +556,7 @@ function sendAtt(){
   var payload={date:viewDate,part:openPart.id,partTamil:openPart.tamil,
     host:draft.host||'',hostPresent:draft.hostPresent,hostAbsent:draft.hostAbsent,
     replacementHost:draft.hostAbsent?(draft.replacementHost||''):'',
-    present:present,added:draft.added};
+    present:present,added:draft.added,replacements:draft.replacements||{}};
   fetch(API,{method:'POST',headers:{'Content-Type':'application/json'},body:JSON.stringify(payload)})
     .then(function(r){return r.json();})
     .then(function(j){
