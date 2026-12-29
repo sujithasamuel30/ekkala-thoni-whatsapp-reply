@@ -1073,11 +1073,12 @@ async function downloadMedia(mediaId) {
   return file;
 }
 
-function transcribeAudio(filePath, model, language) {
+function transcribeAudio(filePath, model, language, prompt) {
   return new Promise((resolve) => {
     const py = path.join(__dirname, 'venv', 'bin', 'python');
     const args = [path.join(__dirname, 'transcribe.py'), filePath, model || WHISPER_MODEL];
     if (language) args.push(language);
+    if (prompt) args.push(prompt);
     execFile(py, args,
       { timeout: 240000, maxBuffer: 1024 * 1024 },
       (err, stdout) => {
@@ -1839,6 +1840,7 @@ const server = http.createServer((req, res) => {
   // CORS is open (*) because the pages are hosted on GitHub Pages.
   // Audio files live in voice-points/ on the container — ephemeral
   // on Render, same as the daily done lists (see the note above).
+  const ATT_NAME_PROMPT = 'சிஸ்டர் அஜிலா, அனிட்டா, அனுசியா, ஆனந்த செல்வி, எஸ்தர், கலைவாணி, கஸ்தூரி, கிருபாவதி, கிருஷ்ண வேணி, கிளாடிஸ், சகுந்தலா, சாந்தி சுரேஷ், சுகந்தி, சுபா, செல்வகுமாரி, செல்வி கோரேஸ், ஜான்சி ஏஞ்சலின், ஜாய் தாசன், ஜாய் திலகம், ஜெய செல்வி, ஜெர்லின், ஜேனட் செல்வின், ஜோஸ்பின் ஜான், தியாக ஜோதி, தீபா, மங்களம், மல்லிகா ஜெயசிங், மிஸ்பா ஜெர்லின், ரஜுலா, ரதி சந்திரன், ருக்மணி பிரேம், ரூபி ஜேசுதாஸ், ரேச்சல், ரோஸ்லின், வசந்தா சத்யா, விஜி, ஸ்டெல்லா எஸ்தர், ஸ்வீட்டி, ஹில்சியா, ஹெலன்';
   // Attendance Voice Type fallback (Sujitha, 2026-12-29): browser
   // speech recognition failed on her phone while recording at the same
   // time, so the name never typed. The page now tries live voice
@@ -1873,7 +1875,11 @@ const server = http.createServer((req, res) => {
       const file = path.join('/tmp', 'att-name-' + Date.now().toString(36) + Math.random().toString(36).slice(2, 8) + '.' + ext);
       try {
         fs.writeFileSync(file, buf);
-        const text = await transcribeAudio(file, 'base', 'ta');
+        // tiny, not base: base OOM-killed the 512MB Render container
+        // on the live test (2026-12-29). The known-names prompt helps
+        // tiny spell sister names; the page fuzzy-matches to the
+        // roster and the sister checks/edits before +.
+        const text = await transcribeAudio(file, 'tiny', 'ta', ATT_NAME_PROMPT);
         const name = String(text || '').replace(/\s+/g, ' ').trim().replace(/[.,!?।]+$/, '').replace(/^(சிஸ்டர்|சிஸ்|sister|sis\.?)\s+/i, '').trim().slice(0, 60);
         log({ event: 'transcribe_name', size: buf.length, name });
         res.writeHead(200, { 'Content-Type': 'application/json' });
