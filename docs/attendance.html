@@ -97,6 +97,7 @@
   .inlinerepl label{display:block;font-size:20px;font-weight:bold;color:#92400e;margin-bottom:9px;line-height:1.5}
   .inlinerepl input{width:100%;font-size:20px;padding:12px;border:2px solid #d97706;border-radius:12px;text-align:left;background:#fff}
   .hostcard .inlinerepl{background:#fffbeb}
+  .patamil{display:block;font-size:19px;font-weight:bold;line-height:1.35;margin-top:2px}
   .repldone{margin-top:12px;background:#f0fdf4;border:3px solid #16a34a;border-radius:16px;padding:12px;font-size:21px;font-weight:bold;color:#166534;line-height:1.5;text-align:center}
 </style>
 </head>
@@ -486,8 +487,8 @@ function renderInside(){
   html+='<div class="steps">1️⃣ Host Present / Absent touch பண்ணுங்கள்<br>2️⃣ ஒவ்வொரு பெயருக்கும் ✅ Present இல்லை ❌ Absent touch பண்ணுங்கள்<br>3️⃣ கடைசியில் ✅ Send touch பண்ணுங்கள்</div>';
   if(draft.host){
     html+='<div class="hostcard"><div class="nameline">👑 Host: '+esc(draft.host)+'</div>'
-      +'<div class="pabtns"><button type="button" class="pabtn present'+(draft.hostPresent?' on':'')+'" onclick="setHost(true)">✅ Present</button>'
-      +'<button type="button" class="pabtn absent'+(draft.hostAbsent?' on':'')+'" onclick="setHost(false)">❌ Absent</button></div>';
+      +'<div class="pabtns"><button type="button" class="pabtn present'+(draft.hostPresent?' on':'')+'" onclick="setHost(true)">✅ Present<span class="patamil">வந்தவர்கள்</span></button>'
+      +'<button type="button" class="pabtn absent'+(draft.hostAbsent?' on':'')+'" onclick="setHost(false)">❌ Absent<span class="patamil">வராதவர்கள்</span></button></div>';
     if(draft.hostAbsent){
       if(draft.replAdded&&draft.replacementHost&&draft.replacementHost.trim()){
         html+='<div class="repldone">👑 '+esc(draft.host)+' அவர்களுக்கு பதிலாக Host: '+esc(draft.replacementHost)+'<br>✅ Present</div>';
@@ -504,8 +505,8 @@ function renderInside(){
     var on=!!draft.present[norm(b.name)],off=!!draft.absent[norm(b.name)];
     html+='<div class="namecard'+(on?' ispresent':off?' isabsent':'')+'"><div class="nameline">'+esc(b.name)
       +(b.slot?' <span class="slotlab">('+esc(b.slot)+')</span>':'')+'</div>'
-      +'<div class="pabtns"><button type="button" class="pabtn present'+(on?' on':'')+'" onclick="setName('+i+',true)">✅ Present</button>'
-      +'<button type="button" class="pabtn absent'+(off?' on':'')+'" onclick="setName('+i+',false)">❌ Absent</button></div>';
+      +'<div class="pabtns"><button type="button" class="pabtn present'+(on?' on':'')+'" onclick="setName('+i+',true)">✅ Present<span class="patamil">வந்தவர்கள்</span></button>'
+      +'<button type="button" class="pabtn absent'+(off?' on':'')+'" onclick="setName('+i+',false)">❌ Absent<span class="patamil">வராதவர்கள்</span></button></div>';
     if(off){
       var repl=draft.replacements[norm(b.name)];
       if(repl){
