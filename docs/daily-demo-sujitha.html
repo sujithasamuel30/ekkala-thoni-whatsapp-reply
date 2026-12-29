@@ -301,6 +301,17 @@ var WEEK = {
   prayerTa: "ராணிப்பேட்டை மாவட்டத்துக்காக ஜெபிப்போம். குடிநீர் விநியோகம் இல்லாமல், மக்கள் தண்ணீருக்காக தவிக்கிறார்கள். குடிநீர் சீராக கிடைக்கவும், தேவையான மழை நன்றாக பெய்யவும், இங்கு ஜனங்கள் இரட்சிக்கப்படவும் ஜெபிப்போம்.",
   prayerEn: "Pray for Ranipet district. Without drinking water supply, people are struggling for water. Pray that drinking water reaches them regularly, needed rain falls well, and souls are saved here."
  }
+ ,"2026-12-30": {
+  dateTa: "இன்று (புதன்கிழமை) 30-12-2026",
+  verseTa: "நமக்கு முன் வைக்கப்பட்ட நம்பிக்கையைப் பற்றிக்கொள்ளும்படி அடைக்கலமாய் ஓடிவந்த நமக்கு இரண்டு மாறாத விசேஷங்களினால் நிறைந்த ஆறுதலுண்டாகும்படிக்கு எவ்வளவேனும் பொய்யுரையாத தேவன் அப்படிச் செய்தார்.",
+  verseRefTa: "எபிரெயர் 6:18",
+  verseEn: "That by two immutable things, in which it was impossible for God to lie, we might have a strong consolation, who have fled for refuge to lay hold upon the hope set before us:",
+  verseRefEn: "Hebrews 6:18",
+  readingTa: "நீதிமொழிகள் 23 : 1 - 18<br>லூக்கா 22 : 48 - 71",
+  readingEn: "Proverbs 23 : 1 - 18<br>Luke 22 : 48 - 71",
+  prayerTa: "ராணிப்பேட்டை மாவட்டத்துக்காக ஜெபிப்போம். தீ விபத்தில் காயமடைந்த தொழிலாளர்கள் முழுமையாக குணமடையவும், தொழிற்சாலைகளில் பாதுகாப்பு அதிகரிக்கவும், மற்றும் இங்கு ஜனங்கள் இரட்சிக்கப்படவும் ஜெபிப்போம்.",
+  prayerEn: "Pray for Ranipet district. Workers injured in the fire recovering fully, safety increasing in the factories, and souls saved here."
+ }
 };
 function indiaPrayerDay(){var n=new Date();var ist=new Date(n.getTime()+(330+n.getTimezoneOffset())*60000);ist.setMinutes(ist.getMinutes()-240);var y=ist.getFullYear(),m=('0'+(ist.getMonth()+1)).slice(-2),d=('0'+ist.getDate()).slice(-2);return y+'-'+m+'-'+d}
 var TODAY_KEY=indiaPrayerDay();
@@ -599,7 +610,7 @@ function attach(input){
    Files: daily-audio/YYYY-MM-DD-<part>-<lang>.mp3, generate daily. */
 (function(){
 var cur=null,curBtn=null,savedPos={},curKey=null;
-function indiaKey(){var ist=new Date(Date.now()+3600000);return ist.getUTCFullYear()+'-'+('0'+(ist.getUTCMonth()+1)).slice(-2)+'-'+('0'+ist.getUTCDate()).slice(-2);}
+function indiaKey(){return TODAY_KEY;}
 function stop(save){
   if(cur){if(save&&curKey)savedPos[curKey]=cur.currentTime;cur.pause();cur=null;}
   if(curBtn){curBtn.innerHTML=(curKey&&savedPos[curKey]>1)?(curKey.indexOf('english')>=0?'<span class="playArrow">\u25B6</span> Continue':'<span class="playArrow">\u25B6</span> \u0BA4\u0BCA\u0B9F\u0BB0\u0BB5\u0BC1\u0BAE\u0BCD'):curBtn.dataset.label;curBtn=null;}
