@@ -749,6 +749,10 @@ function normSongTitle(x){return String(x||'').split('\n')[0].toLowerCase().repl
 // stays for the 2-month shadow/repeat block below.
 function worshipWeekStartMs(now){const ist=new Date((now||new Date()).getTime()+5.5*3600000);const dow=(ist.getUTCDay()+6)%7;return Date.UTC(ist.getUTCFullYear(),ist.getUTCMonth(),ist.getUTCDate()-dow)-5.5*3600000;}
 function inWorshipWeek(x){return new Date(x&&x.receivedAt||0).getTime()>=worshipWeekStartMs();}
+// Per-day one pair (Sujitha 2026-12-29): one aaradhanai + one abishegam
+// per sister per India day; another day she can choose again.
+function worshipDayStartMs(now){const ist=new Date((now||new Date()).getTime()+5.5*3600000);return Date.UTC(ist.getUTCFullYear(),ist.getUTCMonth(),ist.getUTCDate())-5.5*3600000;}
+function inWorshipDay(x){const t=new Date(x&&x.receivedAt||0).getTime();const d=worshipDayStartMs();return t>=d&&t<d+86400000;}
 function isRecentWorshipDup(text){
  const cut=new Date();cut.setMonth(cut.getMonth()-2);
  const all=loadWorshipSongs().concat(WORSHIP_SEED_HISTORY);
@@ -2344,10 +2348,16 @@ const server = http.createServer((req, res) => {
       if (!name) { res.writeHead(400,{'Content-Type':'application/json'}); res.end(JSON.stringify({error:'name required'})); return; }
       const text = String(url.searchParams.get('text')||'').slice(0,300);
       if (text) {
-        // Two times only per name (Sujitha 2026-12-26): max 2 aaradhanai + 2 abishegam; third blocked.
-        if (loadWorshipSongs().filter(x=>x.name===name&&x.kind===kind&&inWorshipWeek(x)).length>=2) {
+        // One pair per India day (Sujitha 2026-12-29): max 1 aaradhanai +
+        // 1 abishegam today; same-day second blocked, next day allowed.
+        // Restore re-posts carry their original receivedAt, so check the
+        // day of the entry being posted, not just today.
+        const _ra0=url.searchParams.get('receivedAt');const _rad0=_ra0?new Date(_ra0):null;
+        const _when=(_rad0&&!isNaN(_rad0)&&_rad0.getTime()<=Date.now())?_rad0:new Date();
+        const _dayStart=worshipDayStartMs(_when);
+        if (loadWorshipSongs().filter(x=>x.name===name&&x.kind===kind&&new Date(x.receivedAt||0).getTime()>=_dayStart&&new Date(x.receivedAt||0).getTime()<_dayStart+86400000).length>=1) {
           res.writeHead(409,{'Content-Type':'application/json'});
-          res.end(JSON.stringify({error:'two-times',message:'நீங்கள் ஏற்கனவே இரண்டு தடவை பாடல்கள் select பண்ணிட்டீங்க. மூன்றாவது தடவை select பண்ண முடியாது.'}));return;
+          res.end(JSON.stringify({error:'one-pair-today',message:'இன்று ஏற்கனவே ஒரு ஆராதனை பாடல், ஒரு அபிஷேக பாடல் select பண்ணிட்டீங்க. நாளை மறுபடியும் select பண்ணலாம்.'}));return;
         }
         const isSeedRestore=WORSHIP_SEED_HISTORY.some(x=>x.name===name&&x.kind===kind&&normSongTitle(x.text)===normSongTitle(text))
           && !loadWorshipSongs().some(x=>x.name===name&&x.kind===kind&&normSongTitle(x.text||'')===normSongTitle(text));
