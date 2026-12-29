@@ -60,6 +60,34 @@ h1{text-align:center;font-size:30px;font-weight:900;line-height:1.4;color:#001a5
 .backbtn{background:linear-gradient(180deg,#ef4444,#991b1b);border:3px solid #ffd93b;box-shadow:0 5px 0 rgba(0,0,0,.3);transition:transform .08s ease,filter .08s ease}
 .backbtn:active{transform:translateY(4px) scale(.96);filter:brightness(1.25);box-shadow:0 1px 0 rgba(0,0,0,.3)}
 #voiceName:focus{outline:4px solid #22c55e;outline-offset:2px}
+
+/* Text fit inside box/button — no right-side cut (Sujitha screenshot 2026-12-29) */
+html,body{overflow-x:hidden;max-width:100%}
+.wrap,.voicebox,.namebox,.voicerow,.grouprow{max-width:100%;min-width:0}
+h1{font-size:clamp(24px,7.5vw,30px);overflow-wrap:break-word}
+.voicebox{padding:22px 14px}
+.voicebox h2{font-size:clamp(22px,6.5vw,26px);overflow-wrap:break-word}
+.voicebox .sub2{font-size:clamp(17px,5.4vw,21px)!important;padding:12px 10px!important;overflow-wrap:break-word}
+.namebox label{font-size:clamp(18px,5.6vw,21px);overflow-wrap:break-word}
+#voiceName{max-width:100%;min-width:0;font-size:clamp(18px,5.6vw,22px);padding:14px 8px;text-overflow:ellipsis}
+#voiceName::placeholder{font-size:clamp(18px,5.6vw,22px)}
+.groupbtn{min-width:0;font-size:clamp(16px,5vw,19px);padding:14px 2px;white-space:normal;overflow-wrap:break-word}
+.voicebtn{white-space:normal;overflow-wrap:break-word;line-height:1.35;min-width:0;max-width:100%}
+#voiceRecBtn{font-size:clamp(19px,6vw,26px);padding:18px 10px}
+#voiceSendBtn{flex:1 1 52%;font-size:clamp(17px,5.2vw,23px);padding:14px 8px}
+#voiceDelBtn{flex:0 1 34%;font-size:clamp(15px,4.6vw,17px);padding:12px 6px}
+.voicestatus{overflow-wrap:break-word}
+
+/* Name mic + fit (Sujitha 2026-12-29) */
+.namewrap{position:relative}
+#voiceName{padding:16px 64px 16px 14px;background:linear-gradient(180deg,#ffffff,#e0f2fe);border:4px solid #0284c7;box-shadow:inset 0 2px 8px rgba(2,132,199,.25),0 6px 14px rgba(0,0,0,.18);min-height:64px}
+#nameMicBtn{position:absolute;right:8px;top:50%;transform:translateY(-50%);width:50px;height:50px;border-radius:50%;border:3px solid #ffd93b;background:linear-gradient(180deg,#22c55e,#15803d);color:#fff;font-size:24px;cursor:pointer;box-shadow:0 4px 0 rgba(0,0,0,.3);-webkit-tap-highlight-color:transparent;touch-action:manipulation}
+#nameMicBtn:active{transform:translateY(-50%) scale(.92);filter:brightness(1.25)}
+#nameMicBtn.rec{background:linear-gradient(180deg,#ef4444,#b91c1c);animation:stopPulse .8s ease-in-out infinite}
+#nameMicStatus{font-size:17px;font-weight:900;color:#b71c1c;min-height:24px;margin-top:6px;line-height:1.5}
+.voicebtn{white-space:normal;overflow-wrap:break-word;line-height:1.35}
+#voiceRecBtn{font-size:23px;padding:18px 10px}
+#voiceSendBtn{font-size:20px}
 </style></head><body><div class="wrap">
 <div class="backrow"><button class="backbtn" onclick="location.href='https://ekkala-thoni-whatsapp-reply.onrender.com/main'">⬅ Back</button></div>
 <img class="logo" src="ekkala-thoni-logo.png" alt="Ekkala Thoni">
@@ -68,8 +96,9 @@ h1{text-align:center;font-size:30px;font-weight:900;line-height:1.4;color:#001a5
 <h2>ஜெப உதவி தேவையா?</h2>
 <div class="sub2" style="text-align:center;font-size:21px;line-height:1.7;background:#fff8e1;border:3px solid #f59e0b;border-radius:16px;padding:12px 14px;margin:0 0 16px;overflow-wrap:break-word">பெயர் + group போடுங்கள் 🙏<br>🎙️ Record → ⏹️ Stop → 📤 Send</div>
 <div class="namebox">
-<label for="voiceName">முதலில் உங்கள் பெயர் type பண்ணுங்கள் 👇</label>
-<input id="voiceName" type="text" placeholder="உங்கள் பெயர்" autocomplete="off">
+<label for="voiceName">முதலில் உங்கள் பெயரை type பண்ணுங்கள் or சொல்லுங்கள் 👇</label>
+<div class="namewrap"><input id="voiceName" type="text" placeholder="" autocomplete="off"><button type="button" id="nameMicBtn" aria-label="பெயர் சொல்லுங்கள்">🎤</button></div>
+<div id="nameMicStatus"></div>
 <label style="margin-top:14px">உங்கள் group touch பண்ணுங்கள் 👇</label>
 <div class="grouprow">
 <button type="button" class="groupbtn" data-group="1">ETM 1</button>
@@ -236,34 +265,27 @@ function deleteVoiceRecording() {
 }
 document.getElementById('voiceDelBtn').onclick = deleteVoiceRecording;
 
-render();
-refreshFromServer();
-setInterval(refreshFromServer, 30000);
 
-// Close: go back to WhatsApp if the browser has history (live page in
-// Chrome); if still here after a moment, show the closed screen.
-function closePage() {
-  try { history.back(); } catch (e) {}
-  setTimeout(function(){
-    document.getElementById('closedOverlay').classList.add('show');
-    window.scrollTo(0, 0);
-  }, 600);
-}
-function goBack() {
-  // One tap, immediate: open WhatsApp itself. A wa.me link WITH a number
-  // is a real App Link that opens the app; bare wa.me/ only loads a
-  // webpage and needed several taps. No history.back() and no delay.
-  window.location.href = 'https://wa.me/15519986764';
-}
-function reopenPage() {
-  document.getElementById('closedOverlay').classList.remove('show');
-}
-document.getElementById('goBackBtn').onclick = goBack;
-document.getElementById('reopenBtn').onclick = reopenPage;
-// Direct Close (Sujitha, 2026-12-05): one tap straight back to WhatsApp,
-// same destination as the "← WhatsApp-க்கு திரும்ப" button.
-/* Back to main links page */
-// Mon–Fri perfect list (Sujitha, 2026-12-07): tap the green button to
-// open the list on its own inner page (chain-prayer-perfect.html).
-document.getElementById('perfectBtn').onclick = function(){ window.location.href = 'chain-prayer-perfect.html'; };
+// Name voice-type: mic inside name box, speak or keyboard type (Sujitha 2026-12-29)
+(function(){
+ var btn=document.getElementById('nameMicBtn'), inp=document.getElementById('voiceName'), st=document.getElementById('nameMicStatus');
+ var rec=null, active=false, got=false, userStop=false;
+ function done(msg){active=false;btn.classList.remove('rec');btn.textContent='🎤';st.textContent=msg||'';}
+ btn.onclick=function(){
+  if(active){userStop=true;if(rec){try{rec.stop();}catch(e){}}return;}
+  var SR=window.SpeechRecognition||window.webkitSpeechRecognition;
+  if(!SR){st.textContent='🎤 இந்த phone-ல் voice type வரல — பெயரை type பண்ணுங்கள்.';inp.focus();return;}
+  try{
+   rec=new SR();rec.lang='ta-IN';rec.interimResults=true;rec.continuous=false;rec.maxAlternatives=1;
+   got=false;userStop=false;active=true;btn.classList.add('rec');btn.textContent='⏹️';
+   st.textContent='🔴 பெயர் மட்டும் சொல்லுங்கள்…';
+   rec.onresult=function(ev){var t='';for(var i=0;i<ev.results.length;i++)t+=ev.results[i][0].transcript;t=t.trim();if(t){got=true;inp.value=t;st.textContent='🔴 பெயர்: '+t;}};
+   rec.onerror=function(ev){if(ev&&(ev.error==='not-allowed'||ev.error==='service-not-allowed'))done('Microphone permission கொடுங்கள், இல்லை பெயரை type பண்ணுங்கள்.');};
+   rec.onend=function(){if(!active)return;if(got&&inp.value.trim())done('✅ பெயர் type ஆயிடுச்சு: '+inp.value.trim()+' — தப்பா இருந்தா box-ல் மாத்திக்கலாம்.');else done(userStop?'':'பெயர் கேட்கல — 🎤 touch பண்ணி மீண்டும் சொல்லுங்கள், இல்லை type பண்ணுங்கள்.');};
+   rec.start();
+  }catch(e){done('🎤 Voice type வரல — பெயரை type பண்ணுங்கள்.');inp.focus();}
+ };
+})();
+
+
 </script></body></html>
