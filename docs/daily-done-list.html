@@ -64,7 +64,7 @@ function pickGroup(g){
   document.getElementById('dayStep').style.display='block';
   document.getElementById('dayStepTitle').textContent=GROUP_TA[g]+' — 👉 நாள் touch பண்ணுங்கள்';
   document.getElementById('list').innerHTML='';
-  renderDays();
+  renderDays();if(state&&state.date)pick(state.date);
   window.scrollTo(0,0);
 }
 function backToGroups(){
@@ -80,7 +80,7 @@ function renderDays(){
     html+='<button type="button" class="daybtn'+(d===selDate?' sel':'')+'" onclick="pick(\''+d+'\')">'+DAY_TA[i]+'<small>'+fmt(d)+'</small></button>';}
   document.getElementById('days').innerHTML=html;
 }
-function pick(d){selDate=d;renderDays();renderList()}
+function pick(d){selDate=d;renderDays();if(state)renderList();else document.getElementById('list').innerHTML='<div class="empty">Konjam wait pannunga…</div>'}
 function renderList(){
   var day=(state.week&&state.week[selDate])||{verse:[],reading:[],prayer:[],groups:{}};
   var groups=day.groups||{};
@@ -103,6 +103,6 @@ function renderList(){
   document.getElementById('list').innerHTML=html;
 }
 renderGroups();
-fetch(API).then(function(r){return r.json()}).then(function(s){state=s;if(selGroup)renderDays();})
+fetch(API+'?t='+Date.now(),{cache:'no-store'}).then(function(r){return r.json()}).then(function(s){state=s;if(selGroup){renderDays();if(selDate)renderList();else if(state.date)pick(state.date)}})
 .catch(function(){});
 </script></body></html>
