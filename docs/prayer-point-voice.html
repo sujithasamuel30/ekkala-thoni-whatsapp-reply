@@ -38,13 +38,30 @@ h1{text-align:center;font-size:30px;font-weight:900;line-height:1.4;color:#001a5
 #voiceRecBtn.rec{background:#d40000;border-color:#d40000}
 #voiceDelBtn{order:2;flex:0 1 32%;font-size:17px;padding:12px 8px}
 #voiceSendBtn{order:3;flex:1 1 55%;font-size:23px;padding:16px 12px}
+.namebox{margin:0 0 16px;text-align:center}
+.namebox label{display:block;font-size:21px;font-weight:900;color:#001a5e;line-height:1.6;margin-bottom:8px}
+#voiceName{width:100%;font-family:inherit;font-size:22px;font-weight:900;text-align:center;padding:14px 10px;border:3px solid #f59e0b;border-radius:14px;background:#fff8e1;color:#111}
+.grouprow{display:flex;gap:8px;margin-top:12px}
+.groupbtn{flex:1;font-family:inherit;font-size:19px;font-weight:900;padding:14px 4px;border-radius:14px;border:3px solid #001a5e;background:#fff;color:#001a5e;cursor:pointer}
+.groupbtn.sel{background:#001a5e;color:#fff}
 </style></head><body><div class="wrap">
 <div class="backrow"><button class="backbtn" onclick="location.href='https://ekkala-thoni-whatsapp-reply.onrender.com/main'">⬅ Back</button></div>
 <img class="logo" src="ekkala-thoni-logo.png" alt="Ekkala Thoni">
 <h1>எக்காள தொனி ஊழியங்கள்</h1>
 <div class="voicebox" id="voiceBox">
 <h2>ஜெப உதவி தேவையா?</h2>
-<div class="sub2" style="text-align:left;font-size:20px;line-height:1.8;background:#fff8e1;border:3px solid #f59e0b;border-radius:16px;padding:14px 18px;margin:0 0 16px;overflow-wrap:break-word">கீழே உள்ள voice record ஐ அழுத்தி‌ உங்களது ஜெப குறிப்பை Record செய்யவும்.‌<br>1. 🎙️ Voice record பண்ணுங்கள்<br>2. ⏹️ Stop பண்ணுங்கள்<br>3. 📤 Send பண்ணுங்கள்</div>
+<div class="sub2" style="text-align:left;font-size:20px;line-height:1.8;background:#fff8e1;border:3px solid #f59e0b;border-radius:16px;padding:14px 18px;margin:0 0 16px;overflow-wrap:break-word">கீழே உள்ள voice record ஐ அழுத்தி‌ உங்களது ஜெப குறிப்பை Record செய்யவும்.‌<br>1. உங்கள் பெயர் + group போடுங்கள்<br>2. 🎙️ Voice record பண்ணுங்கள்<br>3. ⏹️ Stop பண்ணுங்கள்<br>4. 📤 Send பண்ணுங்கள்</div>
+<div class="namebox">
+<label for="voiceName">முதலில் உங்கள் பெயர் type பண்ணுங்கள் 👇</label>
+<input id="voiceName" type="text" placeholder="உங்கள் பெயர்" autocomplete="off">
+<label style="margin-top:14px">உங்கள் group touch பண்ணுங்கள் 👇</label>
+<div class="grouprow">
+<button type="button" class="groupbtn" data-group="1">ETM 1</button>
+<button type="button" class="groupbtn" data-group="2">ETM 2</button>
+<button type="button" class="groupbtn" data-group="3">ETM 3</button>
+<button type="button" class="groupbtn" data-group="4">ETM 4</button>
+</div>
+</div>
 <div class="voicerow">
 <button id="voiceRecBtn" type="button" class="voicebtn">🎙️ voice record</button>
 <button id="voiceSendBtn" type="button" class="voicebtn send" disabled>send</button>
@@ -71,6 +88,14 @@ var voiceTimer = null;
 var voiceStart = 0;
 var voiceState = 'idle'; // idle | recording | ready | sending
 var voiceDiscard = false; // delete tapped while recording — discard when the recorder stops
+var voiceGroup = '';
+document.querySelectorAll('.groupbtn').forEach(function(b){ b.onclick = function(){ voiceGroup = b.getAttribute('data-group'); document.querySelectorAll('.groupbtn').forEach(function(x){ x.classList.toggle('sel', x === b); }); }; });
+function voiceSenderOk() {
+  var n = document.getElementById('voiceName').value.trim();
+  if (!n) { setVoiceStatus('முதலில் உங்கள் பெயர் type பண்ணுங்கள்.', 'err'); document.getElementById('voiceName').focus(); return false; }
+  if (!voiceGroup) { setVoiceStatus('உங்கள் group touch பண்ணுங்கள் — ETM 1 / 2 / 3 / 4.', 'err'); return false; }
+  return true;
+}
 function fmtVoiceTime(ms) {
   var s = Math.floor(ms / 1000);
   return Math.floor(s / 60) + ':' + ('0' + (s % 60)).slice(-2);
@@ -158,7 +183,7 @@ function stopVoiceRecording() {
 }
 document.getElementById('voiceRecBtn').onclick = function() {
   if (voiceState === 'recording') stopVoiceRecording();
-  else if (voiceState === 'idle') startVoiceRecording();
+  else if (voiceState === 'idle' && voiceSenderOk()) startVoiceRecording();
 };
 document.getElementById('voiceSendBtn').onclick = function() {
   if (voiceState !== 'ready' || !voiceBlob) return;
@@ -167,7 +192,7 @@ document.getElementById('voiceSendBtn').onclick = function() {
   document.getElementById('voiceDelBtn').disabled = true;
   document.getElementById('voiceRecBtn').disabled = true;
   setVoiceStatus('Sending…', '');
-  fetch(VOICE_API, { method: 'POST', headers: { 'Content-Type': voiceBlob.type || 'audio/webm' }, body: voiceBlob })
+  fetch(VOICE_API + '?kind=prayer-point&name=' + encodeURIComponent(document.getElementById('voiceName').value.trim()) + '&group=' + encodeURIComponent(voiceGroup), { method: 'POST', headers: { 'Content-Type': voiceBlob.type || 'audio/webm' }, body: voiceBlob })
     .then(function(r){ if (!r.ok) throw new Error('http ' + r.status); return r.json(); })
     .then(function(){ resetVoiceUI(); setVoiceStatus('உங்கள் ஜெப குறிப்பு அனுப்பப்பட்டது. நன்றி.', 'ok'); })
     .catch(function(){
