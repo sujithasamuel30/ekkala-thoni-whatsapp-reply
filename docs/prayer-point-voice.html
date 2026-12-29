@@ -92,6 +92,14 @@ h1{font-size:clamp(24px,7.5vw,30px);overflow-wrap:break-word}
 #voiceSendBtn{flex:1 1 62%;padding:14px 6px}
 #voiceDelBtn{flex:0 1 30%;padding:12px 4px}
 #voiceName::placeholder{color:#6b7280;font-size:clamp(17px,5.2vw,20px)}
+
+/* Success/status text neat inside box — no bottom cut/overlap (Sujitha screenshot 2026-12-29) */
+.voicebox{padding-bottom:28px}
+.voicestatus{margin:16px 2px 4px;padding:14px 12px;border-radius:16px;line-height:1.75;font-size:clamp(17px,5.2vw,20px);font-weight:900;overflow:visible;overflow-wrap:break-word;word-break:normal}
+.voicestatus:empty{display:none;margin:0;padding:0}
+.voicestatus.ok{background:#e8f5e9;border:3px solid #2e7d32;color:#1b5e20}
+.voicestatus.err{background:#fff1f2;border:3px solid #e11d48;color:#9f1239}
+.voicestatus.rec{background:#fff1f2;border:3px solid #e11d48}
 </style></head><body><div class="wrap">
 <div class="backrow"><button class="backbtn" onclick="location.href='https://ekkala-thoni-whatsapp-reply.onrender.com/main'">⬅ Back</button></div>
 <img class="logo" src="ekkala-thoni-logo.png" alt="Ekkala Thoni">
@@ -243,7 +251,7 @@ document.getElementById('voiceSendBtn').onclick = function() {
   setVoiceStatus('Sending…', '');
   fetch(VOICE_API + '?kind=prayer-point&name=' + encodeURIComponent(document.getElementById('voiceName').value.trim()) + '&group=' + encodeURIComponent(voiceGroup), { method: 'POST', headers: { 'Content-Type': voiceBlob.type || 'audio/webm' }, body: voiceBlob })
     .then(function(r){ if (!r.ok) throw new Error('http ' + r.status); return r.json(); })
-    .then(function(){ resetVoiceUI(); setVoiceStatus('உங்கள் ஜெப குறிப்பு அனுப்பப்பட்டது. நன்றி.', 'ok'); })
+    .then(function(){ resetVoiceUI(); setVoiceStatus('✅ உங்கள் ஜெப குறிப்பு<br>அனுப்பப்பட்டது. நன்றி 🙏', 'ok'); })
     .catch(function(){
       voiceState = 'ready';
       document.getElementById('voiceSendBtn').disabled = false;
