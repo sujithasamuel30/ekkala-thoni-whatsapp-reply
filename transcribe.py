@@ -29,7 +29,7 @@ def main():
         return 3
     try:
         m = WhisperModel(model, device="cpu", compute_type="int8")
-        segments, _info = m.transcribe(audio_path, beam_size=5 if language else 1, language=language, initial_prompt=prompt)
+        segments, _info = m.transcribe(audio_path, beam_size=1, language=language, initial_prompt=prompt)
         text = " ".join(s.text.strip() for s in segments).strip()
         print(text)
         return 0
