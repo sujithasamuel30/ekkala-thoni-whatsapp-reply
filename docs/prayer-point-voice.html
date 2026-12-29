@@ -86,8 +86,12 @@ h1{font-size:clamp(24px,7.5vw,30px);overflow-wrap:break-word}
 #nameMicBtn.rec{background:linear-gradient(180deg,#ef4444,#b91c1c);animation:stopPulse .8s ease-in-out infinite}
 #nameMicStatus{font-size:17px;font-weight:900;color:#b71c1c;min-height:24px;margin-top:6px;line-height:1.5}
 .voicebtn{white-space:normal;overflow-wrap:break-word;line-height:1.35}
-#voiceRecBtn{font-size:23px;padding:18px 10px}
-#voiceSendBtn{font-size:20px}
+#voiceRecBtn{font-size:clamp(19px,6vw,23px);padding:18px 10px}
+#voiceSendBtn{font-size:clamp(15px,4.9vw,20px);line-height:1.3}
+.groupbtn{font-size:clamp(14px,4.4vw,19px);white-space:nowrap}
+#voiceSendBtn{flex:1 1 62%;padding:14px 6px}
+#voiceDelBtn{flex:0 1 30%;padding:12px 4px}
+#voiceName::placeholder{color:#6b7280;font-size:clamp(17px,5.2vw,20px)}
 </style></head><body><div class="wrap">
 <div class="backrow"><button class="backbtn" onclick="location.href='https://ekkala-thoni-whatsapp-reply.onrender.com/main'">⬅ Back</button></div>
 <img class="logo" src="ekkala-thoni-logo.png" alt="Ekkala Thoni">
@@ -97,7 +101,7 @@ h1{font-size:clamp(24px,7.5vw,30px);overflow-wrap:break-word}
 <div class="sub2" style="text-align:center;font-size:21px;line-height:1.7;background:#fff8e1;border:3px solid #f59e0b;border-radius:16px;padding:12px 14px;margin:0 0 16px;overflow-wrap:break-word">பெயர் + group போடுங்கள் 🙏<br>🎙️ Record → ⏹️ Stop → 📤 Send</div>
 <div class="namebox">
 <label for="voiceName">முதலில் உங்கள் பெயரை type பண்ணுங்கள் or சொல்லுங்கள் 👇</label>
-<div class="namewrap"><input id="voiceName" type="text" placeholder="" autocomplete="off"><button type="button" id="nameMicBtn" aria-label="பெயர் சொல்லுங்கள்">🎤</button></div>
+<div class="namewrap"><input id="voiceName" type="text" placeholder="உங்கள் பெயர்" autocomplete="off"><button type="button" id="nameMicBtn" aria-label="பெயர் சொல்லுங்கள்">🎤</button></div>
 <div id="nameMicStatus"></div>
 <label style="margin-top:14px">உங்கள் group touch பண்ணுங்கள் 👇</label>
 <div class="grouprow">
@@ -109,7 +113,7 @@ h1{font-size:clamp(24px,7.5vw,30px);overflow-wrap:break-word}
 </div>
 <div class="voicerow">
 <button id="voiceRecBtn" type="button" class="voicebtn">🎙️ Voice Record 👉 touch</button>
-<button id="voiceSendBtn" type="button" class="voicebtn send" disabled>📤 Send அனுப்புங்கள்</button>
+<button id="voiceSendBtn" type="button" class="voicebtn send" disabled>📤 Send<br>அனுப்புங்கள்</button>
 <button id="voiceDelBtn" type="button" class="voicebtn del" disabled>🗑️ Delete</button>
 </div>
 <div class="voicestatus" id="voiceStatus"></div>
