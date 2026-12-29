@@ -1,49 +1,34 @@
 <!DOCTYPE html>
-<html lang="ta"><head><meta charset="utf-8">
-<meta name="viewport" content="width=device-width, initial-scale=1">
-<meta name="robots" content="noindex, nofollow">
-<meta http-equiv="Cache-Control" content="no-cache, no-store, must-revalidate">
-<meta http-equiv="Pragma" content="no-cache">
-<meta http-equiv="Expires" content="0">
-<script>
-(function(){try{
-  if(!sessionStorage.getItem('oa-fresh')){
-    sessionStorage.setItem('oa-fresh','1');
-    var u=new URL(location.href);
-    u.searchParams.set('v',Date.now());
-    location.replace(u.toString());
-  }
-}catch(e){}})();
-</script>
-
-<title>Offering Account — Ekkala Thoni Ministries</title>
-<style>* { margin:0; padding:0; box-sizing:border-box; }
-body { background:#1c1028; color:#fff; font-family:"Noto Serif Tamil", Georgia, serif; padding:18px 14px 30px; }
-.wrap { max-width:560px; margin:0 auto; }
-h1 { font-size:30px; color:#d2b677; text-align:center; }
-.sub { text-align:center; letter-spacing:2px; color:#e8d9b0; font-size:13px; margin:4px 0 18px; }
-.card { background:#2a1a3d; border:1px solid #6b5a8a; border-radius:14px; padding:16px; margin-bottom:16px; }
-.card h2 { font-size:21px; color:#d2b677; margin-bottom:10px; }
-.row { display:flex; justify-content:space-between; padding:7px 2px; border-bottom:1px solid #453263; font-size:17px; }
-.row:last-child { border-bottom:none; }
-.amt { color:#d2b677; font-weight:700; white-space:nowrap; }
-.total { font-weight:900; font-size:19px; }
-.grand { background:#443718; border-color:#d2b677; }
-.btn { display:block; text-align:center; background:#2a1a3d; border:2px solid #d2b677; border-radius:14px; padding:20px; margin-bottom:16px; font-size:24px; font-weight:900; color:#fff; text-decoration:none; }
-.btn span { display:block; font-size:16px; color:#d2b677; margin-top:6px; font-weight:700; }
-.back { display:block; text-align:center; background:#443718; border:1px solid #d2b677; border-radius:12px; padding:14px; font-size:18px; font-weight:900; color:#fff; text-decoration:none; margin-bottom:16px; }
-.note { text-align:center; color:#cbb8e8; font-size:14px; margin-top:6px; }</style></head><body>
-<div class="wrap">
-
-<h1>Offering Account</h1>
-<div class="sub">EKKALA THONI MINISTRIES</div>
-<div class="card grand">
-<h2>மொத்தம் (Total)</h2>
-<div class="row"><span>வந்தது (Credit)</span><span class="amt">₹22,000</span></div>
-<div class="row"><span>கொடுத்தது (Debit)</span><span class="amt">₹61,000</span></div>
-</div>
-<a class="btn" href="offering-december-7k2x.html">December 2026<span>வந்தது ₹11,000 · கொடுத்தது ₹29,000</span></a>
-<a class="btn" href="offering-november-7k2x.html">November 2026<span>வந்தது ₹11,000 · கொடுத்தது ₹32,000</span></a>
-<div class="note">Updated: 18-12-2026</div>
-</div>
-</body></html>
+<html lang="ta"><head><meta charset="utf-8"><meta name="viewport" content="width=device-width,initial-scale=1">
+<title>Offering — Ekkala Thoni Ministries</title>
+<style>
+*{box-sizing:border-box}body{margin:0;font-family:Arial,sans-serif;background:linear-gradient(180deg,#1e0a3c,#3b0764);color:#fff;text-align:center;padding:18px 14px 40px}
+.wrap{max-width:600px;margin:0 auto}.logo{width:92px;height:92px;border-radius:50%;border:5px solid #ffd93b;object-fit:cover}
+h1{font-size:38px;margin:12px 0 4px;color:#ffd93b}.sub{font-size:17px;font-weight:900;letter-spacing:1px}
+.card{background:#fff;color:#1e0a3c;border:4px solid #ffd93b;border-radius:24px;padding:24px 18px;margin-top:22px;box-shadow:0 12px 32px rgba(0,0,0,.4)}
+.gpay{font-size:30px;font-weight:900;color:#14532d}.name{font-size:26px;font-weight:900;margin-top:10px}
+.num{font-size:42px;font-weight:900;letter-spacing:2px;margin:12px 0;color:#7c2d12;word-break:break-all}
+button{width:100%;border:0;border-radius:18px;padding:20px;font-size:25px;font-weight:900;background:linear-gradient(180deg,#16a34a,#14532d);color:#fff;cursor:pointer}
+button:active{transform:scale(.98)}#msg{font-size:21px;font-weight:900;color:#14532d;min-height:30px;margin-top:12px}
+.steps{text-align:left;font-size:23px;font-weight:800;line-height:1.65;margin:20px 4px 0}
+.back{display:block;margin-top:22px;background:#b91c1c;color:#fff;text-decoration:none;border-radius:18px;padding:18px;font-size:23px;font-weight:900}
+</style></head><body><div class="wrap">
+<img class="logo" src="https://sujithasamuel30.github.io/ekkala-thoni-whatsapp-reply/ekkala-thoni-logo.png" alt="Ekkala Thoni">
+<h1>🙏 Offering</h1><div class="sub">EKKALA THONI MINISTRIES</div>
+<div class="card">
+<div class="gpay">காணிக்கை GPay-ல் அனுப்பலாம்</div>
+<div class="name">Rinold</div>
+<div class="num" id="num">7540038042</div>
+<button type="button" onclick="copyNum()">📋 Number Copy பண்ணுங்கள்</button>
+<div id="msg"></div>
+<div class="steps">
+1️⃣ Number copy பண்ணுங்கள்<br>
+2️⃣ GPay open பண்ணுங்கள்<br>
+3️⃣ Number paste பண்ணி, Rinold பெயர் check பண்ணுங்கள்<br>
+4️⃣ Amount போட்டு pay பண்ணுங்கள்<br>
+5️⃣ Pay பண்ணின screenshot group-ல் அனுப்புங்கள்
+</div></div>
+<a class="back" href="https://ekkala-thoni-whatsapp-reply.onrender.com/daily">⬅️ Daily பக்கம் திரும்ப</a>
+</div><script>
+async function copyNum(){var n='7540038042';try{await navigator.clipboard.writeText(n)}catch(e){var t=document.createElement('textarea');t.value=n;document.body.appendChild(t);t.select();document.execCommand('copy');t.remove()}document.getElementById('msg').textContent='✅ Number copy ஆயிடுச்சு';try{navigator.vibrate&&navigator.vibrate(40)}catch(e){}}
+</script></body></html>
