@@ -173,6 +173,8 @@ var booked={};      /* date|part -> [{name,slot}] */
 var viewDate=null, openPart=null, draft=null, msg='', viewMode='days', resultView=null;
 var attVoiceMsg={rep:'',add:''}, attRec=null, attRecWhich='', attRecChunks=[], attRecStream=null;
 var attVoicePending={rep:null,add:null}, attRecTimer=null, attRecStart=0;
+var attSR=null, attSRWhich='', attSRUnavailable=false, attSRRestarts=0;
+var attNameText={rep:'',add:''}, attHeardName={rep:'',add:''};
 
 function indiaNow(){return new Date(new Date().toLocaleString('en-US',{timeZone:'Asia/Kolkata'}));}
 function iso(d){return d.getFullYear()+'-'+String(d.getMonth()+1).padStart(2,'0')+'-'+String(d.getDate()).padStart(2,'0');}
@@ -293,12 +295,56 @@ function toggleName(i){
 function confirmRep(){
   var inp=document.getElementById('repHost');var v=inp.value.trim();if(!v)return;
   if(!/^(sis|bro)\./i.test(v))v='Sis. '+v;
-  draft.replacementHost=v;draft.replAdded=true;msg='';renderInside();
+  draft.replacementHost=v;draft.replAdded=true;msg='';attNameText.rep='';attHeardName.rep='';renderInside();
 }
 function addName(){
   var inp=document.getElementById('addName');var v=inp.value.trim();if(!v)return;
   if(!/^(sis|bro)\./i.test(v))v='Sis. '+v;
-  draft.added.push(v);draft.present[norm(v)]=v;renderInside();
+  draft.added.push(v);draft.present[norm(v)]=v;attNameText.add='';attHeardName.add='';renderInside();
+}
+function cleanHeardName(t){
+  t=String(t||'').replace(/\s+/g,' ').trim().replace(/[.,!?।]+$/,'').trim();
+  t=t.replace(/^(சிஸ்டர்|சிஸ்|sister|sis\.?)\s+/i,'').trim();
+  return t;
+}
+function fillHeardName(which,t){
+  var name=cleanHeardName(t);if(!name)return;
+  attHeardName[which]=name;attNameText[which]=name;
+  var inp=document.getElementById(which==='rep'?'repHost':'addName');
+  if(inp)inp.value=name;
+}
+function startAttSR(which){
+  attSRUnavailable=false;attSRRestarts=0;attHeardName[which]='';
+  var SR=window.SpeechRecognition||window.webkitSpeechRecognition;
+  if(!SR){attSRUnavailable=true;return;}
+  try{
+    attSR=new SR();attSRWhich=which;
+    attSR.lang='ta-IN';attSR.interimResults=true;attSR.continuous=true;attSR.maxAlternatives=1;
+    attSR.onresult=function(ev){
+      var finalT='',interimT='';
+      for(var i=0;i<ev.results.length;i++){
+        var tr=ev.results[i][0].transcript;
+        if(ev.results[i].isFinal)finalT+=tr;else interimT+=tr;
+      }
+      fillHeardName(which,finalT||interimT);
+    };
+    attSR.onerror=function(ev){
+      var err=ev&&ev.error?ev.error:'';
+      if(err==='not-allowed'||err==='service-not-allowed'||err==='network'||err==='audio-capture')attSRUnavailable=true;
+    };
+    attSR.onend=function(){
+      if(attRec&&attRec.state==='recording'&&attRecWhich===which&&!attSRUnavailable&&attSRRestarts<3){
+        attSRRestarts++;
+        setTimeout(function(){
+          if(attRec&&attRec.state==='recording'&&attRecWhich===which){try{attSR.start();}catch(e){attSRUnavailable=true;}}
+        },350);
+      }
+    };
+    attSR.start();
+  }catch(e){attSRUnavailable=true;attSR=null;}
+}
+function stopAttSR(){
+  if(attSR){try{attSR.stop();}catch(e){} }
 }
 function voiceBtnHtml(which){
   var pend=attVoicePending[which];
@@ -319,7 +365,7 @@ function setVoiceStatus(which,t,recording){
 function deleteAttVoice(which){
   if(attVoicePending[which]){try{URL.revokeObjectURL(attVoicePending[which].url);}catch(e){}}
   attVoicePending[which]=null;
-  attVoiceMsg[which]='Delete panniyachu. Thirumba 🎤 Voice touch panni record pannunga';
+  attVoiceMsg[which]='Voice delete panniyachu. Type aana peru appadiye irukku, + touch pannalam';
   renderInside();
 }
 function sendAttVoice(which){
@@ -337,7 +383,7 @@ function sendAttVoice(which){
 }
 function toggleAttVoice(which){
   if(attRec&&attRec.state==='recording'){
-    if(attRecWhich===which){attRec.stop();}
+    if(attRecWhich===which){stopAttSR();attRec.stop();}
     return;
   }
   setVoiceStatus(which,'Voice Record touch aachu…');
@@ -356,17 +402,20 @@ function toggleAttVoice(which){
       attRecStream=null;attRec=null;attRecWhich='';
       if(attVoicePending[which]){try{URL.revokeObjectURL(attVoicePending[which].url);}catch(e){}}
       attVoicePending[which]={blob:blob,type:type,url:URL.createObjectURL(blob)};
-      attVoiceMsg[which]='▶ Kettu paarunga. Correct-na Voice Send, illa-na Delete panni thirumba record pannunga';
       renderInside();
+      if(attHeardName[which])setVoiceStatus(which,'✅ பெயர் type ஆயிடுச்சு: '+attHeardName[which]+' — சரியா இருந்தா + touch பண்ணுங்கள். Voice Send-ம் பண்ணலாம்');
+      else if(attSRUnavailable)setVoiceStatus(which,'இந்த phone-ல voice பெயர் type ஆகல. பெயரை type பண்ணுங்கள், இல்லை Voice Send touch பண்ணுங்கள்');
+      else setVoiceStatus(which,'பெயர் கேட்கல. பெயரை type பண்ணுங்கள், இல்லை 🎤 Voice touch பண்ணி பெயர் மட்டும் சொல்லுங்கள். Voice Send-ம் பண்ணலாம்');
     };
     attRec.start();
+    startAttSR(which);
     attRecStart=Date.now();
     var btn=document.getElementById('voiceBtn-'+which);
     if(btn){btn.textContent='⏹ Stop';btn.classList.add('rec');}
     function tick(){
       var sec=Math.floor((Date.now()-attRecStart)/1000);
       var t=Math.floor(sec/60)+':'+('0'+(sec%60)).slice(-2);
-      setVoiceStatus(which,'🔴 Recording… '+t+'  name sollitu Stop touch pannunga',true);
+      setVoiceStatus(which,'🔴 Recording… '+t+(attHeardName[which]?'  பெயர்: '+attHeardName[which]:'  பெயர் சொல்லுங்கள்')+' — Stop touch பண்ணுங்கள்',true);
     }
     tick();clearInterval(attRecTimer);attRecTimer=setInterval(tick,250);
   }).catch(function(){
@@ -388,8 +437,8 @@ function renderInside(){
     if(draft.replAdded&&draft.replacementHost&&draft.replacementHost.trim()){
       html+='<div class="name present">பதிலா Host: '+esc(draft.replacementHost)+'</div>';
     }else{
-      html+='<div class="addbox"><label>பதிலா Host பண்றவங்க பெயர் type பண்ணுங்கள்</label>'
-        +'<input id="repHost" value="'+esc(draft.replacementHost)+'" placeholder="பெயர்">'
+      html+='<div class="addbox"><label>பதிலா Host பண்றவங்க பெயர் type பண்ணுங்கள், இல்லை 🎤 Voice-ல பெயர் சொல்லுங்கள்</label>'
+        +'<input id="repHost" value="'+esc(attNameText.rep||draft.replacementHost)+'" placeholder="பெயர்" oninput="attNameText.rep=this.value">'
         +'<button class="addbtn" onclick="confirmRep()">+</button>'+voiceBtnHtml('rep')+'</div>';
     }
   }
@@ -403,8 +452,8 @@ function renderInside(){
   draft.added.forEach(function(n){
     html+='<div class="name present">'+esc(n)+'<span class="tick">✅ Present</span></div>';
   });
-  html+='<div class="addbox"><label>➕ வராதவங்களுக்கு பதிலா வந்தவங்க பெயர் type பண்ணுங்கள்</label>'
-    +'<input id="addName" placeholder="பெயர்"><button class="addbtn" onclick="addName()">+</button>'+voiceBtnHtml('add')+'</div>';
+  html+='<div class="addbox"><label>➕ வராதவங்களுக்கு பதிலா வந்தவங்க பெயர் type பண்ணுங்கள், இல்லை 🎤 Voice-ல பெயர் சொல்லுங்கள்</label>'
+    +'<input id="addName" value="'+esc(attNameText.add)+'" placeholder="பெயர்" oninput="attNameText.add=this.value"><button class="addbtn" onclick="addName()">+</button>'+voiceBtnHtml('add')+'</div>';
   html+='<button class="send" onclick="sendAtt()">✅ Send</button>';
   if(msg)html+='<div class="msg">'+esc(msg)+'</div>';
   app.innerHTML=html;
