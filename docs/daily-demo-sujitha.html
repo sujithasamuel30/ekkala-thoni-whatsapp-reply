@@ -176,7 +176,7 @@ img,audio,input{max-width:100%}
 <script>
 /* ============================================================
    WEEK UPDATE HERE — add one entry per India date (YYYY-MM-DD).
-   Page automatic-a India date (4:00 AM IST boundary) padi select pannum.
+   Page automatic-a India date (3:45 AM IST boundary) padi select pannum.
    Next week: copy one day block, date + verse/reading/prayer maathunga.
    ============================================================ */
 var WEEK = {
@@ -313,7 +313,7 @@ var WEEK = {
   prayerEn: "Pray for Ranipet district. Workers injured in the fire recovering fully, safety increasing in the factories, and souls saved here."
  }
 };
-function indiaPrayerDay(){var n=new Date();var ist=new Date(n.getTime()+(330+n.getTimezoneOffset())*60000);ist.setMinutes(ist.getMinutes()-240);var y=ist.getFullYear(),m=('0'+(ist.getMonth()+1)).slice(-2),d=('0'+ist.getDate()).slice(-2);return y+'-'+m+'-'+d}
+function indiaPrayerDay(){var n=new Date();var ist=new Date(n.getTime()+(330+n.getTimezoneOffset())*60000);ist.setMinutes(ist.getMinutes()-225);var y=ist.getFullYear(),m=('0'+(ist.getMonth()+1)).slice(-2),d=('0'+ist.getDate()).slice(-2);return y+'-'+m+'-'+d}
 var TODAY_KEY=indiaPrayerDay();
 var DAILY=WEEK[TODAY_KEY]||{dateTa:"இன்று "+TODAY_KEY.split('-').reverse().join('-'),verseTa:"இன்றைய மனப்பாட வசனம் விரைவில் update ஆகும்.",verseRefTa:"",verseEn:"Today's memory verse coming soon.",verseRefEn:"",readingTa:"வேத வாசிப்பு விரைவில் வரும்.",readingEn:"Bible reading coming soon.",prayerTa:"ஜெபக்குறிப்பு விரைவில் வரும்.",prayerEn:"Prayer point coming soon."};
 
