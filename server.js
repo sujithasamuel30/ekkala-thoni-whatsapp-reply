@@ -532,7 +532,19 @@ function loadPrayerDone() {
     const oldList = cleanList(Array.isArray(stored.prayer) ? stored.prayer : Array.isArray(stored.done) ? stored.done : []);
     if (oldList.length) history[stored.date] = oldList;
   }
-  const state = { date: today, nationWeek: nw, prayer: cleanList(prayer), nation: cleanList(nation), names, nationNames, week, nationMonth, history };
+  // Permanent-protection seed (2026-12-29): Render free filesystem wipes on
+  // restart/publish. Date/week-guarded exact lists return by themselves;
+  // inert after this week. The 1-minute backup hook guards future lists.
+  if (monday === '2026-12-28') {
+    if (!week['2026-12-28'] || !week['2026-12-28'].length) week['2026-12-28'] = cleanList(['Sis. வசந்தா','Sis. சாந்தி சுரேஷ்','Sis. சுஜிதா','Sis. அணி','Sis. ஸ்டெல்லா எஸ்தர்','Sis. ஜூலி நெல்சன்','Sis. ஜேனட் செல்வின்','Sis. ஹில்சியா','Sis. ஸ்ரீலதா','Sis. ஹேமலதா','Sis. ரோஸ்மேரி பிரான்சிஸ்']);
+    if (today === '2026-12-29' && !cleanList(prayer).length) prayer = ['Sis. ஜேனட் செல்வின்','Sis. அணி','Sis. ஸ்டெல்லா எஸ்தர்','Sis. வசந்தா','Sis. சாந்தி சுரேஷ்','Sis. சுஜிதா','Sis. ஜாய்தாசன்','Sis. ஹில்சியா','Sis. கிருபா முனுசாமி','Sis. ஸ்ரீலதா'];
+  }
+  let nationSeed = nation;
+  if (nw === '2026-12-28' && !cleanList(nation).length) nationSeed = ['Sis. வசந்தா','Sis. அணி','Sis. ஜூலி நெல்சன்','Sis. ரூபி','Sis. ஸ்டெல்லா எஸ்தர்','Sis. ஷர்லி','Sis. ஹேமலதா','Sis. M.Josephine John','Sis. மல்லிகா ஜெயசிங்','Sis. ஸ்டெல்லா கனகராஜ்','Sis. சாந்தி சுரேஷ்','Sis. ஹில்சியா'];
+  const seedNames = names.length ? names : (monday === '2026-12-28' ? ['Sis. Rachel'] : names);
+  const seedNationNames = nationNames.length ? nationNames : (nw === '2026-12-28' ? ['Sis. M.Josephine John','Sis. ரேச்சல்'] : nationNames);
+  const state = { date: today, nationWeek: nw, prayer: cleanList(prayer), nation: (nw==='2026-12-28'&&!cleanList(nation).length)?nationSeed:cleanList(nationSeed), names: seedNames, nationNames: seedNationNames, week, nationMonth, history };
+  if (nw <= indiaDateStr()) state.nationMonth.weeks[nw] = state.nation.slice();
   state.prayerTimes = cleanTimes(stored && stored.date === today ? stored.prayerTimes : null, state.prayer);
   state.nationTimes = cleanTimes(stored && stored.nationWeek === nw ? stored.nationTimes : null, state.nation);
   state.week[today] = state.prayer.slice(); // keep today in sync
@@ -770,6 +782,21 @@ function loadNightChain() {
 function saveNightChain(list) {
   try { fs.writeFileSync(NIGHT_CHAIN_FILE, JSON.stringify(list, null, 2)); }
   catch (e) { log({ event: 'night_chain_save_error', error: String(e).slice(0, 200) }); }
+}
+
+// Jeeva Appam kids shared backup (2026-12-29): ticks/custom/deleted/archive
+// sync to server so phone change/restart does not lose the list. Merge is
+// union-only for ticks/names/archive; hook snapshot guards server wipes.
+const KIDS_STATE_FILE = path.join(__dirname, 'jeeva-kids-state.json');
+function loadKidsState(){try{const o=JSON.parse(fs.readFileSync(KIDS_STATE_FILE,'utf8'));return o&&typeof o==='object'?o:{}}catch{return{}}}
+function saveKidsState(o){try{fs.writeFileSync(KIDS_STATE_FILE,JSON.stringify(o,null,2))}catch(e){log({event:'kids_state_save_error',error:String(e).slice(0,200)})}}
+function mergeKidsState(cur,inc){
+ const out={state:{...(cur.state||{})},customNames:[...(cur.customNames||[])],deletedNames:[...(cur.deletedNames||[])],archive:[...(cur.archive||[])]};
+ for(const [k,v] of Object.entries(inc.state||{})) if(v) out.state[k]=v;
+ for(const n of inc.customNames||[]) if(n&&!out.customNames.includes(n)) out.customNames.push(n);
+ for(const n of inc.deletedNames||[]) if(n&&!out.deletedNames.includes(n)) out.deletedNames.push(n);
+ for(const a of inc.archive||[]){const i=out.archive.findIndex(x=>x.weekStart===a.weekStart); if(i>=0){if((a.results||[]).length>=(out.archive[i].results||[]).length)out.archive[i]=a}else out.archive.push(a)}
+ out.updatedAt=new Date().toISOString(); return out;
 }
 const DRY_RUN = true; // Auto-reply CANCELLED 2026-12-10 (Sujitha: "Adhu vendam cancel pannidalam") — forced on in code because this Render service was created manually, so the DRY_RUN env var in render.yaml never reaches it. To re-enable, restore: process.env.DRY_RUN === '1' || !PHONE_NUMBER_ID || !ACCESS_TOKEN
 // Reply delay: the auto-reply goes out this long AFTER the member messages,
@@ -2449,6 +2476,13 @@ const server = http.createServer((req, res) => {
     res.writeHead(405, { 'Content-Type': 'application/json' });
     res.end(JSON.stringify({ error: 'method not allowed' }));
     return;
+  }
+
+  if (url.pathname === '/api/jeeva-kids-state') {
+    res.setHeader('Access-Control-Allow-Origin','*');res.setHeader('Access-Control-Allow-Methods','GET, POST, OPTIONS');res.setHeader('Access-Control-Allow-Headers','Content-Type');
+    if(req.method==='OPTIONS'){res.writeHead(204);res.end();return}
+    if(req.method==='GET'){res.writeHead(200,{'Content-Type':'application/json'});res.end(JSON.stringify(loadKidsState()));return}
+    if(req.method==='POST'){let body='';req.on('data',c=>{body+=c;if(body.length>500000)req.destroy()});req.on('end',()=>{let inc={};try{inc=JSON.parse(body||'{}')}catch{}const merged=mergeKidsState(loadKidsState(),inc);saveKidsState(merged);res.writeHead(200,{'Content-Type':'application/json'});res.end(JSON.stringify(merged))});return}
   }
 
   if (url.pathname === '/api/attendance') {
