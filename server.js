@@ -267,10 +267,10 @@ function prayerDayStr(d) {
   const t = new Date((d || new Date()).getTime() + 5.5 * 3600000 - 4.5 * 3600000);
   return t.toISOString().slice(0, 10);
 }
-// Daily verse/reading/prayer day starts 4:00 AM IST = 5:30 PM EST
-// (Sujitha 2026-12-26). Chain/JV keeps 4:30 AM IST above.
+// Daily verse/reading/prayer day starts 3:45 AM IST = 5:15 PM EST
+// (Sujitha standing rule 2026-12-29). Chain/JV keeps 4:30 AM IST above.
 function dailyDayStr(d) {
-  const t = new Date((d || new Date()).getTime() + 5.5 * 3600000 - 4 * 3600000);
+  const t = new Date((d || new Date()).getTime() + 5.5 * 3600000 - 3.75 * 3600000);
   return t.toISOString().slice(0, 10);
 }
 // India-time Done timestamp (Sujitha, 2026-12-21): every Done mark
