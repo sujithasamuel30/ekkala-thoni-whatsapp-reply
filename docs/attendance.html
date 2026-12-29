@@ -51,7 +51,7 @@
   .addbox{border:3px dashed #d97706;border-radius:16px;padding:14px;margin:14px 0;background:#fffbeb}
   .addbox label{display:block;font-size:18px;font-weight:bold;color:#92400e;margin-bottom:9px;line-height:1.45;text-align:center}
   .addbox input{width:100%;font-size:20px;padding:12px;border:2px solid #d97706;border-radius:12px;text-align:left}
-  .addbtn{width:100%;margin-top:10px;background:#d97706;color:#fff;border:0;border-radius:12px;padding:8px;font-size:34px;line-height:1.2;font-weight:bold;cursor:pointer;min-height:60px}
+  .addbtn{width:100%;margin-top:10px;background:#d97706;color:#fff;border:0;border-radius:12px;padding:12px;font-size:30px;line-height:1.2;font-weight:bold;cursor:pointer;min-height:60px}
   .send{width:100%;background:#16a34a;color:#fff;border:0;border-radius:16px;padding:16px 8px;font-size:21px;font-weight:bold;cursor:pointer;margin-top:10px;min-height:64px;white-space:nowrap;text-align:center}
   .voicebtn{width:100%;margin-top:10px;background:linear-gradient(180deg,#16a34a,#166534);color:#fff;border:3px solid #14532d;border-radius:12px;padding:14px 8px;font-size:24px;line-height:1.3;font-weight:bold;cursor:pointer;min-height:64px}
   .voicebtn.rec{background:linear-gradient(180deg,#dc2626,#b91c1c);border-color:#7f1d1d}
@@ -98,7 +98,7 @@
   .inlinerepl input{width:100%;font-size:20px;padding:12px;border:2px solid #d97706;border-radius:12px;text-align:left;background:#fff}
   .hostcard .inlinerepl{background:#fffbeb}
   .patamil{display:block;font-size:19px;font-weight:bold;line-height:1.35;margin-top:2px}
-  .repldone{margin-top:12px;background:#f0fdf4;border:3px solid #16a34a;border-radius:16px;padding:12px;font-size:21px;font-weight:bold;color:#166534;line-height:1.5;text-align:center}
+  .repldone{margin-top:12px;background:#16a34a;border:3px solid #16a34a;border-radius:16px;padding:14px;font-size:22px;font-weight:bold;color:#fff;line-height:1.5;text-align:center;box-shadow:0 0 0 4px #bbf7d0}
 </style>
 </head>
 <body>
@@ -495,7 +495,7 @@ function renderInside(){
       }else{
         html+='<div class="inlinerepl"><label>👑 '+esc(draft.host)+' அவர்களுக்கு பதிலாக Host பண்றவங்க பெயர்<br>⌨️ Keyboard-la type பண்ணுங்கள்<br>இல்லை 🎤 Voice Type touch பண்ணி பெயர் சொல்லுங்கள்</label>'
           +'<input id="repHost" value="'+esc(attNameText.rep||draft.replacementHost)+'" placeholder="⌨️ பெயர் type பண்ணுங்கள்" oninput="attNameText.rep=this.value">'
-          +'<button class="addbtn" onclick="confirmRep()">+</button>'+voiceBtnHtml('rep')+'</div>';
+          +'<button class="addbtn" onclick="confirmRep()">+ Add</button>'+voiceBtnHtml('rep')+'</div>';
       }
     }
     html+='</div>';
@@ -514,16 +514,13 @@ function renderInside(){
       }else{
         html+='<div class="inlinerepl"><label>➕ '+esc(b.name)+' அவர்களுக்கு பதிலாக யார் பண்ணாங்க?<br>⌨️ Keyboard-la பெயர் type பண்ணுங்கள்<br>இல்லை 🎤 Voice Type touch பண்ணி பெயர் சொல்லுங்கள்</label>'
           +'<input id="repName'+i+'" value="'+esc(attNameText['name'+i]||'')+'" placeholder="⌨️ பெயர் type பண்ணுங்கள்" oninput="attNameText[\'name'+i+'\']=this.value">'
-          +'<button class="addbtn" onclick="addReplacement('+i+')">+</button>'+voiceBtnHtml('name'+i)+'</div>';
+          +'<button class="addbtn" onclick="addReplacement('+i+')">+ Add</button>'+voiceBtnHtml('name'+i)+'</div>';
       }
     }
     html+='</div>';
   });
-  draft.added.forEach(function(n){
-    html+='<div class="namecard ispresent"><div class="nameline">'+esc(n)+'<br>✅ Present</div></div>';
-  });
   html+='<div class="addbox"><label>➕ வராதவங்களுக்கு பதிலா வந்தவங்க பெயர்<br>⌨️ Keyboard-la type பண்ணுங்கள்<br>இல்லை 🎤 Voice Type touch பண்ணி பெயர் சொல்லுங்கள்</label>'
-    +'<input id="addName" value="'+esc(attNameText.add)+'" placeholder="⌨️ பெயர் type பண்ணுங்கள்" oninput="attNameText.add=this.value"><button class="addbtn" onclick="addName()">+</button>'+voiceBtnHtml('add')+'</div>';
+    +'<input id="addName" value="'+esc(attNameText.add)+'" placeholder="⌨️ பெயர் type பண்ணுங்கள்" oninput="attNameText.add=this.value"><button class="addbtn" onclick="addName()">+ Add</button>'+voiceBtnHtml('add')+'</div>';
   html+='<button class="send" onclick="sendAtt()">✅ Send</button>';
   if(msg)html+='<div class="msg">'+esc(msg)+'</div>';
   app.innerHTML=html;
