@@ -1,7 +1,7 @@
 <!DOCTYPE html>
 <html lang="ta"><head><meta charset="utf-8">
 <meta name="viewport" content="width=device-width, initial-scale=1">
-<title>பெயர் விவரங்கள்</title>
+<title>இம்மூன்றும் செய்தவர்களின் பெயர் விவரங்கள்</title>
 <link href="https://fonts.googleapis.com/css2?family=Noto+Serif+Tamil:wght@700;900&display=swap" rel="stylesheet">
 <style>
 *{box-sizing:border-box;margin:0;padding:0}
@@ -28,7 +28,7 @@ h1{text-align:center;font-size:26px;font-weight:900;line-height:1.55;color:#001a
 </style></head><body>
 <button class="backbtn" onclick="location.href='https://ekkala-thoni-whatsapp-reply.onrender.com/main'">← Back</button>
 <div class="wrap">
-<h1>இன்று மனப்பாட வசனம், வேத வாசிப்பு, ஜெபக்குறிப்பு ஜெபம் செய்தவர்களின் பெயர் விவரங்கள்</h1>
+<h1>இம்மூன்றும் செய்தவர்களின் பெயர் விவரங்கள்</h1>
 <div id="groupStep">
 <div class="step">👉 உங்கள் Group touch பண்ணுங்கள்</div>
 <div class="groups" id="groups"></div>
@@ -88,18 +88,17 @@ function renderList(){
   var gn=names.filter(function(n){return groups[norm(n)]===selGroup});
   if(selGroup==='4')gn=gn.concat(names.filter(function(n){return !groups[norm(n)]&&/^bro\./i.test(n)}));
   if(selGroup==='1')gn=gn.concat(names.filter(function(n){return !groups[norm(n)]&&!/^bro\./i.test(n)}));
-  var dayName=DAY_TA[Math.round((new Date(selDate+'T12:00:00Z')-new Date(state.monday+'T12:00:00Z'))/86400000)]||'';
-  var html='<div class="gtitle">'+GROUP_TA[selGroup]+'<br>'+dayName+' '+fmt(selDate)+'</div>';
-  if(!gn.length){html+='<div class="empty">இந்த நாள் இன்னும் யாரும் Done பண்ணல.</div>';document.getElementById('list').innerHTML=html;return}
-  gn.forEach(function(n){
+  gn=gn.filter(function(n){
     var v=(day.verse||[]).some(function(m){return norm(m)===norm(n)});
     var r=(day.reading||[]).some(function(m){return norm(m)===norm(n)});
     var p=(day.prayer||[]).some(function(m){return norm(m)===norm(n)});
-    html+='<div class="pack"><div class="nm">'+esc(n)+'</div>';
-    if(v)html+='<div class="ln verse">⬆️ Memory Verse Done</div>';
-    if(r&&p)html+='<div class="ln rp">Bible Reading and Prayer Done</div>';
-    else{if(r)html+='<div class="ln rp">✅ Bible Reading Done</div>';if(p)html+='<div class="ln rp">✅ Prayer Done</div>'}
-    html+='</div>';
+    return v&&r&&p;
+  });
+  var dayName=DAY_TA[Math.round((new Date(selDate+'T12:00:00Z')-new Date(state.monday+'T12:00:00Z'))/86400000)]||'';
+  var html='<div class="gtitle">'+GROUP_TA[selGroup]+'<br>'+dayName+' '+fmt(selDate)+'<br>✅ இம்மூன்றும் செய்தவர்கள்: '+gn.length+' பேர்</div>';
+  if(!gn.length){html+='<div class="empty">இந்த நாள் இன்னும் யாரும் இம்மூன்றும் செய்யல.</div>';document.getElementById('list').innerHTML=html;return}
+  gn.forEach(function(n,i){
+    html+='<div class="pack"><div class="nm">'+(i+1)+'. '+esc(n)+'</div></div>';
   });
   document.getElementById('list').innerHTML=html;
 }
