@@ -6,6 +6,7 @@
 <meta http-equiv="Pragma" content="no-cache">
 <script>
 // Worship load fix (Sujitha 2026-12-28): no v= redirect double-load; API fetch starts in head so names show fast, no blank space.
+window.WORSHIP_VERSION='20261230-autoupdate1';
 window.__worshipEarly=fetch('https://ekkala-thoni-whatsapp-reply.onrender.com/api/worship-songs',{cache:'no-store'}).then(r=>r.json()).catch(()=>null);
 
 function showColourDlg(html,buttons){let d=document.getElementById('colourDlg');if(!d){d=document.createElement('div');d.id='colourDlg';d.style.cssText='position:fixed;inset:0;background:rgba(0,0,0,.6);display:none;align-items:center;justify-content:center;z-index:10000;padding:20px';document.body.appendChild(d);}d.innerHTML='<div style="background:linear-gradient(160deg,#4a148c,#1d0536);color:#ffffff;border:3px solid #f2c14e;box-shadow:0 12px 34px rgba(0,0,0,.55);border-radius:18px;padding:28px 22px;max-width:340px;width:100%;text-align:center;font-size:22px;line-height:1.6;font-weight:800">'+html+'<div style="margin-top:20px;display:flex;gap:12px;justify-content:center">'+buttons+'</div></div>';d.style.display='flex';}
@@ -232,11 +233,29 @@ document.getElementById('f2').onchange=e=>{document.getElementById('n2').textCon
 
 // Green visible refresh: page open-la irundhaalum submitted name green silent-a update aagum.
 function applyNameGreen(songs){NAMES.forEach(n=>{const green=isGreenName(n,songs);document.querySelectorAll('.name').forEach(b=>{if((b.dataset.name||b.textContent.replace(' ✅',''))===n){b.disabled=false;b.style.display='';b.classList.toggle('green',green);b.classList.remove('booked');}});});try{const greenNames=NAMES.filter(n=>isGreenName(n,songs));localStorage.setItem('worshipGreenNames',JSON.stringify({week:worshipWeekStart(),names:greenNames}));}catch(e){}}
-async function refreshNameGreen(){try{let d=null;if(window.__worshipEarly){d=await window.__worshipEarly;window.__worshipEarly=null;}if(!d||!d.songs)d=await (await fetch(API+'?t='+Date.now(),{cache:'no-store'})).json();if(d&&d.songs){allSongs=d.songs;applyNameGreen(d.songs);}}catch(e){}}
+let __songsSig='';
+async function refreshNameGreen(){try{let d=null;if(window.__worshipEarly){d=await window.__worshipEarly;window.__worshipEarly=null;}if(!d||!d.songs)d=await (await fetch(API+'?t='+Date.now(),{cache:'no-store'})).json();if(d&&d.songs){allSongs=d.songs;applyNameGreen(d.songs);const sig=d.songs.map(x=>x.id+'|'+x.receivedAt).join(',');if(sig!==__songsSig){const first=!__songsSig;__songsSig=sig;if(!first){const y=window.scrollY;try{__list1Done=false;__list2Done=false;__itemsCache={};__dupCache=null;__dupSig='';if(document.getElementById('selectedSongsList').style.display==='block')renderSelectedSongs();if(typeof PRAISE!=='undefined'&&list1.style.display==='block'){renderList(list1,PRAISE,'t1',document.getElementById('s1').value.trim().toLowerCase());__list1Done=true;}if(typeof ABISHEGAM!=='undefined'&&list2.style.display==='block'){renderList(list2,ABISHEGAM,'t2',document.getElementById('s2').value.trim().toLowerCase());__list2Done=true;}}catch(e){}window.scrollTo(0,y);}}}}catch(e){}}
 refreshNameGreen();setInterval(refreshNameGreen,5000);
 window.addEventListener('pageshow',refreshNameGreen);
 window.addEventListener('focus',refreshNameGreen);
 document.addEventListener('visibilitychange',()=>{if(!document.hidden)refreshNameGreen();});
+// Auto-update (Sujitha 2026-12-30): open page latest version-ku maarum, jump illa.
+// Front page-la safe-na scroll + typed name vechu silent reload; song select /
+// dialogue / typing nadakkum podhu keezhe banner mattum, touch panna update.
+(function(){
+ try{const r=JSON.parse(sessionStorage.getItem('worshipRestore')||'null');if(r&&Date.now()-r.at<60000){sessionStorage.removeItem('worshipRestore');if(r.name)document.getElementById('newNameInput').value=r.name;requestAnimationFrame(()=>window.scrollTo(0,r.y||0));setTimeout(()=>window.scrollTo(0,r.y||0),350);}}catch(e){}
+ function dlgOpen(){return ['colourDlg','sentDlg','repeatDlg','twoDlg'].some(id=>{const d=document.getElementById(id);return d&&d.style.display==='flex';});}
+ function safeFront(){const ae=document.activeElement;const typing=ae&&/INPUT|TEXTAREA/.test(ae.tagName)&&ae.value.trim();return document.getElementById('songbox').style.display!=='block'&&document.getElementById('selectedSongsList').style.display!=='block'&&!dlgOpen()&&!window.__recording&&!typing;}
+ function reloadLatest(v){try{sessionStorage.setItem('worshipRestore',JSON.stringify({y:window.scrollY,name:document.getElementById('newNameInput').value,at:Date.now()}));}catch(e){}location.replace(location.pathname+'?v='+encodeURIComponent(v));}
+ function banner(v){let b=document.getElementById('worshipUpdateBanner');if(b)return;b=document.createElement('button');b.id='worshipUpdateBanner';b.textContent='🔄 புது update வந்துருக்கு 👉 touch பண்ணுங்கள்';b.style.cssText='position:fixed;left:12px;right:12px;bottom:14px;z-index:10001;background:linear-gradient(180deg,#16a34a,#14532d);color:#fff;border:3px solid #ffd93b;border-radius:16px;padding:16px;font-size:20px;font-weight:900;box-shadow:0 8px 24px rgba(0,0,0,.4)';b.onclick=()=>reloadLatest(v);document.body.appendChild(b);}
+ let checking=false;
+ async function checkVersion(){if(checking||document.hidden)return;checking=true;try{const t=await (await fetch(location.pathname+'?__v='+Date.now(),{cache:'no-store'})).text();const m=t.match(/WORSHIP_VERSION='([^']+)'/);if(m&&m[1]!==window.WORSHIP_VERSION){if(safeFront())reloadLatest(m[1]);else banner(m[1]);}}catch(e){}checking=false;}
+ setInterval(checkVersion,30000);
+ window.addEventListener('pageshow',checkVersion);
+ window.addEventListener('focus',checkVersion);
+ document.addEventListener('visibilitychange',()=>{if(!document.hidden)checkVersion();});
+ setTimeout(checkVersion,8000);
+})();
 
 function recorder(btnId,slot,nameId,label,textId){
  let recog=null,recording=false;
