@@ -90,8 +90,12 @@
   .hostcard .nameline{color:#fff;font-size:25px}
   .replbox{border:3px dashed #7c3aed;background:#f5f3ff}
   .replbox label{color:#5b21b6}
-  .part{border-width:4px;border-radius:20px;min-height:96px;box-shadow:0 4px 12px rgba(0,0,0,.14)}
-  .part b{font-size:24px}
+  /* Ministry boxes neat compact equal (Sujitha 2026-12-30) */
+  .parts{display:grid;grid-template-columns:1fr;gap:10px;margin:12px 0}
+  .part{border-width:3px;border-radius:18px;height:110px;min-height:110px;margin:0;padding:10px 12px;box-shadow:0 3px 10px rgba(0,0,0,.12);overflow:hidden}
+  .part b{font-size:21px;line-height:1.3;padding-right:0}
+  .part .host{font-size:15px;line-height:1.35;margin-top:3px;padding-right:84px}
+  .part .pill{top:auto;bottom:10px;right:10px;padding:3px 9px;font-size:14px}
   .send{display:block;width:100%;font-size:27px;font-weight:900;min-height:76px;margin:18px 0 8px;padding:16px 10px;border:3px solid #14532d;border-radius:18px;box-shadow:0 6px 0 rgba(0,0,0,.35);text-align:center;touch-action:manipulation}.send:active{transform:scale(.98);filter:brightness(1.15)}
   /* Inline replacement inside absent card (Sujitha 2026-12-29 11:57) */
   .inlinerepl{margin-top:12px;border:3px dashed #d97706;border-radius:16px;padding:12px;background:#fffbeb;text-align:center}
@@ -265,6 +269,7 @@ function render(){
   html+='<div class="steps">👉 ஊழியத்தை touch பண்ணுங்கள்</div>';
   var todays=PARTS.filter(function(p){return p.days.indexOf(d.getDay())>=0;});
   if(!todays.length)html+='<div class="hint">இந்த நாளில் ஊழியம் இல்லை</div>';
+  html+='<div class="parts">';
   todays.forEach(function(p){
     var rec=saved[viewDate+'|'+p.id];
     var host=hostOf(viewDate,p);
@@ -275,6 +280,7 @@ function render(){
       +'<div class="host">'+esc(p.time)+(host?' · Host: '+esc(host):'')
       +(rec&&rec.hostAbsent&&rec.replacementHost?' · பதிலா Host: '+esc(rec.replacementHost):'')+'</div></div>';
   });
+  html+='</div>';
   if(msg)html+='<div class="msg">'+esc(msg)+'</div>';
   app.innerHTML=html;
 }
