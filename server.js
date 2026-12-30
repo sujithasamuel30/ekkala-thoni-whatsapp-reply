@@ -1695,7 +1695,10 @@ const server = http.createServer((req, res) => {
           // done is idempotent — if this person is already done (Tamil
           // box tapped, or English name typed), leave the mark and say
           // so; never toggle it off, never duplicate it.
-          if ((payload.typed === true || payload.ensure === true) && i >= 0) {
+          // Nation green lock (Sujitha, 2026-12-30): Nation Done green
+          // never toggles off, Daily style. A repeat POST for a done
+          // Nation name is alreadyDone, mark stays. Chain unchanged.
+          if ((payload.typed === true || payload.ensure === true || type === 'nation') && i >= 0) {
             list[i] = name; // normalise any English form to Tamil
             state[type + 'Times'] = state[type + 'Times'] || {};
             if (typeof payload.time === 'string' && /^\d{4}-\d{2}-\d{2} \d{2}:\d{2}$/.test(payload.time)) state[type + 'Times'][normName(name)] = payload.time;
