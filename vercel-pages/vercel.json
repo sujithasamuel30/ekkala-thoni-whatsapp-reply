@@ -1,0 +1,21 @@
+{
+  "cleanUrls": true,
+  "rewrites": [
+    {
+      "source": "/attendance",
+      "destination": "/attendance.html"
+    },
+    {
+      "source": "/worship",
+      "destination": "/worship-songs-v4.html"
+    },
+    {
+      "source": "/vedha",
+      "destination": "/vedha-dhiyanam.html"
+    },
+    {
+      "source": "/kids",
+      "destination": "/jeeva-appam-kids.html"
+    }
+  ]
+}
