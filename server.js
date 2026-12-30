@@ -682,6 +682,7 @@ function saveVoicePoints(list) {
 // 1 aaradhanai + 1 abishega song each; Sujitha chooses the day herself.
 const WORSHIP_SONGS_DIR = path.join(__dirname, 'worship-songs');
 const WORSHIP_SONGS_FILE = path.join(__dirname, 'worship-songs.json');
+const deletedWorshipKeys=new Set(); // intentional deletes: guard must not restore these
 const MAX_SONG_BYTES = 25 * 1024 * 1024;
 function loadWorshipSongs() {
   try { const a = JSON.parse(fs.readFileSync(WORSHIP_SONGS_FILE, 'utf8')); return Array.isArray(a) ? a : []; } catch { return []; }
@@ -2347,7 +2348,7 @@ const server = http.createServer((req, res) => {
     if (req.method === 'GET' && url.pathname === '/api/worship-songs') {
       const list = loadWorshipSongs().slice().sort((a,b)=>String(b.receivedAt||'').localeCompare(String(a.receivedAt||'')));
       res.writeHead(200, {'Content-Type':'application/json'});
-      res.end(JSON.stringify({weekStart:new Date(worshipWeekStartMs()).toISOString(),songs:list.map(p=>({id:p.id,name:p.name,kind:p.kind,filename:p.filename,receivedAt:p.receivedAt,size:p.size,ext:p.ext,text:p.text||'',url:'/api/worship-songs/'+p.id}))}));
+      res.end(JSON.stringify({weekStart:new Date(worshipWeekStartMs()).toISOString(),deletedKeys:[...deletedWorshipKeys],songs:list.map(p=>({id:p.id,name:p.name,kind:p.kind,filename:p.filename,receivedAt:p.receivedAt,size:p.size,ext:p.ext,text:p.text||'',url:'/api/worship-songs/'+p.id}))}));
       return;
     }
     if (req.method === 'GET') {
@@ -2364,7 +2365,7 @@ const server = http.createServer((req, res) => {
       const id = url.pathname.split('/').pop();
       const list = loadWorshipSongs(); const idx = list.findIndex(p=>p.id===id);
       if (idx<0) { res.writeHead(404,{'Content-Type':'application/json'}); res.end(JSON.stringify({error:'not found'})); return; }
-      const entry=list[idx]; list.splice(idx,1); saveWorshipSongs(list);
+      const entry=list[idx]; deletedWorshipKeys.add([entry.name,entry.kind,entry.text||''].join('|')); list.splice(idx,1); saveWorshipSongs(list);
       try{fs.unlinkSync(path.join(WORSHIP_SONGS_DIR,entry.file));}catch{}
       res.writeHead(200,{'Content-Type':'application/json'}); res.end(JSON.stringify({ok:true,id})); return;
     }
