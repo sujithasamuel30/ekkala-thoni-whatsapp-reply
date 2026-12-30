@@ -80,11 +80,11 @@ button.morebtn{display:block;width:100%;font-size:21px;font-weight:800;padding:1
 <div id="selectedSongsList" style="display:none;margin-top:12px"></div></div>
 
 <div class="box" id="songbox" style="display:none"><button id="topBack" style="display:none;float:left;background:#c62828;color:#fff;border:none;border-radius:999px;padding:10px 22px;font-size:18px;font-weight:900">⬅ Back</button><button onclick="closeSongbox()" style="float:right;background:#c62828;color:#fff;border:none;border-radius:10px;padding:10px 22px;font-size:18px">Close ✕</button><div style="clear:both"></div><div id="doneSongs"></div>
-<div id="sec1"><button class="pick" id="choose1" style="width:100%;padding:16px;margin-top:8px;font-size:19px;border-radius:12px;border:2px solid #2e7d32;background:#e8f5e9;color:#14532d;margin-bottom:8px">🎵 <b>1. ஆராதனை பாடல்</b><br><span style="font-weight:700;font-size:16px;opacity:.8;white-space:nowrap">👉 touch பண்ணுங்கள்</span></button>
-<div style="text-align:center;font-size:23px;font-weight:900;line-height:1.5;margin:14px 0 8px;padding:12px 10px;border-radius:14px;color:#ffffff;background:linear-gradient(135deg,#1b5e20,#0d3311);border:2px solid #f2c14e">🎵 ஆராதனை பாடல்கள்</div><input id="s1" placeholder="🔍 பாடல் பெயர் type பண்ணி search பண்ணுங்கள்" style="display:none;width:100%;font-size:19px;padding:14px;border-radius:12px;border:2px solid #2e7d32;box-sizing:border-box;margin-bottom:8px"><div id="list1" style="display:none;margin-bottom:8px"></div>
+<div id="sec1"><div style="text-align:center;font-size:27px;font-weight:900;line-height:1.5;color:#14532d;margin:10px 0 6px">ஆராதனை பாடல்கள்</div><button class="pick" id="choose1" style="width:100%;padding:16px;margin-top:8px;font-size:19px;border-radius:12px;border:2px solid #2e7d32;background:#e8f5e9;color:#14532d;margin-bottom:8px">🎵 <b>1. ஆராதனை பாடல்</b><br><span style="font-weight:700;font-size:16px;opacity:.8;white-space:nowrap">👉 touch பண்ணுங்கள்</span></button>
+<input id="s1" placeholder="🔍 பாடல் பெயர் type பண்ணி search பண்ணுங்கள்" style="display:none;width:100%;font-size:19px;padding:14px;border-radius:12px;border:2px solid #2e7d32;box-sizing:border-box;margin-bottom:8px"><div id="list1" style="display:none;margin-bottom:8px"></div>
 <textarea id="t1" style="display:none" rows="4" placeholder="ஆராதனை பாடல் பெயர் type பண்ணுங்கள்" style="width:100%;font-size:20px;line-height:1.6;padding:14px;border-radius:12px;border:2px solid #b8860b;box-sizing:border-box"></textarea><div class="selname" id="n1"></div><div id="p1"></div><div class="btnrow"><button onclick="clearSong('t1')" style="background:#ef9a9a;color:#fff;border-color:#ef9a9a">🗑️ delete</button><button class="sendbtn" id="send1" style="background:linear-gradient(180deg,#b45309,#7c2d12);color:#fff;font-weight:800;font-size:20px;border:2px solid #f57f17;box-shadow:0 3px 8px #0003">send</button></div><input type="file" id="f1" accept="audio/*">
-</div><div id="sec2" style="display:none"><button class="pick" id="choose2" style="width:100%;padding:16px;margin-top:18px;font-size:19px;border-radius:12px;border:2px solid #6a1b9a;background:#f3e5f5;color:#581c87;margin-bottom:8px">🎵 <b>2. அபிஷேக பாடல்</b><br><span style="font-weight:700;font-size:16px;opacity:.8;white-space:nowrap">👉 touch பண்ணுங்கள்</span></button>
-<div style="text-align:center;font-size:23px;font-weight:900;line-height:1.5;margin:14px 0 8px;padding:12px 10px;border-radius:14px;color:#ffffff;background:linear-gradient(135deg,#6a1b9a,#2a0a4a);border:2px solid #f2c14e">🎵 அபிஷேக பாடல்கள்</div><input id="s2" placeholder="🔍 பாடல் பெயர் type பண்ணி search பண்ணுங்கள்" style="display:none;width:100%;font-size:19px;padding:14px;border-radius:12px;border:2px solid #6a1b9a;box-sizing:border-box;margin-bottom:8px"><div id="list2" style="display:none;margin-bottom:8px"></div>
+</div><div id="sec2" style="display:none"><div style="text-align:center;font-size:27px;font-weight:900;line-height:1.5;color:#581c87;margin:18px 0 6px">அபிஷேக பாடல்கள்</div><button class="pick" id="choose2" style="width:100%;padding:16px;margin-top:8px;font-size:19px;border-radius:12px;border:2px solid #6a1b9a;background:#f3e5f5;color:#581c87;margin-bottom:8px">🎵 <b>2. அபிஷேக பாடல்</b><br><span style="font-weight:700;font-size:16px;opacity:.8;white-space:nowrap">👉 touch பண்ணுங்கள்</span></button>
+<input id="s2" placeholder="🔍 பாடல் பெயர் type பண்ணி search பண்ணுங்கள்" style="display:none;width:100%;font-size:19px;padding:14px;border-radius:12px;border:2px solid #6a1b9a;box-sizing:border-box;margin-bottom:8px"><div id="list2" style="display:none;margin-bottom:8px"></div>
 <textarea id="t2" style="display:none" rows="4" placeholder="அபிஷேக பாடல் பெயர் type பண்ணுங்கள்" style="width:100%;font-size:20px;line-height:1.6;padding:14px;border-radius:12px;border:2px solid #b8860b;box-sizing:border-box"></textarea><div class="selname" id="n2"></div><div id="p2"></div><div class="btnrow"><button onclick="clearSong('t2')" style="background:#ef9a9a;color:#fff;border-color:#ef9a9a">🗑️ delete</button><button class="sendbtn" id="send2" style="background:linear-gradient(180deg,#b45309,#7c2d12);color:#fff;font-weight:800;font-size:20px;border:2px solid #f57f17;box-shadow:0 3px 8px #0003">send</button></div><input type="file" id="f2" accept="audio/*">
 </div>
 <div id="msg"></div>
@@ -129,10 +129,10 @@ function showSelectedPage(on){
  window.scrollTo({top:0,behavior:'smooth'});
 }
 async function deleteSelectedSong(id,name,title){
- if(!await colourConfirm(escH(name)+'<br>'+escH(title)+'<br><br>Indha song delete pannalama?'))return;
+ if(!await colourConfirm(escH(name)+'<br>'+escH(title)+'<br><br>இந்தப் பாடலை delete பண்ணலாமா?'))return;
  try{await fetch(API+'/'+id,{method:'DELETE'});}catch(e){}
  try{const d=await (await fetch(API+'?t='+Date.now(),{cache:'no-store'})).json();allSongs=d.songs||allSongs;}catch(e){}
- renderSelectedSongs();try{applyNameGreen(allSongs);}catch(e){}
+ renderSelectedSongs();try{applyNameGreen(allSongs);}catch(e){}try{__list1Done=false;__list2Done=false;__itemsCache={};__dupCache=null;__dupSig='';}catch(e){} // deleted song returns to active selectable list
 }
 function renderSelectedSongs(){const box=document.getElementById('selectedSongsList');const list=(allSongs||[]).filter(x=>x.text).slice().sort((a,b)=>String(b.receivedAt||'').localeCompare(String(a.receivedAt||'')));
 const head='<button onclick="showSelectedPage(false)" style="display:block;width:100%;background:#c62828;color:#fff;border:none;border-radius:14px;padding:16px;font-size:21px;font-weight:900;margin-bottom:14px">⬅️ முன் பக்கம் திரும்ப</button><div style="background:#3d2412;border:3px solid #e3b34e;border-radius:16px;padding:16px;text-align:center;margin-bottom:14px"><div style="font-size:24px;font-weight:900;color:#ffe1a8">🎵 Selected Songs</div><div style="font-size:21px;font-weight:900;color:#ffe1a8;margin-top:2px">தேர்ந்தெடுக்கப்பட்ட songs</div></div>';
@@ -210,7 +210,7 @@ load();
  }catch(e){msg.textContent='அனுப்ப முடியவில்லை. மீண்டும் try பண்ணுங்கள்';btn.disabled=false;btn.textContent=old;btn.style.background='';}
 };
 async function delSong(id){
- if(!await colourConfirm('Indha song delete pannalama?'))return;
+ if(!await colourConfirm('இந்தப் பாடலை delete பண்ணலாமா?'))return;
  await fetch(API+'/'+id,{method:'DELETE'});load();
 }
 async function load(){
