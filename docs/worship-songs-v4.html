@@ -6,7 +6,7 @@
 <meta http-equiv="Pragma" content="no-cache">
 <script>
 // Worship load fix (Sujitha 2026-12-28): no v= redirect double-load; API fetch starts in head so names show fast, no blank space.
-window.WORSHIP_VERSION='20261230-autoupdate4';
+window.WORSHIP_VERSION='20261230-autoupdate5';
 window.__worshipEarly=fetch('https://ekkala-thoni-whatsapp-reply.onrender.com/api/worship-songs',{cache:'no-store'}).then(r=>r.json()).catch(()=>null);
 
 function showColourDlg(html,buttons){let d=document.getElementById('colourDlg');if(!d){d=document.createElement('div');d.id='colourDlg';d.style.cssText='position:fixed;inset:0;background:rgba(0,0,0,.6);display:none;align-items:center;justify-content:center;z-index:10000;padding:20px';document.body.appendChild(d);}d.innerHTML='<div style="background:linear-gradient(160deg,#4a148c,#1d0536);color:#ffffff;border:3px solid #f2c14e;box-shadow:0 12px 34px rgba(0,0,0,.55);border-radius:18px;padding:28px 22px;max-width:340px;width:100%;text-align:center;font-size:22px;line-height:1.6;font-weight:800">'+html+'<div style="margin-top:20px;display:flex;gap:12px;justify-content:center">'+buttons+'</div></div>';d.style.display='flex';}
@@ -248,17 +248,32 @@ refreshNameGreen();setInterval(refreshNameGreen,5000);
 window.addEventListener('pageshow',refreshNameGreen);
 window.addEventListener('focus',refreshNameGreen);
 document.addEventListener('visibilitychange',()=>{if(!document.hidden)refreshNameGreen();});
-// Auto-update (Sujitha 2026-12-30): open page latest version-ku maarum, jump illa.
-// Front page-la safe-na scroll + typed name vechu silent reload; song select /
-// dialogue / typing nadakkum podhu keezhe banner mattum, touch panna update.
+// Auto-update (Sujitha 2026-12-30): open page latest version-ku automatic-a
+// maarum. Touch vendaam, update dialogue/banner vendaam, jump illa.
+// Peru, step, type panna paadal, Selected page, scroll ellame restore aagum.
 (function(){
- try{const r=JSON.parse(sessionStorage.getItem('worshipRestore')||'null');if(r&&Date.now()-r.at<60000){sessionStorage.removeItem('worshipRestore');if(r.name)document.getElementById('newNameInput').value=r.name;requestAnimationFrame(()=>window.scrollTo(0,r.y||0));setTimeout(()=>window.scrollTo(0,r.y||0),350);}}catch(e){}
+ function val(id){const e=document.getElementById(id);return e?e.value:'';}
+ function capture(){return {y:window.scrollY,sel:sel||'',newName:val('newNameInput'),t1:val('t1'),t2:val('t2'),s1:val('s1'),s2:val('s2'),selRe:val('selReName'),songbox:document.getElementById('songbox').style.display==='block',selected:document.getElementById('selectedSongsList').style.display==='block',sec2:document.getElementById('sec2').style.display==='block',done:document.getElementById('doneSongs').style.display==='block',at:Date.now()};}
+ function restore(r){
+  if(r.newName)document.getElementById('newNameInput').value=r.newName;
+  const apply=()=>{
+   try{
+    if(r.selected){showSelectedPage(true);renderSelectedSongs();if(r.selRe)document.getElementById('selReName').value=r.selRe;}
+    else if(r.songbox&&r.sel){sel=r.sel;document.getElementById('names').style.display='none';document.getElementById('typeNameBox').style.display='none';var sb=document.getElementById('selectedSongsBtn');if(sb)sb.parentElement.style.display='none';document.getElementById('songbox').style.display='block';showStep(r.done?0:(r.sec2?2:1));}
+    if(r.t1)document.getElementById('t1').value=r.t1;
+    if(r.t2)document.getElementById('t2').value=r.t2;
+    if(r.s1)document.getElementById('s1').value=r.s1;
+    if(r.s2)document.getElementById('s2').value=r.s2;
+   }catch(e){}
+   window.scrollTo(0,r.y||0);
+  };
+  let tries=0;const iv=setInterval(()=>{tries++;if((allSongs&&allSongs.length)||tries>20){clearInterval(iv);apply();setTimeout(()=>window.scrollTo(0,r.y||0),400);}},250);
+ }
+ try{const r=JSON.parse(sessionStorage.getItem('worshipRestore')||'null');if(r&&Date.now()-r.at<120000){sessionStorage.removeItem('worshipRestore');restore(r);}}catch(e){}
  function dlgOpen(){return ['colourDlg','sentDlg','repeatDlg','twoDlg'].some(id=>{const d=document.getElementById(id);return d&&d.style.display==='flex';});}
- function safeFront(){const ae=document.activeElement;const typing=ae&&/INPUT|TEXTAREA/.test(ae.tagName)&&ae.value.trim();return document.getElementById('songbox').style.display!=='block'&&document.getElementById('selectedSongsList').style.display!=='block'&&!dlgOpen()&&!window.__recording&&!typing;}
- function reloadLatest(v){try{sessionStorage.setItem('worshipRestore',JSON.stringify({y:window.scrollY,name:document.getElementById('newNameInput').value,at:Date.now()}));}catch(e){}location.replace(location.pathname+'?v='+encodeURIComponent(v));}
- function banner(v){let b=document.getElementById('worshipUpdateBanner');if(b)return;b=document.createElement('button');b.id='worshipUpdateBanner';b.textContent='🔄 புது update வந்துருக்கு 👉 touch பண்ணுங்கள்';b.style.cssText='position:fixed;left:12px;right:12px;bottom:14px;z-index:10001;background:linear-gradient(180deg,#16a34a,#14532d);color:#fff;border:3px solid #ffd93b;border-radius:16px;padding:16px;font-size:20px;font-weight:900;box-shadow:0 8px 24px rgba(0,0,0,.4)';b.onclick=()=>reloadLatest(v);document.body.appendChild(b);}
+ function reloadLatest(v){try{sessionStorage.setItem('worshipRestore',JSON.stringify(capture()));}catch(e){}location.replace(location.pathname+'?v='+encodeURIComponent(v));}
  let checking=false;
- async function checkVersion(){if(checking||document.hidden)return;checking=true;try{const t=await (await fetch(location.pathname+'?__v='+Date.now(),{cache:'no-store'})).text();const m=t.match(/WORSHIP_VERSION='([^']+)'/);if(m&&m[1]!==window.WORSHIP_VERSION){if(safeFront())reloadLatest(m[1]);else banner(m[1]);}}catch(e){}checking=false;}
+ async function checkVersion(){if(checking||document.hidden)return;checking=true;try{const t=await (await fetch(location.pathname+'?__v='+Date.now(),{cache:'no-store'})).text();const m=t.match(/WORSHIP_VERSION='([^']+)'/);if(m&&m[1]!==window.WORSHIP_VERSION){if(window.__recording||dlgOpen()){setTimeout(checkVersion,10000);}else reloadLatest(m[1]);}}catch(e){}checking=false;}
  setInterval(checkVersion,30000);
  window.addEventListener('pageshow',checkVersion);
  window.addEventListener('focus',checkVersion);
