@@ -1698,7 +1698,7 @@ const server = http.createServer((req, res) => {
           // Nation green lock (Sujitha, 2026-12-30): Nation Done green
           // never toggles off, Daily style. A repeat POST for a done
           // Nation name is alreadyDone, mark stays. Chain unchanged.
-          if ((payload.typed === true || payload.ensure === true || type === 'nation') && i >= 0) {
+          if (i >= 0) { // Chain+Nation green lock 2026-12-30: repeat POST = alreadyDone, never toggle off
             list[i] = name; // normalise any English form to Tamil
             state[type + 'Times'] = state[type + 'Times'] || {};
             if (typeof payload.time === 'string' && /^\d{4}-\d{2}-\d{2} \d{2}:\d{2}$/.test(payload.time)) state[type + 'Times'][normName(name)] = payload.time;
@@ -1896,8 +1896,8 @@ const server = http.createServer((req, res) => {
         state.times[type] = state.times[type] || {};
         const givenTime = (typeof payload.time === 'string' && /^\d{4}-\d{2}-\d{2} \d{2}:\d{2}$/.test(payload.time)) ? payload.time : null;
         if (i >= 0) {
-          if (payload.ensure !== true) { list.splice(i, 1); delete state.times[type][normName(name)]; }
-          else if (givenTime) state.times[type][normName(name)] = givenTime;
+          // Daily green lock: repeat Done never toggles off.
+          if (givenTime) state.times[type][normName(name)] = givenTime;
         } else { list.push(name); if (givenTime) state.times[type][normName(name)] = givenTime; else if (payload.ensure !== true) state.times[type][normName(name)] = indiaTimeStr(); }
         state.groups = state.groups || {};
         const stillIn = state.verse.concat(state.reading).concat(state.prayer || []).some((n) => normName(n) === normName(name));
