@@ -421,14 +421,15 @@ function refreshFromServer() {
 }
 
 function localToggle(name) {
-  var i = done.indexOf(name);
-  if (i >= 0) done.splice(i, 1); else done.push(name);
+  // Nation green lock (Sujitha, 2026-12-30): Done green never undoes,
+  // Daily style. Offline local list only adds, never removes.
+  if (done.indexOf(name) < 0) done.push(name);
   saveLocal(done);
 }
 
 
 // One box per phone per day (Sujitha, 2026-12-07): tap a white box ->
-// confirm popup; tap YOUR OWN green box again -> undo, no popup;
+// confirm popup; tap a green box again -> already-done dialogue, never undo (2026-12-30);
 // tap another box while you have one confirmed, or a green box that
 // belongs to someone else -> blocked with a message.
 // Touching another person's name (Sujitha, 2026-12-22): dialogue box, exact wording only.
@@ -441,11 +442,11 @@ function toggleName(name) {
   if (touched && normN(touched) !== normN(name)) { otherNameDialog(touched); return; }
   var mine = getMine();
   if (mine && normN(mine) === normN(name)) {
-    if (done.indexOf(name) >= 0) { undoName(name); return; }
+    if (done.indexOf(name) >= 0) { otherNameDialog(name); return; }
     setMine('');
     mine = '';
   }
-  if (mine) { showBlockDialog('You already did ' + dispName(mine) + '. Tap it again to undo if it was a mistake.'); return; }
+  if (mine) { otherNameDialog(mine); return; }
   if (done.indexOf(name) >= 0) { showBlockDialog(dispName(name) + ' ஏற்கனவே Nation Prayer Done பண்ணிட்டாங்க.'); return; }
   setTouched(name);
   render();
@@ -471,16 +472,8 @@ function markName(name) {
 // Undo this phone's own confirmed box: POST toggles it off (the name
 // itself is never deleted from the list); offline, toggle the local list.
 function undoName(name) {
-  if (apiOK) {
-    fetch(API, { method: 'POST', headers: { 'Content-Type': 'application/json' }, body: JSON.stringify({ name: name, type: TYPE }) })
-      .then(function(r){ if (!r.ok) throw new Error('http ' + r.status); return r.json(); })
-      .then(function(s){ applyServerState(s); render(); })
-      .catch(function(){ apiOK = false; localToggle(name); render(); });
-  } else {
-    localToggle(name);
-    render();
-  }
-  setMine('');
+  // Nation green lock (Sujitha, 2026-12-30): green touch never undoes.
+  otherNameDialog(name);
 }
 
 // Long-press to delete a TYPED name (Sujitha, 2026-12-05): press and
@@ -523,7 +516,7 @@ function armLongPress(b, name) {
     lpTimer = setTimeout(function () {
       lpTimer = null;
       suppressClickUntil = Date.now() + 500;
-      if (!nationCleared() && isCustomName(name)) showDeleteDialog(name);
+      if (!nationCleared() && isCustomName(name) && done.indexOf(name) < 0) showDeleteDialog(name);
     }, LONG_PRESS_MS);
   }
   function lpCancel() { if (lpTimer) { clearTimeout(lpTimer); lpTimer = null; } }
@@ -541,14 +534,29 @@ document.getElementById('deleteNoBtn').onclick = hideDeleteDialog;
 // with OK only.
 var confirmOnOk = null;
 function showConfirmDialog(name, onOk) {
+  // Nation Done dialogue (Sujitha, 2026-12-30): name + Yes/No.
+  // Yes = confirmed, green lock. No = normal, nothing marked.
   confirmOnOk = onOk || function(){ markName(name); };
-  document.getElementById('confirmText').textContent = DONE_LABEL + ' by ' + dispName(name);
-  document.getElementById('confirmCancelBtn').style.display = '';
+  document.getElementById('confirmText').textContent = dispName(name) + ' — Nation Prayer Done பண்ணிட்டீங்களா?';
+  var noBtn = document.getElementById('confirmCancelBtn');
+  var yesBtn = document.getElementById('confirmOkBtn');
+  noBtn.textContent = 'No';
+  yesBtn.textContent = 'Yes';
+  noBtn.style.display = '';
+  noBtn.onclick = function(){
+    hideConfirmDialog();
+    // No = normal: release this phone's touched lock if not done,
+    // so the correct name can be touched.
+    var t = getTouched();
+    if (t && normN(t) === normN(name) && done.indexOf(name) < 0 && normN(getMine() || '') !== normN(name)) setTouched('');
+    render();
+  };
   document.getElementById('confirmDialog').classList.add('show');
 }
 function showBlockDialog(text) {
   confirmOnOk = null;
   document.getElementById('confirmText').textContent = text;
+  document.getElementById('confirmOkBtn').textContent = 'OK';
   document.getElementById('confirmCancelBtn').style.display = 'none';
   document.getElementById('confirmDialog').classList.add('show');
 }
@@ -593,11 +601,11 @@ function submitTypedName() {
   if (touched && normN(touched) !== normN(name)) { otherNameDialog(touched); return; }
   var mine = getMine();
   if (mine && normN(mine) === normN(name)) {
-    if (done.indexOf(name) >= 0) { undoName(name); input.value = ''; return; }
+    if (done.indexOf(name) >= 0) { otherNameDialog(name); input.value = ''; return; }
     setMine('');
     mine = '';
   }
-  if (mine) { showBlockDialog('You already did ' + dispName(mine) + '. Tap it again to undo if it was a mistake.'); return; }
+  if (mine) { otherNameDialog(mine); return; }
   if (done.indexOf(name) >= 0) { showBlockDialog(dispName(name) + ' ஏற்கனவே Nation Prayer Done பண்ணிட்டாங்க.'); return; }
   showConfirmDialog(name, function(){ markTypedName(name, input, err); });
 }
