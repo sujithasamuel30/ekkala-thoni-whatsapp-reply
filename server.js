@@ -2400,6 +2400,7 @@ const server = http.createServer((req, res) => {
         const list=loadWorshipSongs();
         const _ra=url.searchParams.get('receivedAt');const _rad=_ra?new Date(_ra):null;const receivedAt=(_rad&&!isNaN(_rad)&&_rad.getTime()<=Date.now())?_rad.toISOString():new Date().toISOString();
         list.push({id,file:'',ext:'txt',size:0,name,kind,filename:'',text,receivedAt});
+        deletedWorshipKeys.delete([name,kind,text].join('|')); // re-selected after delete: active again, guard may restore it
         saveWorshipSongs(list);
         res.writeHead(200,{'Content-Type':'application/json'});res.end(JSON.stringify({ok:true,id}));return;
       }
