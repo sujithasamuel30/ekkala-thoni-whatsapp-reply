@@ -1,0 +1,637 @@
+<!DOCTYPE html>
+<html lang="ta">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>எக்காள தொனி ஊழியங்கள் Attendance</title>
+<style>
+  *{box-sizing:border-box;font-family:"Noto Serif Tamil",serif}
+  body{margin:0;background:linear-gradient(180deg,#fff7e6,#ffedd5);color:#222}
+  .wrap{max-width:520px;margin:0 auto;padding:16px 14px 40px}
+  h1{font-size:28px;text-align:center;color:#7c2d12;margin:4px 0 4px;line-height:1.35;font-weight:bold}
+  .date{text-align:center;font-size:19px;font-weight:bold;color:#1d4ed8;margin:4px 0 14px}
+  /* Kids front model (Sujitha 2026-12-28 20:56): dark header,
+     logo, gold title, date pill, full Monday-Sunday colour buttons. */
+  .fronthead{width:100vw;margin:-16px calc(50% - 50vw) 0;background:linear-gradient(180deg,#172554,#431407);color:#fff;padding:18px 14px 18px;text-align:center;border-bottom:4px solid #f59e0b;box-shadow:0 6px 18px rgba(23,37,84,.35)}
+  .topbtns{display:grid;grid-template-columns:1fr 1fr;gap:10px;max-width:760px;margin:0 auto 14px}
+  .topbtn{border:3px solid #fff;border-radius:18px;padding:14px 6px;font-size:22px;font-weight:bold;line-height:1.4;color:#fff;white-space:nowrap;box-shadow:0 6px 0 rgba(0,0,0,.45),0 10px 18px rgba(0,0,0,.3);touch-action:manipulation;cursor:pointer;-webkit-tap-highlight-color:transparent;user-select:none;-webkit-user-select:none;transition:transform .07s ease,filter .07s ease,box-shadow .07s ease}
+  .topbtn:active,.topbtn.pressed{transform:scale(.92) translateY(5px);filter:brightness(1.45) saturate(1.25);box-shadow:0 1px 0 rgba(0,0,0,.45),inset 0 0 0 4px #ffd93b,0 0 0 5px rgba(255,217,59,.85),0 0 26px rgba(255,217,59,.95)}
+  .topbtn.working{pointer-events:none;filter:brightness(1.35)}
+  .topbtn.refresh{background:#059669}.topbtn.close{background:#dc2626}
+  .logo{display:block;margin:2px auto 10px;width:118px;height:118px;object-fit:cover;border-radius:50%;border:5px solid #ffd93b;box-shadow:0 8px 24px rgba(0,0,0,.5);background:#172554}
+  .fronttitle{color:#ffd93b;font-size:clamp(34px,9vw,48px);font-weight:bold;line-height:1.3;text-shadow:0 2px 5px rgba(0,0,0,.5)}
+  .frontsub{font-size:32px;font-weight:bold;line-height:1.35;color:#fff;margin-top:6px;text-shadow:0 2px 4px rgba(0,0,0,.4)}
+  .datepill{display:inline-block;background:#fde047;color:#431407;font-size:clamp(20px,5.6vw,24px);font-weight:bold;line-height:1.4;padding:8px 20px;border-radius:999px;border:3px solid #f59e0b;margin-top:10px;box-shadow:0 3px 10px rgba(0,0,0,.3);max-width:100%}
+  .fronthelp{font-size:19px;font-weight:bold;margin-top:12px;color:#fde68a;line-height:1.5}
+  .days{display:grid;grid-template-columns:1fr;gap:12px;margin:16px 0 18px}
+  .day{width:100%;min-width:0;border:4px solid #fff;color:#fff;border-radius:22px;padding:18px 12px;font-size:clamp(23px,6vw,30px);line-height:1.4;font-weight:bold;cursor:pointer;text-align:center;box-shadow:0 6px 16px rgba(0,0,0,.28);touch-action:manipulation;-webkit-tap-highlight-color:transparent}
+  .day:nth-child(1){background:linear-gradient(135deg,#dc2626,#991b1b)}
+  .day:nth-child(2){background:linear-gradient(135deg,#ea580c,#9a3412)}
+  .day:nth-child(3){background:linear-gradient(135deg,#ca8a04,#854d0e)}
+  .day:nth-child(4){background:linear-gradient(135deg,#059669,#065f46)}
+  .day:nth-child(5){background:linear-gradient(135deg,#0284c7,#075985)}
+  .day:nth-child(6){background:linear-gradient(135deg,#7c3aed,#5b21b6)}
+  .day:nth-child(7){background:linear-gradient(135deg,#db2777,#9d174d)}
+  .day:active{transform:scale(.97);filter:brightness(1.25)}
+  .day.on{outline:5px solid #fde047;outline-offset:2px}
+  .part{position:relative;border:3px solid;border-radius:18px;padding:14px 16px;margin:12px 0;background:#fff;cursor:pointer;box-shadow:0 2px 8px rgba(124,45,18,.10);min-height:84px;display:flex;flex-direction:column;justify-content:center}
+  .part b{font-size:22px;line-height:1.4;padding-right:84px}
+  .host{font-size:17px;color:#444;margin-top:4px;line-height:1.45;padding-right:8px}
+  .pill{position:absolute;top:14px;right:14px;background:#e5e7eb;color:#374151;border-radius:999px;padding:4px 12px;font-size:15px;font-weight:bold;white-space:nowrap}
+  .pill.sent{background:#16a34a;color:#fff}
+  .back{display:inline-block;background:#374151;color:#fff;border:0;border-radius:12px;padding:10px 18px;font-size:18px;font-weight:bold;cursor:pointer;margin-bottom:12px}
+  h2{font-size:28px;text-align:center;margin:2px 0 6px;line-height:1.4;font-weight:bold}
+  .name{border:3px solid #16a34a;border-radius:16px;padding:12px 16px;margin:10px 0;background:#fff;font-size:21px;font-weight:bold;cursor:pointer;line-height:1.4;overflow-wrap:anywhere;min-height:64px;display:flex;align-items:center;gap:10px;box-shadow:0 2px 6px rgba(22,101,52,.08)}
+  .name.present{background:#16a34a;color:#fff}
+  .name.hostbox{border-color:#1d4ed8}
+  .name.hostbox.present{background:#1d4ed8}
+  .name.hostbox.absent{background:#b91c1c;border-color:#b91c1c;color:#fff}
+  .tick{margin-left:auto;font-size:18px;white-space:nowrap;text-align:right;flex-shrink:0}
+  .slotlab{font-size:15px;font-weight:bold;opacity:.75}
+  .addbox{border:3px dashed #d97706;border-radius:16px;padding:14px;margin:14px 0;background:#fffbeb}
+  .addbox label{display:block;font-size:18px;font-weight:bold;color:#92400e;margin-bottom:9px;line-height:1.45;text-align:center}
+  .addbox input{width:100%;font-size:20px;padding:12px;border:2px solid #d97706;border-radius:12px;text-align:left}
+  .addbtn{width:100%;margin-top:10px;background:#d97706;color:#fff;border:0;border-radius:12px;padding:12px;font-size:30px;line-height:1.2;font-weight:bold;cursor:pointer;min-height:60px}
+  .send{width:100%;background:#16a34a;color:#fff;border:0;border-radius:16px;padding:16px 8px;font-size:21px;font-weight:bold;cursor:pointer;margin-top:10px;min-height:64px;white-space:nowrap;text-align:center}
+  .voicebtn{width:100%;margin-top:10px;background:linear-gradient(180deg,#16a34a,#166534);color:#fff;border:3px solid #14532d;border-radius:12px;padding:14px 8px;font-size:24px;line-height:1.3;font-weight:bold;cursor:pointer;min-height:64px}
+  .voicebtn.rec{background:linear-gradient(180deg,#dc2626,#b91c1c);border-color:#7f1d1d}
+  .voicestatus.recording{color:#b91c1c;font-size:24px}
+  .recdot{display:inline-block;width:18px;height:18px;border-radius:50%;background:#e11d48;vertical-align:middle;margin-right:8px;animation:recBlink .7s steps(1) infinite}
+  @keyframes recBlink{0%,55%{opacity:1}56%,100%{opacity:.25}}
+  .voicepreview audio{width:100%;margin-top:10px}
+  .voicesend{width:100%;margin-top:10px;background:#7a5c00;color:#fff;border:0;border-radius:12px;padding:14px 8px;font-size:22px;font-weight:bold;cursor:pointer;min-height:60px}
+  .voicedel{width:100%;margin-top:10px;background:#b91c1c;color:#fff;border:0;border-radius:12px;padding:14px 8px;font-size:22px;font-weight:bold;cursor:pointer;min-height:60px}
+  .voicestatus{text-align:center;font-size:19px;font-weight:bold;color:#166534;margin-top:10px;line-height:1.5;min-height:28px}
+  .msg{text-align:center;font-size:19px;font-weight:bold;color:#166534;margin:12px 0;line-height:1.5}
+  .hint{text-align:center;font-size:18px;font-weight:bold;color:#1d4ed8;margin:14px 0 8px;line-height:1.5}
+
+  /* Inner pages neat dark/light (Sujitha 2026-12-29 11:23): dark
+     header, light content cards, big Present/Absent buttons. */
+  body{background:linear-gradient(180deg,#172554 0,#1e1b4b 220px,#fff7e6 221px,#ffedd5 100%)}
+  .innerhead{background:linear-gradient(135deg,#172554,#431407);border:4px solid #f59e0b;border-radius:24px;padding:16px 14px;margin-bottom:14px;text-align:center;box-shadow:0 8px 22px rgba(23,37,84,.4)}
+  .innerhead h2{color:#fff;font-size:30px;margin:0;line-height:1.4;text-shadow:0 2px 5px rgba(0,0,0,.5)}
+  .innerhead .date{color:#fff;background:transparent;display:block;border-radius:0;padding:0;margin:10px 0 2px;border:0;font-size:22px;line-height:1.5;text-shadow:0 2px 4px rgba(0,0,0,.45)}
+  .back{width:100%;background:#dc2626;border:3px solid #fff;border-radius:16px;padding:14px;font-size:22px;box-shadow:0 5px 0 rgba(0,0,0,.4);margin-bottom:14px;touch-action:manipulation}
+  .back:active{transform:scale(.97);filter:brightness(1.3)}
+  .stepstitle{font-size:24px;color:#2563eb;margin-bottom:6px}
+  .steps{background:#fff;border:3px solid #2563eb;border-radius:18px;padding:12px 14px;margin:12px 0;font-size:19px;font-weight:bold;color:#1e3a8a;line-height:1.65;text-align:center;box-shadow:0 3px 10px rgba(37,99,235,.15)}
+  .namecard{background:#fff;border:3px solid #d1d5db;border-radius:20px;padding:14px;margin:12px 0;box-shadow:0 3px 10px rgba(0,0,0,.10)}
+  .namecard.ispresent{border-color:#16a34a;background:#f0fdf4}
+  .namecard.isabsent{border-color:#dc2626;background:#fef2f2}
+  .nameline{font-size:23px;font-weight:bold;line-height:1.45;color:#111827;overflow-wrap:anywhere;text-align:center;margin-bottom:12px}
+  .pabtns{display:grid;grid-template-columns:1fr 1fr;gap:10px}
+  .pabtn{border-radius:16px;padding:16px 4px;font-size:25px;font-weight:900;line-height:1.3;cursor:pointer;min-height:72px;touch-action:manipulation;-webkit-tap-highlight-color:transparent}
+  .pabtn:active{transform:scale(.95);filter:brightness(1.25)}
+  .pabtn.present{background:#f0fdf4;color:#14532d;border:3px solid #86efac}
+  .pabtn.absent{background:#fff1f2;color:#7f1d1d;border:3px solid #fda4af}
+  .pabtn.present.on{background:#15803d;color:#fff;border-color:#14532d;box-shadow:0 0 0 4px #bbf7d0}
+  .pabtn.absent.on{background:#b91c1c;color:#fff;border-color:#7f1d1d;box-shadow:0 0 0 4px #fecaca}
+  .hostcard{background:linear-gradient(135deg,#1d4ed8,#172554);border:4px solid #fde047;border-radius:20px;padding:16px 14px;margin:12px 0;box-shadow:0 6px 18px rgba(29,78,216,.35)}
+  .hostcard .nameline{color:#fff;font-size:25px}
+  .replbox{border:3px dashed #7c3aed;background:#f5f3ff}
+  .replbox label{color:#5b21b6}
+  /* Ministry boxes neat compact equal (Sujitha 2026-12-30) */
+  .parts{display:grid;grid-template-columns:1fr;gap:10px;margin:12px 0}
+  .part{border-width:3px;border-radius:18px;height:110px;min-height:110px;margin:0;padding:10px 12px;box-shadow:0 3px 10px rgba(0,0,0,.12);overflow:hidden}
+  .part b{font-size:21px;line-height:1.3;padding-right:0}
+  .part .host{font-size:15px;line-height:1.35;margin-top:3px;padding-right:84px}
+  .part .pill{top:auto;bottom:10px;right:10px;padding:3px 9px;font-size:14px}
+  .send{display:block;width:100%;font-size:27px;font-weight:900;min-height:76px;margin:18px 0 8px;padding:16px 10px;border:3px solid #14532d;border-radius:18px;box-shadow:0 6px 0 rgba(0,0,0,.35);text-align:center;touch-action:manipulation}.send:active{transform:scale(.98);filter:brightness(1.15)}
+  /* Inline replacement inside absent card (Sujitha 2026-12-29 11:57) */
+  .inlinerepl{margin-top:12px;border:3px dashed #d97706;border-radius:16px;padding:12px;background:#fffbeb;text-align:center}
+  .inlinerepl label{display:block;font-size:20px;font-weight:bold;color:#92400e;margin-bottom:9px;line-height:1.5}
+  .inlinerepl input{width:100%;font-size:20px;padding:12px;border:2px solid #d97706;border-radius:12px;text-align:left;background:#fff}
+  .hostcard .inlinerepl{background:#fffbeb}
+  .patamil{display:block;font-size:21px;font-weight:900;line-height:1.35;margin-top:2px}
+  .repldone{margin-top:12px;background:#16a34a;border:3px solid #16a34a;border-radius:16px;padding:14px;font-size:22px;font-weight:bold;color:#fff;line-height:1.5;text-align:center;box-shadow:0 0 0 4px #bbf7d0}
+</style>
+</head>
+<body>
+<div class="wrap" id="app"></div>
+<script>
+/* Ekkala Thoni Ministries Attendance (Sujitha 2026-12-22).
+   Prize weekly-one-ministry counting. Host marks Present/Absent,
+   replacement host + extra names can be typed, Send saves to
+   /api/attendance keyed by India date + part id.
+   DAILY ROSTER UPDATE (ETM): add/edit ROSTERS['YYYY-MM-DD'][partId]
+   = {host:'Sis. ...', names:['Sis. ...', ...]} below, push
+   docs/attendance.html.
+   RULE (Sujitha 2026-12-28 20:27): attendance is the correct
+   list. Slot-website bookings are NOT connected into this
+   attendance list for announcement prayers (early morning /
+   Chain / tongues / Praise), because a booked sister may not
+   be put in the announcement. Mon-Sat announcement template
+   roster names update into this list the same day the template
+   is made; only those names (plus typed added / replacement
+   names) show. Other parts keep booked names, as booking is
+   their only roster. Attendance then connects TO the slot
+   website for the 2-slot limit, never the other way. */
+var API='https://ekkala-thoni.ekkala-thoni.workers.dev/api/attendance';
+var GVIZ='https://docs.google.com/spreadsheets/d/1theeDbjwkwxCvcqEQIu0UmwYmwqWMWAj5QbtBgeCvFY/gviz/tq?tqx=out:json&sheet=Form%20Responses%201&headers=1';
+/* days: JS weekday numbers, Mon=1 .. Sat=6, Sun=0 */
+var PARTS=[
+ {id:'morning',tamil:'🌅 அதிகாலை ஜெபம்',time:'காலை 4.45 – 5.45',color:'#db2777',days:[1,2,3,4,5,6],hostEdit:true,
+  formPart:'Early Morning Prayer / அதிகாலை ஜெபம்',
+  slots:['Opening prayer / துவக்க ஜெபம்','OT Bible reading / பழைய ஏற்பாடு வாசிப்பு','NT Bible reading / புதிய ஏற்பாடு வாசிப்பு','Praises / ஸ்தோத்திரங்கள்','Prayer for requests / ஜெபக்குறிப்புக்காக ஜெபம்','Host / நடத்துபவர்']},
+ {id:'praises-kirubavathy',tamil:'🙏 1000 ஸ்தோத்திரங்கள்',time:'காலை 10.00 – 10.30',color:'#d97706',days:[1,2,3,4,5,6],host:'Sis. கிருபாவதி',
+  formPart:'Thousand Praises / 1000 ஸ்தோத்திரங்கள்',slots:['10.00 AM','10.15 AM']},
+ {id:'praises-selvakumari',tamil:'🙏 1000 ஸ்தோத்திரங்கள்',time:'காலை 11.00 – 11.30',color:'#b45309',days:[1,2,3,4,5,6],host:'Sis. செல்வகுமாரி',
+  formPart:'Thousand Praises / 1000 ஸ்தோத்திரங்கள்',slots:['11.00 AM','11.15 AM']},
+ {id:'praises-hilsiya',tamil:'🙏 1000 ஸ்தோத்திரங்கள்',time:'காலை 11.30 – 12.00',color:'#ca8a04',days:[1,2,3,4,5,6],host:'Sis. ஹில்சியா',
+  formPart:'Thousand Praises / 1000 ஸ்தோத்திரங்கள்',slots:['11.30 AM','11.45 AM']},
+ {id:'chain-deepa',tamil:'⛓️ சங்கிலி ஜெபம் (Room 1)',time:'காலை 10.00 – 10.30',color:'#7c3aed',days:[1,2,3,4,5,6],host:'Sis. தீபா',
+  formPart:'Chain Prayer / சங்கிலி ஜெபம்',slots:['Room 1 – 10.00 AM','Room 1 – 10.10 AM','Room 1 – 10.20 AM']},
+ {id:'chain-esther',tamil:'⛓️ சங்கிலி ஜெபம் (Main Room)',time:'காலை 10.30 – 11.00',color:'#c026d3',days:[1,2,3,4,5,6],host:'Sis. எஸ்தர்',
+  formPart:'Chain Prayer / சங்கிலி ஜெபம்',slots:['Main Room – 10.30 AM','Main Room – 10.40 AM','Main Room – 10.50 AM']},
+ {id:'bible-mispa',tamil:'📖 வேத வாசிப்பு',time:'மதியம் 12.00 – 12.30',color:'#2563eb',days:[1,2,3,4,5,6],host:'Sis. மிஸ்பா கிங்',
+  formPart:'Bible Reading / வேத வாசிப்பு',slots:['12.00 PM','12.10 PM','12.20 PM']},
+ {id:'bible-vasantha',tamil:'📖 வேத வாசிப்பு',time:'மதியம் 12.30 – 1.00',color:'#4f46e5',days:[1,2,3,4,5,6],host:'Sis. வசந்த சத்யா',
+  formPart:'Bible Reading / வேத வாசிப்பு',slots:['12.30 PM','12.40 PM','12.50 PM']},
+ {id:'bible-joy',tamil:'📖 வேத வாசிப்பு',time:'மதியம் 1.00 – 1.30',color:'#0891b2',days:[1,2,3,4,5,6],host:'Sis. ஜாய் தாசன்',
+  formPart:'Bible Reading / வேத வாசிப்பு',slots:['1.00 PM','1.10 PM','1.20 PM']},
+ {id:'bible-malliga',tamil:'📖 வேத வாசிப்பு',time:'மதியம் 1.30 – 2.00',color:'#0e7490',days:[1,2,3,4,5,6],host:'Sis. மல்லிகா ஜெயசிங்',
+  formPart:'Bible Reading / வேத வாசிப்பு',slots:['1.30 PM','1.40 PM','1.50 PM']},
+ {id:'tongues',tamil:'🔥 அந்நிய பாஷை ஜெபம்',time:'மதியம் 2.00 – 2.20',color:'#dc2626',days:[1,2,3,4,5],hostEdit:true,
+  formPart:'Tongues Prayer / அந்நிய பாஷையில் ஜெபம்',
+  slots:['Tongues Leading / வழிநடத்துதல்','Joining in Tongues 1 / இணைந்து பேசுபவர் 1','Joining in Tongues 2 / இணைந்து பேசுபவர் 2','Joining in Tongues 3 / இணைந்து பேசுபவர் 3']},
+ {id:'praise',tamil:'🎵 துதி ஆராதனை',time:'மாலை 6.00 – 6.30',color:'#16a34a',days:[1,2,3,4,5],host:'Sis. ஜேனட் செல்வின்',
+  formPart:'Praise and Worship / துதி ஆராதனை',
+  slots:['6.00 PM','6.04 PM','6.08 PM','6.12 PM','6.16 PM','6.20 PM','6.24 PM']},
+ {id:'nation',tamil:'🌍 தேசத்திற்கான ஜெபம்',time:'இரவு 7.30 – 10.00',color:'#b91c1c',days:[1],hostEdit:true,
+  formPart:'Nation Prayer / தேசத்திற்கான ஜெபம்',slots:['I will join on Zoom / நான் Zoom-ல் சேருவேன்']},
+ {id:'word',tamil:'📜 கர்த்தருடைய வார்த்தை',time:'இரவு 7.30',color:'#6d28d9',days:[2],hostEdit:true,
+  formPart:'Word of God / கர்த்தருடைய வார்த்தை',slots:['I will join on Zoom / நான் Zoom-ல் சேருவேன்']},
+ {id:'family',tamil:'🏠 குடும்ப ஆசீர்வாத கூடுகை',time:'மாலை 4.00',color:'#0f766e',days:[0],hostEdit:true,
+  formPart:'Family Prayer / குடும்ப ஆசீர்வாத கூடுகை',slots:['I will join on Zoom / நான் Zoom-ல் சேருவேன்']}
+];
+var ROSTERS={
+ '2026-12-28':{
+  'morning':{host:'Sis. ஜெர்லின்',names:['Sis. கிருஷ்ண வேணி','Sis. கலைவாணி','Sis. விஜி','Sis. கிளாடிஸ்','Sis. கஸ்தூரி','Sis. ஜோஸ்பின் ஜான்','Sis. ஹெலன்']},
+  'chain-deepa':{host:'Sis. தீபா',names:['Sis. செல்வி கோரேஸ்','Sis. அஜிலா']},
+  'chain-esther':{host:'Sis. எஸ்தர்',names:['Sis. மல்லிகா ஜெயசிங்','Sis. சகுந்தலா']},
+  'tongues':{host:'Sis. செல்வகுமாரி',names:['Sis. சகுந்தலா','Sis. கலைவாணி','Sis. ஜெர்லின்']},
+  'praise':{host:'Sis. ஜேனட் செல்வின்',names:['Sis. அஜீலா','Sis. சுஜி','Sis. மேபல்','Sis. ரேச்சல்','Sis. சத்ய வாணி','Sis. அனி உல்தாள்','Sis. ஜாய் திலகம்']}
+ },
+ '2026-12-30':{
+  'morning':{host:'Sis. ஜெர்லின்',names:['Sis. கிருஷ்ண வேணி','Sis. ஆனந்த செல்வி','Sis. ருக்மணி பிரேம்','Sis. விஜி','Sis. சாந்தி சுரேஷ்','Sis. சுபா','Sis. ரூபி ஜேசுதாஸ்']},
+  'chain-deepa':{host:'Sis. தீபா',names:['Sis. ஸ்டெல்லா எஸ்தர்','Sis. மங்களம்']},
+  'chain-esther':{host:'Sis. எஸ்தர்',names:['Sis. செல்வி கோரேஸ்','Sis. அஜிலா']},
+  'tongues':{host:'Sis. ஸ்டெல்லா கனகராஜ்',names:['Sis. ருக்மணி பிரேம்','Sis. கிருபா M','Sis. அணி']},
+  'praise':{host:'Sis. ஜேனட் செல்வின்',names:['Sis. ஸ்டெல்லா கனகராஜ்','Sis. மெர்சி தெபொராள்','Sis. ஸ்டெல்லா எஸ்தர்','Sis. அனிட்டா','Sis. மிஸ்பா','Sis. சுகந்தி','Sis. சுகன்யா மோகன்']}
+ },
+ '2026-12-29':{
+  'morning':{host:'Sis. ரஜுலா',names:['Sis. மங்களம்','Sis. தீபா','Sis. ரோஸ்லின்','Sis. ஸ்வீட்டி','Sis. தியாக ஜோதி','Sis. ஜேனட் செல்வின்','Sis. கிருபாவதி'],exclude:['Sis. Rachel','Sis. ரேச்சல்']},
+  'chain-deepa':{host:'Sis. தீபா',names:['Sis. அஜிலா','Sis. ஸ்டெல்லா எஸ்தர்']},
+  'chain-esther':{host:'Sis. எஸ்தர்',names:['Sis. வசந்தா சத்யா','Sis. மங்களம்']},
+  'tongues':{host:'Sis. ஹெலன்',names:['Sis. மங்களம்','Sis. ரேச்சல்','Sis. அனுசியா']},
+  'praise':{host:'Sis. ஜேனட் செல்வின்',names:['Sis. கிருபாவதி','Sis. மிஸ்பா ஜெர்லின்','Sis. ரதி சந்திரன்','Sis. ருக்மணி பிரேம்','Sis. ஜாய் தாசன்','Sis. ஹெலன்','Sis. ஜான்சி ஏஞ்சலின்']}
+ },
+ '2026-12-24':{
+  'morning':{host:'Sis. ரஜுலா',names:['Sis. கிருஷ்ண வேணி','Sis. கலைவாணி','Sis. விஜி','Sis. ஸ்வீட்டி','Sis. ஜாய் திலகம்','Sis. ரூபி ஜேசுதாஸ்','Sis. ஜேனட் செல்வின்']},
+  'chain-deepa':{names:['Sis. மல்லிகா ஜெயசிங்','Sis. மங்களம்']},
+  'chain-esther':{names:['Sis. வசந்தா சத்யா','Sis. மங்கை']},
+  'tongues':{host:'Sis. கிங்ஸ்லி',names:['Sis. சகுந்தலா','Sis. செல்வகுமாரி','Sis. கலைவாணி']},
+  'praise':{host:'Sis. ஜேனட் செல்வின்',names:['Sis. சுபா','Sis. அணி','Sis. வசந்தி ஜோசப்','Sis. ஜாய் திலகம்','Sis. ஜாய் தாசன்','Sis. சாந்தி சுரேஷ்','Sis. சகுந்தலா']}
+ },
+ '2026-12-22':{
+  'morning':{host:'Sis. ரஜுலா',names:['Sis. மங்களம்','Sis. ஆனந்த செல்வி','Sis. ஸ்வீட்டி','Sis. கிளாடிஸ்','Sis. தியாக ஜோதி','Sis. சுபா','Sis. ஹெலன்']},
+  'chain-deepa':{names:['Sis. அஜிலா','Sis. ஸ்டெல்லா எஸ்தர்']},
+  'chain-esther':{names:['Sis. வசந்தா சத்யா','Sis. மங்களம்']},
+  'tongues':{host:'Sis. ஸ்டெல்லா கனகராஜ்',names:['Sis. மங்களம்','Sis. ரேச்சல்','Sis. செல்வி கோரேஸ்']},
+  'praise':{names:['Sis. ஜோஸ்பின் ஜான்','Sis. ரேச்சல்','Sis. ஜெய செல்வி','Sis. சுகந்தி','Sis. கிருஷ்ணவேணி','Sis. வசந்த சத்யா','Sis. தீபா']}
+ },
+ '2026-12-23':{
+  'morning':{host:'Sis. அணி',names:['Sis. மல்லிகா ஜெயசிங்','Sis. தீபா','Sis. ரேச்சல்','Sis. ரதி சந்திரன்','Sis. சாந்தி சுரேஷ்','Sis. கிருபாவதி','Sis. கஸ்தூரி']},
+  'chain-deepa':{host:'Sis. தீபா',names:['Sis. ஸ்டெல்லா எஸ்தர்','Sis. மங்களம்']},
+  'chain-esther':{host:'Sis. எஸ்தர்',names:['Sis. செல்வி கோரேஸ்','Sis. அஜிலா']},
+  'tongues':{host:'Sis. ஹெலன்',names:['Sis. ஸ்டெல்லா எஸ்தர்','Sis. அனுசியா','Sis. ஜோஸ்பின் ஜான்']},
+  'praise':{host:'Sis. ஜேனட் செல்வின்',names:['Sis. கிருபாவதி','Sis. மிஸ்பா ஜெர்லின்','Sis. ஸ்டெல்லா எஸ்தர்','Sis. ஸ்டெல்லா கனகராஜ்','Sis. சுகன்யா மோகன்','Sis. அனிட்டா','Sis. ஜான்சி ஏஞ்சலின்']}
+ }
+};
+var DAYTA=['ஞாயிற்றுக்கிழமை','திங்கட்கிழமை','செவ்வாய்க்கிழமை','புதன்கிழமை','வியாழக்கிழமை','வெள்ளிக்கிழமை','சனிக்கிழமை'];
+var DAYEN=['Sunday','Monday','Tuesday','Wednesday','Thursday','Friday','Saturday'];
+var DAYSHORT=['ஞாயிறு','திங்கள்','செவ்வாய்','புதன்','வியாழன்','வெள்ளி','சனி'];
+var app=document.getElementById('app');
+var saved={};       /* date|part -> attendance record */
+var booked={};      /* date|part -> [{name,slot}] */
+var viewDate=null, openPart=null, draft=null, msg='', viewMode='days', resultView=null;
+var attVoiceMsg={rep:'',add:''}, attRec=null, attRecWhich='', attRecChunks=[], attRecStream=null;
+var attVoicePending={rep:null,add:null}, attRecTimer=null, attRecStart=0;
+var attSR=null, attSRWhich='', attSRUnavailable=false, attSRRestarts=0;
+var attNameText={rep:'',add:''}, attHeardName={rep:'',add:''};
+
+function indiaNow(){return new Date(new Date().toLocaleString('en-US',{timeZone:'Asia/Kolkata'}));}
+function iso(d){return d.getFullYear()+'-'+String(d.getMonth()+1).padStart(2,'0')+'-'+String(d.getDate()).padStart(2,'0');}
+function parseIso(s){var p=s.split('-');return new Date(+p[0],+p[1]-1,+p[2]);}
+function disp(s){var p=s.split('-');return p[2]+'-'+p[1]+'-'+p[0];}
+function esc(s){return String(s||'').replace(/[&<>"']/g,function(c){return{'&':'&amp;','<':'&lt;','>':'&gt;','"':'&quot;',"'":'&#39;'}[c];});}
+function norm(s){return String(s||'').toLowerCase().replace(/^(sis|bro)\.\s*/,'').replace(/\s+/g,' ').trim();}
+function partById(id){for(var i=0;i<PARTS.length;i++)if(PARTS[i].id===id)return PARTS[i];return null;}
+function roster(date,id){return (ROSTERS[date]&&ROSTERS[date][id])||{};}
+function hostOf(date,part){return roster(date,part.id).host||part.host||'';}
+function namesOf(date,part){
+  var out=[],seen={},excl={};
+  (roster(date,part.id).exclude||[]).forEach(function(n){excl[norm(n)]=1;});
+  (roster(date,part.id).names||[]).forEach(function(n){var k=norm(n);if(!seen[k]){seen[k]=1;out.push({name:n,slot:''});}});
+  /* Announcement prayers: attendance roster only, booked
+     names never merge in (Sujitha 2026-12-28 20:27). */
+  var announcementPart=['morning','chain-deepa','chain-esther','tongues','praise'].indexOf(part.id)>=0;
+  if(!announcementPart)(booked[date+'|'+part.id]||[]).forEach(function(b){var k=norm(b.name);if(!seen[k]&&!excl[k]){seen[k]=1;out.push(b);}});
+  return out;
+}
+function weekDates(){
+  var t=indiaNow();var mon=new Date(t);var dow=(t.getDay()+6)%7;mon.setDate(t.getDate()-dow);
+  var out=[];for(var i=0;i<7;i++){var d=new Date(mon);d.setDate(mon.getDate()+i);out.push(iso(d));}return out;
+}
+function render(){
+  if(resultView){renderResult();return;}
+  if(openPart){renderInside();return;}
+  var d=parseIso(viewDate);
+  if(viewMode==='days'){
+    var today=iso(indiaNow()),td=parseIso(today);
+    var html='<div class="fronthead">'
+      +'<div class="topbtns"><button type="button" class="topbtn refresh" onclick="refreshPage(this)">🔄 Refresh</button>'
+      +'<button type="button" class="topbtn close" onclick="closePage(this)">✕ Close</button></div>'
+      +'<img class="logo" src="ekkala-thoni-logo.png" alt="Ekkala Thoni">'
+      +'<div class="fronttitle">எக்காள தொனி<br>ஊழியங்கள்</div>'
+      +'<div class="frontsub">Attendance</div>'
+      +'<div class="datepill">📅 '+disp(today)+' | '+DAYEN[td.getDay()]+'</div>'
+      +'<div class="fronthelp">👉 நாளை touch பண்ணுங்கள்</div></div>';
+    html+='<div class="days">'+weekDates().map(function(w){
+      var wd=parseIso(w),isToday=w===today;
+      return '<button type="button" class="day'+(isToday?' on':'')+'" onclick="setDate(\''+w+'\')">'
+        +DAYEN[wd.getDay()]+' — '+DAYSHORT[wd.getDay()]+(isToday?' ⭐ இன்று':'')+' 👉 touch</button>';
+    }).join('')+'</div>';
+    if(msg)html+='<div class="msg">'+esc(msg)+'</div>';
+    app.innerHTML=html;return;
+  }
+  var html='<button class="back" onclick="backDays()">⬅️ முன் பக்கம் திரும்ப</button>';
+  html+='<div class="innerhead"><h2>எக்காள தொனி ஊழியங்கள்<br>Attendance</h2><div class="date">📅 '+DAYTA[d.getDay()]+' · '+disp(viewDate)+'</div></div>';
+  html+='<div class="steps">👉 ஊழியத்தை touch பண்ணுங்கள்</div>';
+  var todays=PARTS.filter(function(p){return p.days.indexOf(d.getDay())>=0;});
+  if(!todays.length)html+='<div class="hint">இந்த நாளில் ஊழியம் இல்லை</div>';
+  html+='<div class="parts">';
+  todays.forEach(function(p){
+    var rec=saved[viewDate+'|'+p.id];
+    var host=hostOf(viewDate,p);
+    var count=namesOf(viewDate,p).length;
+    html+='<div class="part" style="border-color:'+p.color+';background:'+p.color+'14" onclick="openP(\''+p.id+'\')">'
+      +'<span class="pill'+(rec?' sent':'')+'">'+(rec?'✅ Send ஆச்சு':count+' பேர்')+'</span>'
+      +'<b>'+esc(p.tamil)+'</b>'
+      +'<div class="host">'+esc(p.time)+(host?' · Host: '+esc(host):'')
+      +(rec&&rec.hostAbsent&&rec.replacementHost?' · பதிலா Host: '+esc(rec.replacementHost):'')+'</div></div>';
+  });
+  html+='</div>';
+  if(msg)html+='<div class="msg">'+esc(msg)+'</div>';
+  app.innerHTML=html;
+}
+function renderResult(){
+  var r=resultView;
+  var html='<button class="back" onclick="backResult()">⬅ Back</button>';
+  html+='<h2 style="color:'+r.color+';background:'+r.color+'14;border:3px solid '+r.color+';border-radius:18px;padding:12px 10px">'+esc(r.title)+'</h2>';
+  html+='<div class="date">'+esc(r.dateLine)+'</div>';
+  html+='<div style="text-align:center;margin:10px 0 16px"><span style="display:inline-block;background:#16a34a;color:#fff;font-size:20px;font-weight:bold;border-radius:999px;padding:8px 26px">✅ Send</span></div>';
+  html+='<div style="background:linear-gradient(180deg,#f0fdf4,#dcfce7);border:3px solid #16a34a;border-radius:18px;padding:14px 16px;margin:14px 0">';
+  html+='<div style="text-align:center;margin-bottom:10px"><span style="display:inline-block;background:#16a34a;color:#fff;font-size:22px;font-weight:bold;border-radius:999px;padding:7px 30px">✅ Present</span></div>';
+  if(r.present.length)r.present.forEach(function(n,i){html+='<div style="font-size:21px;font-weight:bold;color:#166534;line-height:1.7;padding:2px 6px">'+(i+1)+'. '+esc(n)+'</div>';});
+  else html+='<div class="hint">—</div>';
+  html+='</div>';
+  html+='<div style="background:linear-gradient(180deg,#fef2f2,#fee2e2);border:3px solid #b91c1c;border-radius:18px;padding:14px 16px;margin:14px 0">';
+  html+='<div style="text-align:center;margin-bottom:10px"><span style="display:inline-block;background:#b91c1c;color:#fff;font-size:22px;font-weight:bold;border-radius:999px;padding:7px 30px">❌ Absent</span></div>';
+  if(r.absent.length)r.absent.forEach(function(n,i){html+='<div style="font-size:21px;font-weight:bold;color:#b91c1c;line-height:1.7;padding:2px 6px">'+(i+1)+'. '+esc(n)+'</div>';});
+  else html+='<div class="hint">—</div>';
+  html+='</div>';
+  html+='<button class="send" style="background:#d97706;margin-top:18px" onclick="changeResult()">✏️ Change</button>';
+  app.innerHTML=html;window.scrollTo(0,0);
+}
+function changeResult(){var id=resultView.partId;resultView=null;openP(id);}
+function backResult(){resultView=null;render();}
+function refreshPage(btn){if(btn.classList.contains('working'))return;btn.classList.add('working');var n=0;btn.textContent='Refreshing.';var t=setInterval(function(){n=(n+1)%3;btn.textContent='Refreshing'+'.'.repeat(n+1);},180);setTimeout(function(){clearInterval(t);location.reload();},650);}
+function closePage(btn){if(btn.classList.contains('working'))return;btn.classList.add('working');var n=0;btn.textContent='Closing.';var t=setInterval(function(){n=(n+1)%3;btn.textContent='Closing'+'.'.repeat(n+1);},180);setTimeout(function(){clearInterval(t);location.href='https://wa.me/';},650);}
+function setDate(w){viewDate=w;viewMode='day';msg='';render();window.scrollTo(0,0);}
+function backDays(){viewMode='days';msg='';render();window.scrollTo(0,0);}
+function openP(id){
+  openPart=partById(id);msg='';
+  var rec=saved[viewDate+'|'+id];
+  var names=namesOf(viewDate,openPart);
+  draft={
+    host:rec?rec.host:hostOf(viewDate,openPart),
+    hostPresent:rec?!!rec.hostPresent:false,
+    hostAbsent:rec?!!rec.hostAbsent:false,
+    replacementHost:rec?(rec.replacementHost||''):'',replAdded:!!(rec&&rec.replacementHost),replacements:(rec&&rec.replacements)?Object.assign({},rec.replacements):{},
+    present:{},absent:{},added:rec?(rec.added||[]).slice():[]
+  };
+  (rec?rec.present||[]:[]).forEach(function(n){draft.present[norm(n)]=n;});
+  if(rec)names.forEach(function(b){if(!draft.present[norm(b.name)])draft.absent[norm(b.name)]=b.name;});
+  /* keep names list stable while editing */
+  draft.names=names;
+  render();
+}
+function back(){openPart=null;draft=null;render();}
+function toggleHost(){
+  if(!draft.hostPresent&&!draft.hostAbsent){draft.hostPresent=true;}
+  else if(draft.hostPresent){draft.hostPresent=false;draft.hostAbsent=true;}
+  else{draft.hostAbsent=false;draft.replAdded=false;}
+  renderInside();
+}
+function toggleName(i){
+  var n=draft.names[i].name,k=norm(n);
+  if(draft.present[k])delete draft.present[k];else draft.present[k]=n;
+  renderInside();
+}
+function setHost(present){
+  draft.hostPresent=!!present;draft.hostAbsent=!present;
+  if(present)draft.replAdded=false;
+  renderInside();
+}
+function setName(i,present){
+  var n=draft.names[i].name,k=norm(n);
+  if(present){draft.present[k]=n;delete draft.absent[k];}
+  else{delete draft.present[k];draft.absent[k]=n;}
+  renderInside();
+}
+function confirmRep(){
+  var inp=document.getElementById('repHost');var v=inp.value.trim();if(!v)return;
+  if(!/^(sis|bro)\./i.test(v))v='Sis. '+v;
+  draft.replacementHost=v;draft.replAdded=true;msg='';attNameText.rep='';attHeardName.rep='';renderInside();
+}
+function addName(){
+  var inp=document.getElementById('addName');var v=inp.value.trim();if(!v)return;
+  if(!/^(sis|bro)\./i.test(v))v='Sis. '+v;
+  draft.added.push(v);draft.present[norm(v)]=v;attNameText.add='';attHeardName.add='';renderInside();
+}
+function addReplacement(i){
+  var absent=draft.names[i].name;
+  var inp=document.getElementById('repName'+i);var v=inp?inp.value.trim():'';
+  if(!v)v=(attNameText['name'+i]||'').trim();
+  if(!v)return;
+  if(!/^(sis|bro)\./i.test(v))v='Sis. '+v;
+  draft.replacements[norm(absent)]=v;
+  if(draft.added.indexOf(v)<0)draft.added.push(v);
+  draft.present[norm(v)]=v;
+  attNameText['name'+i]='';attHeardName['name'+i]='';attVoiceMsg['name'+i]='';
+  renderInside();
+}
+function cleanHeardName(t){
+  t=String(t||'').replace(/\s+/g,' ').trim().replace(/^[0-9.,\s]+/,'').replace(/[.,!?।]+$/,'').trim();
+  t=t.replace(/^(சிஸ்டர்|சிஸ்ட|சித்து|சிஸ்|sister|sis\.?)\s+/i,'').trim();
+  return t;
+}
+function fillHeardName(which,t){
+  var name=cleanHeardName(t);if(!name)return;
+  attHeardName[which]=name;attNameText[which]=name;
+  var inp=document.getElementById(which==='rep'?'repHost':which==='add'?'addName':'repName'+which.slice(4));
+  if(inp)inp.value=name;
+}
+var attVoiceMode='', attVoiceWhich='', attSRGot=false, attSRUserStop=false, attFallbackTried=false;
+function knownNames(){
+  var out=[],seen={};
+  function add(n){n=String(n||'').replace(/^(sis|bro)\.\s*/i,'').trim();if(n&&!seen[norm(n)]){seen[norm(n)]=1;out.push(n);}}
+  try{Object.keys(ROSTERS).forEach(function(d){Object.keys(ROSTERS[d]).forEach(function(k){var r=ROSTERS[d][k]||{};(r.names||[]).forEach(add);add(r.host);});});}catch(e){}
+  try{PARTS.forEach(function(pt){add(pt.host);});}catch(e){}
+  return out;
+}
+function lev(a,b){
+  var m=a.length,n=b.length,d=[],i,j;
+  for(i=0;i<=m;i++)d[i]=[i];
+  for(j=0;j<=n;j++)d[0][j]=j;
+  for(i=1;i<=m;i++)for(j=1;j<=n;j++)d[i][j]=Math.min(d[i-1][j]+1,d[i][j-1]+1,d[i-1][j-1]+(a[i-1]===b[j-1]?0:1));
+  return d[m][n];
+}
+function matchKnownName(t){
+  var name=cleanHeardName(t);if(!name)return '';
+  var best='',bestScore=0;
+  knownNames().forEach(function(k){
+    var a=norm(name).replace(/\s+/g,''),b=norm(k).replace(/\s+/g,'');var score=1-lev(a,b)/Math.max(a.length,b.length,1);
+    if(score>bestScore){bestScore=score;best=k;}
+  });
+  return bestScore>=0.62?best:name;
+}
+function voiceBtnHtml(which){
+  var active=(attVoiceMode&&attVoiceWhich===which);
+  return '<button class="voicebtn'+(active?' rec':'')+'" id="voiceBtn-'+which+'" onclick="toggleAttVoice(\''+which+'\')">'+(active?'⏹ Stop':'🎤 Voice Type')+'</button>'
+    +'<div class="voicestatus" id="voiceStatus-'+which+'">'+esc(attVoiceMsg[which]||'')+'</div>';
+}
+function setVoiceStatus(which,t,recording){
+  attVoiceMsg[which]=t;
+  var el=document.getElementById('voiceStatus-'+which);
+  if(el){el.innerHTML=recording?('<span class="recdot"></span>'+esc(t)):esc(t);el.classList.toggle('recording',!!recording);}
+}
+function setVoiceBtn(which,active){
+  var btn=document.getElementById('voiceBtn-'+which);
+  if(btn){btn.textContent=active?'⏹ Stop':'🎤 Voice Type';btn.classList.toggle('rec',!!active);}
+}
+function voiceDone(which){
+  attVoiceMode='';attVoiceWhich='';setVoiceBtn(which,false);
+  if(attHeardName[which])setVoiceStatus(which,'✅ பெயர் type ஆயிடுச்சு: '+attHeardName[which]+' — சரியா இருந்தா + touch பண்ணுங்கள், தப்பா இருந்தா box-la maathikalam');
+  else setVoiceStatus(which,'பெயர் கேட்கல. 🎤 Voice Type touch பண்ணி பெயர் மட்டும் சொல்லுங்கள், இல்லை பெயரை type பண்ணுங்கள்');
+}
+function startFallbackRecord(which){
+  if(attFallbackTried){voiceDone(which);return;}
+  attFallbackTried=true;
+  if(!navigator.mediaDevices||!navigator.mediaDevices.getUserMedia||typeof MediaRecorder==='undefined'){voiceDone(which);return;}
+  setVoiceStatus(which,'🎤 பெயர் மீண்டும் சொல்லுங்கள்…');
+  navigator.mediaDevices.getUserMedia({audio:true}).then(function(stream){
+    attVoiceMode='rec';attVoiceWhich=which;attRecStream=stream;attRecChunks=[];
+    var _am=['audio/mp4','audio/aac','audio/webm;codecs=opus','audio/webm'].filter(function(m){try{return MediaRecorder.isTypeSupported(m)}catch(e){return false}})[0];
+    attRec=_am?new MediaRecorder(stream,{mimeType:_am}):new MediaRecorder(stream);
+    attRec.ondataavailable=function(e){if(e.data&&e.data.size)attRecChunks.push(e.data);};
+    attRec.onstop=function(){
+      var type=attRec.mimeType||'audio/webm';
+      var blob=new Blob(attRecChunks,{type:type});
+      if(attRecStream)attRecStream.getTracks().forEach(function(t){t.stop();});
+      attRecStream=null;attRec=null;
+      attVoiceMode='';attVoiceWhich='';setVoiceBtn(which,false);
+      setVoiceStatus(which,'⏳ பெயர் type ஆகுது… konjam wait pannunga');
+      fetch('https://ekkala-thoni.ekkala-thoni.workers.dev/api/transcribe-name',
+        {method:'POST',headers:{'Content-Type':type},body:blob})
+        .then(function(r){return r.json();})
+        .then(function(j){
+          if(j&&j.ok&&j.name){fillHeardName(which,matchKnownName(j.name));voiceDone(which);}
+          else voiceDone(which);
+        })
+        .catch(function(){voiceDone(which);});
+    };
+    attRec.start();setVoiceBtn(which,true);
+    setVoiceStatus(which,'🔴 பெயர் சொல்லுங்கள் — முடிஞ்சதும் ⏹ Stop touch பண்ணுங்கள்',true);
+  }).catch(function(){attVoiceMode='';setVoiceStatus(which,'Microphone permission kudunga');});
+}
+function toggleAttVoice(which){
+  if(attVoiceMode&&attVoiceWhich===which){
+    if(attVoiceMode==='sr'){attSRUserStop=true;if(attSR){try{attSR.stop();}catch(e){}}}
+    else if(attVoiceMode==='rec'&&attRec&&attRec.state==='recording'){attRec.stop();}
+    return;
+  }
+  if(attVoiceMode)return;
+  attHeardName[which]='';attSRGot=false;attSRUserStop=false;attFallbackTried=false;
+  var SR=window.SpeechRecognition||window.webkitSpeechRecognition;
+  if(!SR){startFallbackRecord(which);return;}
+  try{
+    attSR=new SR();attVoiceMode='sr';attVoiceWhich=which;
+    attSR.lang='ta-IN';attSR.interimResults=true;attSR.continuous=false;attSR.maxAlternatives=1;
+    attSR.onresult=function(ev){
+      var t='';
+      for(var i=0;i<ev.results.length;i++)t+=ev.results[i][0].transcript;
+      if(cleanHeardName(t)){attSRGot=true;fillHeardName(which,t);}
+      setVoiceStatus(which,'🔴 பெயர்: '+(attHeardName[which]||'…'),true);
+    };
+    attSR.onerror=function(ev){
+      var err=ev&&ev.error?ev.error:'';
+      if(err==='not-allowed'||err==='service-not-allowed'){attVoiceMode='';attVoiceWhich='';setVoiceBtn(which,false);setVoiceStatus(which,'Microphone permission kudunga');}
+    };
+    attSR.onend=function(){
+      if(attVoiceMode!=='sr')return;
+      attVoiceMode='';attVoiceWhich='';setVoiceBtn(which,false);
+      if(attSRGot&&attHeardName[which]){fillHeardName(which,matchKnownName(attHeardName[which]));voiceDone(which);}
+      else if(attSRUserStop)voiceDone(which);
+      else startFallbackRecord(which);
+    };
+    attSR.start();setVoiceBtn(which,true);
+    setVoiceStatus(which,'🔴 பெயர் சொல்லுங்கள்…',true);
+  }catch(e){attVoiceMode='';startFallbackRecord(which);}
+}
+function renderInside(){
+  var p=openPart;
+  var html='<button class="back" onclick="back()">⬅️ முன் பக்கம் திரும்ப</button>';
+  html+='<div class="innerhead" style="background:linear-gradient(135deg,'+p.color+',#172554)"><h2>'+esc(p.tamil)+'</h2>'
+    +'<div class="date">📅 '+DAYTA[parseIso(viewDate).getDay()]+' · '+disp(viewDate)+' · '+esc(p.time)+'</div></div>';
+  html+='<div class="steps"><div class="stepstitle">Steps: கவனிக்கவும் 👇</div>1. ✅ Present-னா :&nbsp; Touch&nbsp; Present Button<br><br>2. ❌ Absent-னா : Touch Absent Button<br><br>🔹 <mark style="background:#fde047;color:#991b1b;padding:2px 6px;border-radius:6px">Absent க்கு பதிலாக</mark> கலந்து கொண்டவர்களின் பெயரை கீழே வரும் Box -இல் <mark style="background:#bbf7d0;color:#14532d;padding:2px 6px;border-radius:6px">voice</mark> மூலமாக OR <mark style="background:#bfdbfe;color:#1e3a8a;padding:2px 6px;border-radius:6px">Type</mark> மூலமாக பதிவு செய்து <mark style="background:#fed7aa;color:#7c2d12;padding:2px 6px;border-radius:6px">+ Add</mark> குடுங்க</div>';
+  if(draft.host){
+    html+='<div class="hostcard"><div class="nameline">Host: '+esc(draft.host)+'</div>'
+      +'<div class="pabtns"><button type="button" class="pabtn present'+(draft.hostPresent?' on':'')+'" onclick="setHost(true)">✅ Present<span class="patamil">வந்தவர்கள்</span></button>'
+      +'<button type="button" class="pabtn absent'+(draft.hostAbsent?' on':'')+'" onclick="setHost(false)">❌ Absent<span class="patamil">வராதவர்கள்</span></button></div>';
+    if(draft.hostAbsent){
+      if(draft.replAdded&&draft.replacementHost&&draft.replacementHost.trim()){
+        html+='<div class="repldone">'+esc(draft.host)+' அவர்களுக்கு பதிலாக Host: '+esc(draft.replacementHost)+'<br>✅ Present</div>';
+      }else{
+        html+='<div class="inlinerepl"><label>'+esc(draft.host)+' அவர்களுக்கு பதிலாக Host பண்றவங்க பெயர்<br>⌨️ Keyboard-la type பண்ணுங்கள்<br>இல்லை 🎤 Voice Type touch பண்ணி பெயர் சொல்லுங்கள்</label>'
+          +'<input id="repHost" value="'+esc(attNameText.rep||draft.replacementHost)+'" placeholder="⌨️ பெயர் type பண்ணுங்கள்" oninput="attNameText.rep=this.value">'
+          +'<button class="addbtn" onclick="confirmRep()">+ Add</button>'+voiceBtnHtml('rep')+'</div>';
+      }
+    }
+    html+='</div>';
+  }
+  html+='<div class="hint">👇 ஒவ்வொரு பெயருக்கும் Present / Absent touch பண்ணுங்கள்</div>';
+  draft.names.forEach(function(b,i){
+    var on=!!draft.present[norm(b.name)],off=!!draft.absent[norm(b.name)];
+    html+='<div class="namecard'+(on?' ispresent':off?' isabsent':'')+'"><div class="nameline">'+esc(b.name)
+      +(b.slot?' <span class="slotlab">('+esc(b.slot)+')</span>':'')+'</div>'
+      +'<div class="pabtns"><button type="button" class="pabtn present'+(on?' on':'')+'" onclick="setName('+i+',true)">✅ Present<span class="patamil">வந்தவர்கள்</span></button>'
+      +'<button type="button" class="pabtn absent'+(off?' on':'')+'" onclick="setName('+i+',false)">❌ Absent<span class="patamil">வராதவர்கள்</span></button></div>';
+    if(off){
+      var repl=draft.replacements[norm(b.name)];
+      if(repl){
+        html+='<div class="repldone">➕ '+esc(b.name)+' அவர்களுக்கு பதிலாக: '+esc(repl)+'<br>✅ Present</div>';
+      }else{
+        html+='<div class="inlinerepl"><label>➕ '+esc(b.name)+' அவர்களுக்கு பதிலாக யார் பண்ணாங்க?<br>⌨️ Keyboard-la பெயர் type பண்ணுங்கள்<br>இல்லை 🎤 Voice Type touch பண்ணி பெயர் சொல்லுங்கள்</label>'
+          +'<input id="repName'+i+'" value="'+esc(attNameText['name'+i]||'')+'" placeholder="⌨️ பெயர் type பண்ணுங்கள்" oninput="attNameText[\'name'+i+'\']=this.value">'
+          +'<button class="addbtn" onclick="addReplacement('+i+')">+ Add</button>'+voiceBtnHtml('name'+i)+'</div>';
+      }
+    }
+    html+='</div>';
+  });
+  html+='<button class="send" onclick="sendAtt()">✅ Send</button>';
+  if(msg)html+='<div class="msg">'+esc(msg)+'</div>';
+  app.innerHTML=html;
+}
+function sendAtt(){
+  var repInp=document.getElementById('repHost');
+  if(repInp&&repInp.value.trim()){
+    var rv=repInp.value.trim();
+    if(!/^(sis|bro)\./i.test(rv))rv='Sis. '+rv;
+    draft.replacementHost=rv;
+  }
+  draft.names.forEach(function(b,i){
+    if(!draft.absent[norm(b.name)])return;
+    var ri=document.getElementById('repName'+i);
+    var rv2=ri?ri.value.trim():(attNameText['name'+i]||'').trim();
+    if(rv2&&!draft.replacements[norm(b.name)]){
+      if(!/^(sis|bro)\./i.test(rv2))rv2='Sis. '+rv2;
+      draft.replacements[norm(b.name)]=rv2;
+      if(draft.added.indexOf(rv2)<0)draft.added.push(rv2);
+      draft.present[norm(rv2)]=rv2;
+    }
+  });
+  var addInp=document.getElementById('addName');
+  if(addInp&&addInp.value.trim()){
+    var av=addInp.value.trim();
+    if(!/^(sis|bro)\./i.test(av))av='Sis. '+av;
+    if(draft.added.indexOf(av)<0)draft.added.push(av);
+    draft.present[norm(av)]=av;
+  }
+  var present=Object.keys(draft.present).map(function(k){return draft.present[k];});
+  var payload={date:viewDate,part:openPart.id,partTamil:openPart.tamil,
+    host:draft.host||'',hostPresent:draft.hostPresent,hostAbsent:draft.hostAbsent,
+    replacementHost:draft.hostAbsent?(draft.replacementHost||''):'',
+    present:present,added:draft.added,replacements:draft.replacements||{}};
+  fetch(API,{method:'POST',headers:{'Content-Type':'application/json'},body:JSON.stringify(payload)})
+    .then(function(r){return r.json();})
+    .then(function(j){
+      if(j&&j.ok){
+        saved[viewDate+'|'+openPart.id]=j.record;
+        var pres=[],abs=[];
+        if(draft.host){if(draft.hostPresent)pres.push('Host: '+draft.host);else if(draft.hostAbsent)abs.push('Host: '+draft.host);}
+        if(draft.hostAbsent&&draft.replacementHost)pres.push('பதிலா Host: '+draft.replacementHost);
+        draft.names.forEach(function(b){if(draft.present[norm(b.name)])pres.push(b.name);else abs.push(b.name);});
+        draft.added.forEach(function(n){if(pres.indexOf(n)<0)pres.push(n);});
+        resultView={partId:openPart.id,title:openPart.tamil,color:openPart.color,
+          dateLine:DAYTA[parseIso(viewDate).getDay()]+' · '+disp(viewDate)+' · '+openPart.time,
+          present:pres,absent:abs};
+        msg='';openPart=null;draft=null;render();
+      }
+      else{msg='Save ஆகல, திரும்ப Send பண்ணுங்கள்';renderInside();}
+    })
+    .catch(function(){msg='Save ஆகல, திரும்ப Send பண்ணுங்கள்';renderInside();});
+}
+function loadSaved(){
+  fetch(API).then(function(r){return r.json();}).then(function(j){
+    (j.records||[]).forEach(function(rec){saved[rec.date+'|'+rec.part]=rec;});
+    render();
+  }).catch(function(){});
+}
+function slotLookup(){
+  var map={};
+  PARTS.forEach(function(p){p.slots.forEach(function(f){
+    map[f+' — '+p.formPart]={part:p.id,slot:f};
+    map[p.formPart+' — '+f]={part:p.id,slot:f};
+  });});
+  return map;
+}
+function loadBooked(){
+  var lookup=slotLookup();
+  window.google=window.google||{};window.google.visualization=window.google.visualization||{};
+  window.google.visualization.Query=window.google.visualization.Query||{};
+  window.google.visualization.Query.setResponse=function(resp){
+    try{
+      var table=resp.table,rows=table.rows||[],nameIdx=1,slotIdx=2;
+      (table.cols||[]).forEach(function(c,i){
+        var label=String((c&&c.label)||'');
+        if(label.indexOf('பெயர்')>=0||label.toLowerCase().indexOf('your name')>=0)nameIdx=i;
+        else if(label.toLowerCase().indexOf('slot')>=0)slotIdx=i;
+      });
+      var out={},seenSlot={};
+      rows.forEach(function(row){
+        var cells=(row&&row.c)||[];
+        var name=cells[nameIdx]&&typeof cells[nameIdx].v==='string'?cells[nameIdx].v.trim():'';
+        var slotStr=cells[slotIdx]&&typeof cells[slotIdx].v==='string'?cells[slotIdx].v.trim():'';
+        if(!name||!slotStr||name.indexOf('TEST')===0)return;
+        var hit=lookup[slotStr];if(!hit)return;
+        var t=cells[0]&&cells[0].v?String(cells[0].v):'';
+        var m=t.match(/Date\(\s*(\d+)\s*,\s*(\d+)\s*,\s*(\d+)/);
+        if(!m)return;
+        var slotDay=new Date(+m[1],+m[2],+m[3]);slotDay.setDate(slotDay.getDate()+1);
+        var key=iso(slotDay)+'|'+hit.part,sk=key+'|'+hit.slot;
+        if(seenSlot[sk])return;seenSlot[sk]=1;
+        if(!out[key])out[key]=[];
+        out[key].push({name:/^(sis|bro)\./i.test(name)?name:'Sis. '+name,slot:hit.slot});
+      });
+      booked=out;if(!openPart)render();
+    }catch(e){}
+  };
+  var s=document.createElement('script');s.src=GVIZ+'&_='+Date.now();document.head.appendChild(s);
+}
+viewDate=iso(indiaNow());
+render();loadSaved();loadBooked();
+</script>
+<script>/* Jump protection 2026-12-29: page stay, no auto front jump. Manual Refresh mattum reload. */window.__etmNoAutoJump=1;try{history.scrollRestoration='manual'}catch(e){}</script></body>
+</html>
