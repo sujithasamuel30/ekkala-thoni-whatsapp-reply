@@ -488,7 +488,7 @@ function renderInside(){
   var html='<button class="back" onclick="back()">⬅️ முன் பக்கம் திரும்ப</button>';
   html+='<div class="innerhead" style="background:linear-gradient(135deg,'+p.color+',#172554)"><h2>'+esc(p.tamil)+'</h2>'
     +'<div class="date">📅 '+DAYTA[parseIso(viewDate).getDay()]+' · '+disp(viewDate)+' · '+esc(p.time)+'</div></div>';
-  html+='<div class="steps"><div class="stepstitle">Steps</div>✅ Present-னா Present button touch பண்ணுங்க.<br>❌ Absent-னா Absent button touch பண்ணுங்க.<br>Absent touch பண்ணினா, பதிலா புதுசா யார் பண்ணாங்கன்னு name add பண்ண கீழே box வரும்.<br>அதுல voice / type மூலமா name add பண்ணி <b>+ Add</b> குடுங்க.</div>';
+  html+='<div class="steps"><div class="stepstitle">Steps: கவனிக்கவும் 👇</div>1. ✅ Present-னா :&nbsp; Touch&nbsp; Present Button<br><br>2. ❌ Absent-னா : Touch Absent Button<br><br>🔹 <mark style="background:#fde047;color:#991b1b;padding:2px 6px;border-radius:6px">Absent க்கு பதிலாக</mark> கலந்து கொண்டவர்களின் பெயரை கீழே வரும் Box -இல் <mark style="background:#bbf7d0;color:#14532d;padding:2px 6px;border-radius:6px">voice</mark> மூலமாக OR <mark style="background:#bfdbfe;color:#1e3a8a;padding:2px 6px;border-radius:6px">Type</mark> மூலமாக பதிவு செய்து <mark style="background:#fed7aa;color:#7c2d12;padding:2px 6px;border-radius:6px">+ Add</mark> குடுங்க</div>';
   if(draft.host){
     html+='<div class="hostcard"><div class="nameline">Host: '+esc(draft.host)+'</div>'
       +'<div class="pabtns"><button type="button" class="pabtn present'+(draft.hostPresent?' on':'')+'" onclick="setHost(true)">✅ Present<span class="patamil">வந்தவர்கள்</span></button>'
